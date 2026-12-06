@@ -1,0 +1,2 @@
+simulation,n_simulations,control_pool_n,false_positives,false_positive_rate,false_positive_rate_pct,mc_wilson_95_low_pct,mc_wilson_95_high_pct,nominal_alpha_pct
+SIMULATION_AA_control_split,1000,21306,46,0.046,4.6,3.47,6.08,5.0

@@ -1,0 +1,3 @@
+simulation_rule,n_simulations,n_per_arm,n_looks,baseline_p0,false_positives,false_positive_rate,false_positive_rate_pct,mc_wilson_95_low_pct,mc_wilson_95_high_pct
+SIMULATION_peeking_10_looks_stop_first_p_lt_005,1000,20000,10,0.005726,196,0.196,19.6,17.26,22.17
+SIMULATION_single_final_look_fixed_horizon,1000,20000,10,0.005726,48,0.048,4.8,3.64,6.31

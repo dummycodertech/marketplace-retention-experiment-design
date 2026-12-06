@@ -1,0 +1,4 @@
+segment,observed_n,expected_n,observed_pct,expected_pct,chi2_stat,srm_p_value,srm_flag_p_lt_001
+Mens E-Mail,21307,21333.33,33.2922,33.3333,0.202531,0.903693,False
+No E-Mail,21306,21333.33,33.2906,33.3333,0.202531,0.903693,False
+Womens E-Mail,21387,21333.33,33.4172,33.3333,0.202531,0.903693,False

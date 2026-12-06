@@ -1,0 +1,5 @@
+metric,tier,comparison,arm_n,arm_events,arm_rate_pct,control_n,control_events,control_rate_pct,abs_diff_pp,ci_95_low_pp,ci_95_high_pp,relative_lift_pct,z_stat,raw_p_value,incr_events_per_1000,incr_events_per_1000_ci_low,incr_events_per_1000_ci_high,holm_p_value,significant_alpha_05
+conversion,PRIMARY,Mens E-Mail vs No E-Mail,21307,267,1.2531,21306,122,0.5726,0.6805,0.5,0.861,118.84,7.3851,1.5232235005955427e-13,6.81,5.0,8.61,3.0464470011910854e-13,True
+conversion,PRIMARY,Womens E-Mail vs No E-Mail,21387,189,0.8837,21306,122,0.5726,0.3111,0.1499,0.4723,54.33,3.7796,0.00015710512910668448,3.11,1.5,4.72,0.00015710512910668448,True
+visit,SECONDARY,Mens E-Mail vs No E-Mail,21307,3894,18.2757,21306,2262,10.6167,7.659,6.9954,8.3226,72.14,22.486,5.685165482802317e-112,76.59,69.95,83.23,,True
+visit,SECONDARY,Womens E-Mail vs No E-Mail,21387,3238,15.14,21306,2262,10.6167,4.5233,3.8894,5.1572,42.61,13.9492,3.1824031593349214e-44,45.23,38.89,51.57,,True

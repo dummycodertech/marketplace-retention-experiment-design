@@ -1,0 +1,5 @@
+metric,tier,comparison,arm_n,arm_mean_spend,control_n,control_mean_spend,diff_mean_spend,boot_ci_95_low,boot_ci_95_high,welch_t_p_value,incr_revenue_per_1000,incr_rev_per_1000_ci_low,incr_rev_per_1000_ci_high,break_even_cost_per_email,notes
+spend_per_customer_unconditional,SECONDARY,Mens E-Mail vs No E-Mail,21307,1.4226,21306,0.6528,0.7698,0.4859,1.0539,0.0,769.83,485.93,1053.86,0.7698,"Includes $0 for non-converters; bootstrap 10,000 resamples"
+spend_conditional_on_conversion,EXPLORATORY_SELECTION_WARNING,Mens E-Mail vs No E-Mail,267,113.5269,122,114.0027,-0.4758,-23.5815,21.5947,,,,,,EXPLORATORY ONLY: conditioned on post-treatment conversion (subject to selection bias)
+spend_per_customer_unconditional,SECONDARY,Womens E-Mail vs No E-Mail,21387,1.0772,21306,0.6528,0.4244,0.1659,0.6839,0.001129,424.41,165.95,683.87,0.4244,"Includes $0 for non-converters; bootstrap 10,000 resamples"
+spend_conditional_on_conversion,EXPLORATORY_SELECTION_WARNING,Womens E-Mail vs No E-Mail,189,121.8948,122,114.0027,7.8921,-15.8543,30.818,,,,,,EXPLORATORY ONLY: conditioned on post-treatment conversion (subject to selection bias)
