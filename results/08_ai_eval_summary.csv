@@ -1,3 +1,3 @@
-condition,status,n_questions,accuracy,wilson_95_low,wilson_95_high,mcnemar_exact_p,api_calls_made
-A_schema_only,NOT RUN (mock plumbing only — set LLM_PROVIDER=ollama for free local run),30,NOT RUN,NOT RUN,NOT RUN,NOT RUN,0
-B_schema_plus_metrics,NOT RUN (mock plumbing only — set LLM_PROVIDER=ollama for free local run),30,NOT RUN,NOT RUN,NOT RUN,NOT RUN,0
+condition,status,n_questions,correct,accuracy,accuracy_pct,wilson_95_low,wilson_95_high,mcnemar_exact_p,b_better_a_worse,a_better_b_worse,api_calls_made,cache_hits
+A_schema_only,LIVE_EVAL (ollama:llama3:latest),30,11,0.3667,36.67,0.2187,0.5449,0.21875,5,1,13,47
+B_schema_plus_metrics,LIVE_EVAL (ollama:llama3:latest),30,15,0.5,50.0,0.3315,0.6685,0.21875,5,1,13,47

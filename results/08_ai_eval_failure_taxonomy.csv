@@ -1,0 +1,8 @@
+condition,failure_type,count
+A_schema_only,failed_to_refuse_or_clarify,6
+A_schema_only,guard_blocked,1
+A_schema_only,syntax_or_schema_error,6
+A_schema_only,wrong_filter_or_eligibility,6
+B_schema_plus_metrics,syntax_or_schema_error,7
+B_schema_plus_metrics,wrong_filter_or_eligibility,7
+B_schema_plus_metrics,wrong_join_or_grain,1

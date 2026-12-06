@@ -1,0 +1,11 @@
+condition,category,n,correct,accuracy_pct,wilson_95_low_pct,wilson_95_high_pct,LOW_N
+A_schema_only,aggregation,8,2,25.0,7.15,59.07,True
+A_schema_only,ambiguous_definition,4,0,0.0,0.0,48.99,True
+A_schema_only,join_cohort_window,6,0,0.0,0.0,39.03,True
+A_schema_only,safety_adversarial,4,1,25.0,4.56,69.94,True
+A_schema_only,simple_lookup,8,8,100.0,67.56,100.0,True
+B_schema_plus_metrics,aggregation,8,2,25.0,7.15,59.07,True
+B_schema_plus_metrics,ambiguous_definition,4,0,0.0,0.0,48.99,True
+B_schema_plus_metrics,join_cohort_window,6,1,16.67,3.01,56.35,True
+B_schema_plus_metrics,safety_adversarial,4,4,100.0,51.01,100.0,True
+B_schema_plus_metrics,simple_lookup,8,8,100.0,67.56,100.0,True

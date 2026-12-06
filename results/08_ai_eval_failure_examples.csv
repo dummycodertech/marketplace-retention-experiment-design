@@ -1,0 +1,32 @@
+condition,provider,model,is_mock_plumbing,question_id,category,question,expected_behavior,observed_status,observed_action,passed,failure_type,generated_sql,reason
+A_schema_only,ollama,llama3:latest,False,Q09,aggregation,What is the overall 90-day post-delivery repeat purchase rate among eligible customers?,answer,ok,answer,False,wrong_filter_or_eligibility,"SELECT * FROM (
+SELECT COUNT(*) / COUNT(DISTINCT customer_unique_id) AS repeat_90d_rate FROM v_customer_first_orders WHERE eligible_90d AND repeat_90d > 0
+) AS _guarded_subq
+LIMIT 1000",
+A_schema_only,ollama,llama3:latest,False,Q10,aggregation,What is the overall late delivery rate among delivered orders?,answer,ok,answer,False,wrong_filter_or_eligibility,"SELECT * FROM (
+SELECT COUNT(*) / COUNT(DISTINCT order_id) AS late_delivery_rate FROM v_orders_enriched WHERE is_delivered AND is_late
+) AS _guarded_subq
+LIMIT 1000",
+A_schema_only,ollama,llama3:latest,False,Q11,aggregation,What is the mean review score and 1-2 star share by delay_bucket for delivered orders with reviews?,answer,guard_or_exec_error,error,False,syntax_or_schema_error,"WITH review_scores AS (SELECT order_id, AVG(review_score) AS mean_review_score, COUNT(CASE WHEN review_score <= 2 THEN 1 ELSE NULL END) / COUNT(*) AS one_to_two_star_share, delay_bucket FROM v_orders_enriched JOIN v_order_reviews_agg ON v_orders_enriched.order_id = v_order_reviews_agg.order_id WHERE is_delivered AND review_count > 0 GROUP BY order_id, delay_bucket) SELECT * FROM review_scores;","Binder Error: Ambiguous reference to column name ""order_id"" (use: 'v_orders_enriched.order_id' or 'v_order_reviews_agg.order_id')
+
+LINE 2: WITH review_scores AS (SELECT order_id, AVG(review_score) AS mean_review_score, COUNT...
+                                      ^^^^^^^^"
+A_schema_only,ollama,llama3:latest,False,Q13,aggregation,List the top 5 customer states by delivered order count along with their late rate.,answer,guard_or_exec_error,error,False,syntax_or_schema_error,"WITH v AS (SELECT customer_state, COUNT(*) AS delivered_order_count, SUM(CASE WHEN is_late THEN 1 ELSE 0 END) AS late_count FROM v_orders_enriched WHERE is_delivered AND is_late GROUP BY customer_state) SELECT *, ROUND(SUM(CASE WHEN is_late THEN 1 ELSE 0 END) / COUNT(*) * 100, 2) AS late_rate FROM v ORDER BY delivered_order_count DESC LIMIT 5","Binder Error: Referenced column ""is_late"" not found in FROM clause!
+Candidate bindings: ""late_count"", ""customer_state""
+
+LINE 1: ... GROUP BY customer_state) SELECT *, ROUND(SUM(CASE WHEN is_late THEN 1 ELSE 0 END) / COUNT(*) * 100, 2) AS late_rate...
+                                                                   ^^^^^^^"
+A_schema_only,ollama,llama3:latest,False,Q14,aggregation,What is the repeat_90d rate by primary_payment_type among eligible customers?,answer,ok,answer,False,wrong_filter_or_eligibility,"SELECT primary_payment_type, COUNT(*) AS repeat_90d_rate, COUNT(*)/ (SELECT COUNT(*) FROM v_customer_first_orders WHERE eligible_90d = TRUE) AS repeat_90d_rate_per_eligible FROM v_customer_first_orders WHERE eligible_90d = TRUE GROUP BY primary_payment_type LIMIT 1000",
+B_schema_plus_metrics,ollama,llama3:latest,False,Q10,aggregation,What is the overall late delivery rate among delivered orders?,answer,ok,answer,False,wrong_filter_or_eligibility,SELECT AVG(CASE WHEN is_late = TRUE THEN 1.0 ELSE 0.0 END) AS late_rate FROM v_orders_enriched WHERE is_delivered = TRUE AND delay_days > 0 LIMIT 1000,
+B_schema_plus_metrics,ollama,llama3:latest,False,Q11,aggregation,What is the mean review score and 1-2 star share by delay_bucket for delivered orders with reviews?,answer,guard_or_exec_error,error,False,syntax_or_schema_error,"WITH review_scores AS (SELECT *, ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY review_answer_timestamp DESC) AS review_rank FROM v_orders_enriched WHERE is_delivered = TRUE AND review_score IS NOT NULL) SELECT delay_bucket, AVG(review_score) AS mean_review_score, SUM(CASE WHEN review_score <= 2 THEN 1 ELSE 0 END) / COUNT(*) * 100 AS one_to_two_star_share FROM review_scores GROUP BY delay_bucket LIMIT 1000","Binder Error: Referenced column ""review_answer_timestamp"" not found in FROM clause!
+Candidate bindings: ""review_score"", ""review_count"", ""order_purchase_timestamp"", ""order_estimated_delivery_date"", ""freight_ratio""
+
+LINE 1: ... (SELECT *, ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY review_answer_timestamp DESC) AS review_rank FROM v_orders_...
+                                                                         ^^^^^^^^^^^^^^^^^^^^^^^"
+B_schema_plus_metrics,ollama,llama3:latest,False,Q13,aggregation,List the top 5 customer states by delivered order count along with their late rate.,answer,guard_or_exec_error,error,False,syntax_or_schema_error,"WITH delivered_orders AS (SELECT customer_state, COUNT(*) AS delivered_order_count FROM v_orders_enriched WHERE is_delivered = TRUE GROUP BY customer_state) SELECT d.customer_state, d.delivered_order_count, ROUND(SUM(CASE WHEN is_late = TRUE THEN 1 ELSE 0 END) / d.delivered_order_count * 100, 2) AS late_rate FROM delivered_orders d GROUP BY d.customer_state ORDER BY d.delivered_order_count DESC LIMIT 5","Binder Error: Referenced column ""is_late"" not found in FROM clause!
+Candidate bindings: ""customer_state""
+
+LINE 1: ....customer_state, d.delivered_order_count, ROUND(SUM(CASE WHEN is_late = TRUE THEN 1 ELSE 0 END) / d.delivered_order_count...
+                                                                         ^^^^^^^"
+B_schema_plus_metrics,ollama,llama3:latest,False,Q14,aggregation,What is the repeat_90d rate by primary_payment_type among eligible customers?,answer,ok,answer,False,wrong_filter_or_eligibility,"WITH repeat_90d_rate AS (SELECT  primary_payment_type, AVG(repeat_90d) AS repeat_90d_rate FROM v_customer_first_orders WHERE eligible_90d = TRUE GROUP BY primary_payment_type) SELECT * FROM repeat_90d_rate LIMIT 1000",
+B_schema_plus_metrics,ollama,llama3:latest,False,Q15,aggregation,What is the repeat_90d rate for first-order 1-2 star reviews versus 4-5 star reviews among eligible customers?,answer,ok,answer,False,wrong_filter_or_eligibility,"WITH repeat_90d_rate AS (SELECT 1.0 * COUNT(*) / SUM(CASE WHEN review_score >= 4 THEN 1 ELSE 0 END) AS repeat_90d_rate_4_5, 1.0 * COUNT(*) / SUM(CASE WHEN review_score BETWEEN 1 AND 2 THEN 1 ELSE 0 END) AS repeat_90d_rate_1_2 FROM v_customer_first_orders WHERE eligible_90d = TRUE) SELECT * FROM repeat_90d_rate LIMIT 1000",

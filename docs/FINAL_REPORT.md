@@ -23,13 +23,17 @@
 ## 2. Deviations From `docs/ANALYSIS_PLAN.md`
 1. **Added `kagglehub` (`requirements.txt`):** Kaggle's unauthenticated REST endpoint returned HTTP 404 without a `kaggle.json`; `kagglehub` downloaded `olistbr/brazilian-ecommerce` directly from official Kaggle without using mirrors.
 2. **Q4 RFM Segment Grouping:** Grouped `NTILE(5)` Recency and Monetary quintiles into 9 (`3x3`) segments (`n >= 3,409` per segment) instead of 25 sparse cells.
-3. **Phase 8 Live Evaluation & Free Providers:** Added `$0` `OllamaClient` (local) and `OpenAICompatibleClient` (free-tier Gemini/Groq) to [ai/llm_client.py](../ai/llm_client.py) and made `.env.example` default to local `ollama` (`llama3:latest`) so the project is 100% free. Full 60-call live Condition A vs. Condition B evaluation remains `NOT RUN` (4-call local CPU smoke test with `llama3:latest` ran ~45s/call, ~45 min for 60 calls).
+3. **Phase 8 Free Local Evaluation:** Added `$0` `OllamaClient` (local) and `OpenAICompatibleClient` (free-tier Gemini/Groq) to [ai/llm_client.py](../ai/llm_client.py), made `.env.example` default to local `ollama` (`llama3:latest`), and executed the full 60-call Condition A vs. Condition B benchmark locally for `$0` (`run_all.py` defaults to `mock` plumbing on clean clones without `.env` and preserves committed live results).
 
 ---
 
 ## 3. Checks That Failed or Were `NOT RUN`
 - **Quality Check `07_orders_have_items.sql` — `FAIL` (`775 / 99,441` raw orders):** Reported openly in [results/01_quality_assertions.csv](../results/01_quality_assertions.csv). Investigation confirmed `772` of the `775` are `canceled`, `unavailable`, or `created` orders, and `0` delivered orders lack items.
-- **Phase 8 Live NL-to-SQL Accuracy (Condition A vs Condition B) — `NOT RUN`:** Full 60-call benchmark was not run to completion (CPU-bound `llama3:latest` ran ~45s/call on a 4-query smoke check). Plumbing (`60` calls), gold SQL execution (`24` queries), SQL guard (`13` attack/injection tests), disk cache, HTTP client mocks (`OllamaClient` & `OpenAICompatibleClient`), and grounding checks all passed.
+- **Phase 8 Live NL-to-SQL Benchmark (`ollama:llama3:latest`, `n = 30`) — COMPLETED (`NOT SIGNIFICANT`):**
+  - Condition A (`schema_only`): **`36.67%`** (`11/30`, Wilson 95% CI `[21.87%, 54.49%]`).
+  - Condition B (`schema_plus_metrics`): **`50.00%`** (`15/30`, Wilson 95% CI `[33.15%, 66.85%]`).
+  - McNemar exact test: **`p = 0.21875`** (`5` B-only passes: `Q09`, `Q17`, `Q28`–`Q30`; `1` A-only pass: `Q16`).
+  - Failure taxonomy ([results/08_ai_eval_failure_taxonomy.csv](../results/08_ai_eval_failure_taxonomy.csv), 5 concrete examples each in [results/08_ai_eval_failure_examples.csv](../results/08_ai_eval_failure_examples.csv)): A had `6` `failed_to_refuse_or_clarify`, `6` `syntax_or_schema_error`, `6` `wrong_filter_or_eligibility`, `1` `guard_blocked`; B had `7` `syntax_or_schema_error`, `7` `wrong_filter_or_eligibility`, `1` `wrong_join_or_grain`. No `NOT RUN` checks remain.
 
 ---
 
@@ -52,7 +56,7 @@
 ---
 
 ## 6. Eight Open Questions for You
-1. Would you like to run the full 60-call Phase 8 Condition A vs. Condition B evaluation for `$0` using your local `ollama` (`llama3:latest`, ~45 min on CPU) or a free-tier Google Gemini / Groq API key (~30s via `LLM_PROVIDER=openai_compatible`)?
+1. Would you like to also benchmark a larger/cloud free-tier model (e.g., Google Gemini or Groq via `LLM_PROVIDER=openai_compatible`) alongside your local `llama3:latest` (`36.67%` vs `50.00%`, `p = 0.21875`)?
 2. Would you like to hand-review the 10 representative gold SQL queries in `ai/eval/GOLD_REVIEW.md` and confirm the ambiguous-question policy (Q23–Q26)?
 3. For Olist's `1,292` same-calendar-day deliveries after `00:00:00`, do you prefer keeping `is_late = (delay_days > 0)` (current) or switching `is_late` to calendar-day `delay_calendar_days > 0`?
 4. In Phase 5, we sized the hypothetical email test against the `2018-01..2018-08` plateau (`1,467.89` new customers/week); would you like an alternative sizing table restricted to high-repeat categories (`fashion_bags_accessories`, `bed_bath_table`, `sports_leisure`)?
@@ -66,4 +70,4 @@
 ## 7. Resume Bullets (Strictly Ledger-Verified Values)
 - Built an anti-fan-out DuckDB SQL & Python retention pipeline over `99,441` Olist orders (`82,502` right-censored eligible buyers), establishing a `1.0994%` 90-day post-delivery repeat baseline and showing with category-fixed-effects OLS (`n = 95,824`) that late deliveries are associated with `-1.7247` review stars (`95% CI [-1.7627, -1.6868]`) and a `79.29%` 1–2 star share at 8+ days late; [PLACEHOLDER: impact on stakeholder roadmap if presented internally].
 - Evaluated a `64,000`-customer randomized email A/B experiment (Hillstrom) with SRM ($\chi^2$ `p = 0.9037`), covariate balance (`max |SMD| = 0.0164`), Holm-adjusted conversion tests (`+0.6805 pp` Men's email, `+0.3111 pp` Women's email), and 10,000-resample bootstrap unit economics (`+$769.83` and `+$424.41` per 1,000 emails), plus Monte Carlo simulations demonstrating 10-look peeking inflates false positives to `19.60%`; [PLACEHOLDER: production experimentation platform/stack at employer].
-- Engineered a read-only NL-to-SQL analytics prototype (`ai/`) with schema introspection, governed YAML metrics, injection/DDL SQL guards (`23/23` pytest checks passing), and a 30-question Condition A/B evaluation harness (`24` gold SQL queries verified; live LLM run `[PLACEHOLDER: live accuracy % pending API key]`).
+- Engineered a read-only NL-to-SQL analytics prototype (`ai/`) with schema introspection, governed YAML metrics, injection/DDL SQL guards (`28/28` pytest checks passing), and a 30-question Condition A/B evaluation (`ollama:llama3:latest`), improving accuracy from `36.67%` (`11/30`) to `50.00%` (`15/30`, McNemar `p = 0.21875`) and raising adversarial refusal from `25.00%` to `100.00%`; [PLACEHOLDER: production deployment context at employer].
