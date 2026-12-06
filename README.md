@@ -73,7 +73,9 @@ Across `82,502` right-censored eligible Olist first-time buyers (`2016–2018`),
 
 ## AI NL-to-SQL Governance (`ai/`)
 
-*(Phase 8 implementation and measured benchmark results will be populated immediately upon completing Phase 8.)*
+- **Architecture:** Schema inspection from DuckDB `information_schema` ([ai/schema_context.py](ai/schema_context.py)), governed YAML metric definitions ([ai/metrics.yml](ai/metrics.yml)), provider-agnostic cached LLM client with `MAX_LLM_CALLS` budget ([ai/llm_client.py](ai/llm_client.py)), read-only SQL guard enforcing single `SELECT`/`WITH`, keyword/function blocklists, `LIMIT 1000`, and query timeout ([ai/sql_guard.py](ai/sql_guard.py)), plus numeric grounding verification ([ai/ask.py](ai/ask.py)).
+- **Evaluation Status ([results/08_ai_eval_summary.csv](results/08_ai_eval_summary.csv)):** **`NOT RUN`** for live LLM accuracy (no `ANTHROPIC_API_KEY` was configured in `.env`). All `24` executable gold SQL queries and all `60` Condition A/B harness calls were verified end-to-end in offline `mock` plumbing mode.
+- **Methodological Limitations:** The benchmark (`n = 30` questions in [ai/eval/questions.jsonl](ai/eval/questions.jsonl)) is small and the gold SQL was authored by the same system that built `ai/`; results when run live are indicative rather than conclusive. Ten representative gold queries are listed in [ai/eval/GOLD_REVIEW.md](ai/eval/GOLD_REVIEW.md) for human verification.
 
 ---
 
