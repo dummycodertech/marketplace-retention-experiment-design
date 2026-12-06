@@ -1,0 +1,3 @@
+scope,n,p25_days,median_days,p75_days,p90_days,mean_days,LOW_N
+all_post_delivery_repeaters,1799,26.0053,81.076,178.9874,288.6167,117.3924,False
+repeat_90d_eligible_repeaters,907,9.893,29.6652,53.9606,73.1665,33.7839,False

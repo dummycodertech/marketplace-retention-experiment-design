@@ -1,0 +1,111 @@
+scope,category,delay_bucket,n,mean_review_score,low_star_count,share_1_2_star,share_1_2_star_pct,LOW_N
+overall_all_orders,ALL,early,88163,4.2941,8130,0.092216,9.2216,False
+overall_all_orders,ALL,on time,1280,4.0336,159,0.124219,12.4219,False
+overall_all_orders,ALL,1-3 days late,1852,3.291,595,0.321274,32.1274,False
+overall_all_orders,ALL,4-7 days late,1748,2.103,1183,0.676773,67.6773,False
+overall_all_orders,ALL,8+ days late,2781,1.6962,2205,0.79288,79.288,False
+overall_single_category,ALL,early,87413,4.3045,7819,0.089449,8.9449,False
+overall_single_category,ALL,on time,1273,4.0377,156,0.122545,12.2545,False
+overall_single_category,ALL,1-3 days late,1846,3.2904,593,0.321235,32.1235,False
+overall_single_category,ALL,4-7 days late,1742,2.1028,1179,0.676808,67.6808,False
+overall_single_category,ALL,8+ days late,2776,1.6967,2200,0.792507,79.2507,False
+top10_category_all_orders,auto,early,3451,4.2993,313,0.090698,9.0698,False
+top10_category_all_orders,auto,on time,50,4.12,4,0.08,8.0,True
+top10_category_all_orders,auto,1-3 days late,87,3.3793,26,0.298851,29.8851,True
+top10_category_all_orders,auto,4-7 days late,64,2.0313,45,0.703125,70.3125,True
+top10_category_all_orders,auto,8+ days late,122,1.6967,95,0.778689,77.8689,False
+top10_category_all_orders,bed_bath_table,early,8297,4.1497,996,0.120043,12.0043,False
+top10_category_all_orders,bed_bath_table,on time,119,4.042,11,0.092437,9.2437,False
+top10_category_all_orders,bed_bath_table,1-3 days late,180,3.25,67,0.372222,37.2222,False
+top10_category_all_orders,bed_bath_table,4-7 days late,181,2.1547,121,0.668508,66.8508,False
+top10_category_all_orders,bed_bath_table,8+ days late,303,1.6766,241,0.79538,79.538,False
+top10_category_all_orders,computers_accessories,early,5987,4.2088,675,0.112744,11.2744,False
+top10_category_all_orders,computers_accessories,on time,86,3.907,14,0.162791,16.2791,True
+top10_category_all_orders,computers_accessories,1-3 days late,125,3.488,33,0.264,26.4,False
+top10_category_all_orders,computers_accessories,4-7 days late,104,1.9519,72,0.692308,69.2308,False
+top10_category_all_orders,computers_accessories,8+ days late,178,1.6011,146,0.820225,82.0225,False
+top10_category_all_orders,furniture_decor,early,5619,4.2201,626,0.111408,11.1408,False
+top10_category_all_orders,furniture_decor,on time,85,3.7647,17,0.2,20.0,True
+top10_category_all_orders,furniture_decor,1-3 days late,127,3.2283,43,0.338583,33.8583,False
+top10_category_all_orders,furniture_decor,4-7 days late,122,2.2541,77,0.631148,63.1148,False
+top10_category_all_orders,furniture_decor,8+ days late,190,1.7842,148,0.778947,77.8947,False
+top10_category_all_orders,health_beauty,early,7810,4.3855,577,0.07388,7.388,False
+top10_category_all_orders,health_beauty,on time,124,4.25,10,0.080645,8.0645,False
+top10_category_all_orders,health_beauty,1-3 days late,166,3.512,46,0.277108,27.7108,False
+top10_category_all_orders,health_beauty,4-7 days late,194,2.3608,116,0.597938,59.7938,False
+top10_category_all_orders,health_beauty,8+ days late,273,1.619,223,0.81685,81.685,False
+top10_category_all_orders,housewares,early,5256,4.3149,458,0.087139,8.7139,False
+top10_category_all_orders,housewares,on time,90,4.1889,9,0.1,10.0,True
+top10_category_all_orders,housewares,1-3 days late,86,3.3837,24,0.27907,27.907,True
+top10_category_all_orders,housewares,4-7 days late,92,1.9457,66,0.717391,71.7391,True
+top10_category_all_orders,housewares,8+ days late,122,1.7049,96,0.786885,78.6885,False
+top10_category_all_orders,sports_leisure,early,6874,4.3817,511,0.074338,7.4338,False
+top10_category_all_orders,sports_leisure,on time,88,4.1932,7,0.079545,7.9545,True
+top10_category_all_orders,sports_leisure,1-3 days late,130,3.0846,51,0.392308,39.2308,False
+top10_category_all_orders,sports_leisure,4-7 days late,124,2.0968,84,0.677419,67.7419,False
+top10_category_all_orders,sports_leisure,8+ days late,232,1.6897,181,0.780172,78.0172,False
+top10_category_all_orders,telephony,early,3705,4.1862,398,0.107422,10.7422,False
+top10_category_all_orders,telephony,on time,57,4.0,6,0.105263,10.5263,True
+top10_category_all_orders,telephony,1-3 days late,97,3.4021,24,0.247423,24.7423,True
+top10_category_all_orders,telephony,4-7 days late,80,2.15,53,0.6625,66.25,True
+top10_category_all_orders,telephony,8+ days late,110,1.7818,83,0.754545,75.4545,False
+top10_category_all_orders,toys,early,3482,4.3854,262,0.075244,7.5244,False
+top10_category_all_orders,toys,on time,43,3.8372,6,0.139535,13.9535,True
+top10_category_all_orders,toys,1-3 days late,60,2.7667,30,0.5,50.0,True
+top10_category_all_orders,toys,4-7 days late,56,2.1071,38,0.678571,67.8571,True
+top10_category_all_orders,toys,8+ days late,116,1.8103,89,0.767241,76.7241,False
+top10_category_all_orders,watches_gifts,early,4980,4.2783,483,0.096988,9.6988,False
+top10_category_all_orders,watches_gifts,on time,61,3.8361,12,0.196721,19.6721,True
+top10_category_all_orders,watches_gifts,1-3 days late,111,3.2973,35,0.315315,31.5315,False
+top10_category_all_orders,watches_gifts,4-7 days late,125,1.84,89,0.712,71.2,False
+top10_category_all_orders,watches_gifts,8+ days late,159,1.7233,123,0.773585,77.3585,False
+top10_category_single_category,auto,early,3432,4.3071,304,0.088578,8.8578,False
+top10_category_single_category,auto,on time,50,4.12,4,0.08,8.0,True
+top10_category_single_category,auto,1-3 days late,87,3.3793,26,0.298851,29.8851,True
+top10_category_single_category,auto,4-7 days late,64,2.0313,45,0.703125,70.3125,True
+top10_category_single_category,auto,8+ days late,122,1.6967,95,0.778689,77.8689,False
+top10_category_single_category,bed_bath_table,early,8194,4.1628,956,0.116671,11.6671,False
+top10_category_single_category,bed_bath_table,on time,119,4.042,11,0.092437,9.2437,False
+top10_category_single_category,bed_bath_table,1-3 days late,179,3.2626,66,0.368715,36.8715,False
+top10_category_single_category,bed_bath_table,4-7 days late,181,2.1547,121,0.668508,66.8508,False
+top10_category_single_category,bed_bath_table,8+ days late,303,1.6766,241,0.79538,79.538,False
+top10_category_single_category,computers_accessories,early,5954,4.2143,663,0.111354,11.1354,False
+top10_category_single_category,computers_accessories,on time,86,3.907,14,0.162791,16.2791,True
+top10_category_single_category,computers_accessories,1-3 days late,125,3.488,33,0.264,26.4,False
+top10_category_single_category,computers_accessories,4-7 days late,104,1.9519,72,0.692308,69.2308,False
+top10_category_single_category,computers_accessories,8+ days late,178,1.6011,146,0.820225,82.0225,False
+top10_category_single_category,furniture_decor,early,5537,4.2359,594,0.107278,10.7278,False
+top10_category_single_category,furniture_decor,on time,84,3.7857,16,0.190476,19.0476,True
+top10_category_single_category,furniture_decor,1-3 days late,127,3.2283,43,0.338583,33.8583,False
+top10_category_single_category,furniture_decor,4-7 days late,120,2.25,76,0.633333,63.3333,False
+top10_category_single_category,furniture_decor,8+ days late,190,1.7842,148,0.778947,77.8947,False
+top10_category_single_category,health_beauty,early,7774,4.3908,564,0.07255,7.255,False
+top10_category_single_category,health_beauty,on time,124,4.25,10,0.080645,8.0645,False
+top10_category_single_category,health_beauty,1-3 days late,165,3.503,46,0.278788,27.8788,False
+top10_category_single_category,health_beauty,4-7 days late,194,2.3608,116,0.597938,59.7938,False
+top10_category_single_category,health_beauty,8+ days late,273,1.619,223,0.81685,81.685,False
+top10_category_single_category,housewares,early,5205,4.3295,435,0.083573,8.3573,False
+top10_category_single_category,housewares,on time,90,4.1889,9,0.1,10.0,True
+top10_category_single_category,housewares,1-3 days late,85,3.3882,24,0.282353,28.2353,True
+top10_category_single_category,housewares,4-7 days late,92,1.9457,66,0.717391,71.7391,True
+top10_category_single_category,housewares,8+ days late,122,1.7049,96,0.786885,78.6885,False
+top10_category_single_category,sports_leisure,early,6840,4.388,498,0.072807,7.2807,False
+top10_category_single_category,sports_leisure,on time,88,4.1932,7,0.079545,7.9545,True
+top10_category_single_category,sports_leisure,1-3 days late,130,3.0846,51,0.392308,39.2308,False
+top10_category_single_category,sports_leisure,4-7 days late,123,2.0732,84,0.682927,68.2927,False
+top10_category_single_category,sports_leisure,8+ days late,232,1.6897,181,0.780172,78.0172,False
+top10_category_single_category,telephony,early,3698,4.1877,396,0.107085,10.7085,False
+top10_category_single_category,telephony,on time,57,4.0,6,0.105263,10.5263,True
+top10_category_single_category,telephony,1-3 days late,97,3.4021,24,0.247423,24.7423,True
+top10_category_single_category,telephony,4-7 days late,80,2.15,53,0.6625,66.25,True
+top10_category_single_category,telephony,8+ days late,110,1.7818,83,0.754545,75.4545,False
+top10_category_single_category,toys,early,3449,4.3958,250,0.072485,7.2485,False
+top10_category_single_category,toys,on time,43,3.8372,6,0.139535,13.9535,True
+top10_category_single_category,toys,1-3 days late,59,2.7288,30,0.508475,50.8475,True
+top10_category_single_category,toys,4-7 days late,56,2.1071,38,0.678571,67.8571,True
+top10_category_single_category,toys,8+ days late,115,1.8174,88,0.765217,76.5217,False
+top10_category_single_category,watches_gifts,early,4957,4.2863,469,0.094614,9.4614,False
+top10_category_single_category,watches_gifts,on time,61,3.8361,12,0.196721,19.6721,True
+top10_category_single_category,watches_gifts,1-3 days late,111,3.2973,35,0.315315,31.5315,False
+top10_category_single_category,watches_gifts,4-7 days late,125,1.84,89,0.712,71.2,False
+top10_category_single_category,watches_gifts,8+ days late,159,1.7233,123,0.773585,77.3585,False

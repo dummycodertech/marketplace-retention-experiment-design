@@ -1,0 +1,12 @@
+dimension,group_value,n,repeaters,repeat_90d_rate,repeat_90d_rate_pct,avg_order_value,LOW_N
+installments_bucket,11+,274,4,0.014599,1.4599,323.1,False
+installments_bucket,7-10,9791,127,0.012971,1.2971,303.52,False
+installments_bucket,0-1,39891,453,0.011356,1.1356,100.07,False
+installments_bucket,2-3,19042,195,0.010241,1.0241,114.11,False
+installments_bucket,4-6,13503,128,0.009479,0.9479,156.43,False
+installments_bucket,<NULL>,1,0,0.0,0.0,134.97,True
+primary_payment_type,voucher,2597,34,0.013092,1.3092,96.75,False
+primary_payment_type,debit_card,1001,12,0.011988,1.1988,106.81,False
+primary_payment_type,boleto,16587,185,0.011153,1.1153,121.29,False
+primary_payment_type,credit_card,62316,676,0.010848,1.0848,143.91,False
+primary_payment_type,<NULL>,1,0,0.0,0.0,134.97,True

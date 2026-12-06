@@ -1,0 +1,9 @@
+candidate_id,metric_name,value,numeric_value,unit,source_query,source_file
+H1,Primary 90-day post-delivery repeat rate (repeat_90d),"1.0994% (907/82,502)",1.0994,percent,sql/01_q1_repeat_rates.sql,results/02_q1_repeat_rates.csv
+H2,180-day post-delivery repeat rate (sensitivity),"1.7442% (1,112/63,753)",1.7442,percent,sql/01_q1_repeat_rates.sql,results/02_q1_repeat_rates.csv
+H3,Median days from first delivery to second qualifying order (all repeaters),"81.08 days (IQR 26.01-178.99, n=1,799)",81.076,days,sql/02_q2_days_to_second_order.sql,results/02_q2_days_to_second_order.csv
+H4,Overall delivered-order late rate (delay_days > 0),"8.1124% (7,826/96,470; >7d: 3.4674%)",8.1124,percent,sql/05_q5_late_delivery.sql,results/02_q5_late_delivery.csv
+H5,1-2 star review share: early vs 8+ days late deliveries,"9.22% (early, n=88,163) vs 79.29% (8+ days late, n=2,781)",70.0664,percentage_points_diff,sql/06_q6_delay_vs_review.sql,results/02_q6_delay_vs_review.csv
+H6,repeat_90d rate by first-order review band (1-2 vs 4-5 stars),"0.8427% (1-2 stars, n=10,799) vs 1.1570% (4-5 stars, n=64,218)",0.3143,percentage_points_diff,sql/07_q7_review_vs_repeat.sql,results/02_q7_review_vs_repeat.csv
+H7,Highest repeat_90d category (among categories with n >= 300),"fashion_bags_accessories: 1.9054% (29/1,522)",1.9054,percent,sql/08_q8_category_repeat.sql,results/02_q8_category_repeat.csv
+H8,Share of total delivered merchandise value from 2+ order customers,"5.51% from 3.00% of customers (n=2,801)",5.5098,percent,sql/12_q12_repeat_revenue_share.sql,results/02_q12_repeat_revenue_share.csv

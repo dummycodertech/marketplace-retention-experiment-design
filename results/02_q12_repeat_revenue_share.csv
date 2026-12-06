@@ -1,0 +1,3 @@
+customer_group,n,pct_of_customers,total_orders,total_order_value,share_of_order_value_pct,total_payment_value,share_of_payment_value_pct,LOW_N
+1 delivered order,90549,96.9995,90549,12491840.18,94.4902,14556725.64,94.395,False
+2+ delivered orders,2801,3.0005,5921,728408.75,5.5098,864357.21,5.605,False

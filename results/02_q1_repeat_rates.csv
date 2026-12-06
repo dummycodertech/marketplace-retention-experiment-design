@@ -1,0 +1,6 @@
+metric,is_primary,window_days,anchor,repeaters,n,repeat_rate,repeat_rate_pct,LOW_N
+repeat_90d,True,90,delivery_anchored,907,82502,0.010994,1.0994,False
+repeat_30d,False,30,delivery_anchored,495,93339,0.005303,0.5303,False
+repeat_60d,False,60,delivery_anchored,768,89846,0.008548,0.8548,False
+repeat_180d,False,180,delivery_anchored,1112,63753,0.017442,1.7442,False
+repeat_90d_purchase_anchored,False,90,purchase_anchored,1620,84371,0.019201,1.9201,False

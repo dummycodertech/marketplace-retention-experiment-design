@@ -1,0 +1,11 @@
+grouping_type,review_group,n,repeaters,repeat_90d_rate,repeat_90d_rate_pct,LOW_N
+exact_score,1,8246,68,0.008246,0.8246,False
+exact_score,2,2553,23,0.009009,0.9009,False
+exact_score,3,6921,70,0.010114,1.0114,False
+exact_score,4,16303,167,0.010244,1.0244,False
+exact_score,5,47915,576,0.012021,1.2021,False
+exact_score,missing_review,564,3,0.005319,0.5319,False
+score_band,1-2 stars,10799,91,0.008427,0.8427,False
+score_band,3 stars,6921,70,0.010114,1.0114,False
+score_band,4-5 stars,64218,743,0.01157,1.157,False
+score_band,missing_review,564,3,0.005319,0.5319,False
