@@ -58,7 +58,8 @@ class BaseLLMClient(ABC):
         self.api_calls_made += 1
         print(
             f"[LLM Call {self.api_calls_made}/{self.max_calls}] "
-            f"provider={provider_tag} model={self.model_name}"
+            f"provider={provider_tag} model={self.model_name}",
+            flush=True,
         )
         text = self._call_provider(system_prompt, user_prompt)
         cache_file.write_text(
@@ -88,7 +89,7 @@ class OllamaClient(BaseLLMClient):
         base_url: str = "http://127.0.0.1:11434",
         max_calls: int = 65,
         cache_dir: Path = CACHE_DIR,
-        timeout_seconds: float = 120.0,
+        timeout_seconds: float = 300.0,
     ) -> None:
         super().__init__(model_name=model_name, max_calls=max_calls, cache_dir=cache_dir)
         self.base_url = base_url.rstrip("/")
@@ -105,6 +106,7 @@ class OllamaClient(BaseLLMClient):
                 ],
                 "stream": False,
                 "format": "json",
+                "keep_alive": "15m",
                 "options": {"temperature": 0},
             },
             timeout=self.timeout_seconds,

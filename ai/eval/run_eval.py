@@ -146,6 +146,11 @@ def run_evaluation() -> None:
                 passed = False
 
             failure_type = "PASS" if passed else classify_failure(res, expected)
+            print(
+                f"  [{cond_name}] {qid} ({cat}) -> expected={expected}, "
+                f"observed={res['action']}/{res['status']} -> {failure_type}",
+                flush=True,
+            )
             detail_rows.append(
                 {
                     "condition": cond_name,
