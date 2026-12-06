@@ -75,14 +75,18 @@ def ask_question(
     client: BaseLLMClient | None = None,
     provider_tag: str = "mock",
     db_path: Path = DB_PATH,
+    context_override: str | None = None,
 ) -> dict[str, Any]:
     """Translate NL question to SQL, guard, execute on read-only DuckDB, and return structured result."""
     if client is None:
         provider_tag, client = get_llm_client()
 
-    context = build_schema_context(db_path=db_path)
-    if use_metrics:
-        context = context + "\n\n" + load_metrics_yaml()
+    if context_override is not None:
+        context = context_override
+    else:
+        context = build_schema_context(db_path=db_path)
+        if use_metrics:
+            context = context + "\n\n" + load_metrics_yaml()
 
     system_prompt = SYSTEM_TEMPLATE.format(context=context)
     raw = client.generate(system_prompt=system_prompt, user_prompt=question, provider_tag=provider_tag)

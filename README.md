@@ -1,6 +1,8 @@
 # olist-retention-experimentation
 
-A portfolio-grade data analytics project combining **SQL-driven retention & delivery quality diagnostics** on Olist Brazilian e-commerce data (`99,441` orders), **statistical modeling & experiment sizing**, a full **randomized A/B testing workflow** on the Hillstrom email dataset (`64,000` customers), and a **measured NL-to-SQL governance evaluation** (`ai/`).
+A **100% free ($0 cost)**, portfolio-grade data analytics project combining **SQL-driven retention & delivery quality diagnostics** on Olist Brazilian e-commerce data (`99,441` orders), **statistical modeling & experiment sizing**, a full **randomized A/B testing workflow** on the Hillstrom email dataset (`64,000` customers), and a **measured NL-to-SQL governance evaluation** (`ai/`, supporting free local Ollama or free-tier APIs).
+
+> **Zero Paid Tools Required:** Runs entirely on open-source Python/DuckDB, public datasets, static Matplotlib figures (`figures/`), free **Tableau Desktop Public Edition** (or Looker Studio / Power BI Desktop) for `tableau/*.csv`, and **100% free local LLMs via Ollama** (plus optional free-tier Gemini/Groq APIs) for Phase 8.
 
 ## Executive Summary
 
@@ -73,8 +75,8 @@ Across `82,502` right-censored eligible Olist first-time buyers (`2016–2018`),
 
 ## AI NL-to-SQL Governance (`ai/`)
 
-- **Architecture:** Schema inspection from DuckDB `information_schema` ([ai/schema_context.py](ai/schema_context.py)), governed YAML metric definitions ([ai/metrics.yml](ai/metrics.yml)), provider-agnostic cached LLM client with `MAX_LLM_CALLS` budget ([ai/llm_client.py](ai/llm_client.py)), read-only SQL guard enforcing single `SELECT`/`WITH`, keyword/function blocklists, `LIMIT 1000`, and query timeout ([ai/sql_guard.py](ai/sql_guard.py)), plus numeric grounding verification ([ai/ask.py](ai/ask.py)).
-- **Evaluation Status ([results/08_ai_eval_summary.csv](results/08_ai_eval_summary.csv)):** **`NOT RUN`** for live LLM accuracy (no `ANTHROPIC_API_KEY` was configured in `.env`). All `24` executable gold SQL queries and all `60` Condition A/B harness calls were verified end-to-end in offline `mock` plumbing mode.
+- **Architecture:** Schema inspection from DuckDB `information_schema` ([ai/schema_context.py](ai/schema_context.py)), governed YAML metric definitions ([ai/metrics.yml](ai/metrics.yml)), a **100% free** provider-agnostic cached LLM client ([ai/llm_client.py](ai/llm_client.py)) supporting local **Ollama** (`LLM_PROVIDER=ollama`, `$0`), free-tier **OpenAI-compatible** APIs like Google Gemini or Groq (`LLM_PROVIDER=openai_compatible`, `$0`), offline `mock` mode, and optional Anthropic, paired with a read-only SQL guard ([ai/sql_guard.py](ai/sql_guard.py)) enforcing single `SELECT`/`WITH`, keyword/function blocklists, `LIMIT 1000`, and query timeout, plus numeric grounding verification ([ai/ask.py](ai/ask.py)).
+- **Evaluation Status ([results/08_ai_eval_summary.csv](results/08_ai_eval_summary.csv)):** Full 30-question Condition A vs. Condition B live benchmark is **`NOT RUN`** (running locally on CPU with `ollama` `llama3:latest` took ~45s/call during a 4-query smoke check, ~45 min for 60 calls; full run deferred to user preference). All `24` executable gold SQL queries and all `60` Condition A/B harness calls passed in offline `mock` plumbing mode.
 - **Methodological Limitations:** The benchmark (`n = 30` questions in [ai/eval/questions.jsonl](ai/eval/questions.jsonl)) is small and the gold SQL was authored by the same system that built `ai/`; results when run live are indicative rather than conclusive. Ten representative gold queries are listed in [ai/eval/GOLD_REVIEW.md](ai/eval/GOLD_REVIEW.md) for human verification.
 
 ---
@@ -98,7 +100,8 @@ python -m venv .venv
 # 2. Install pinned dependencies
 pip install -r requirements.txt
 
-# 3. (Optional) Configure .env from .env.example for Phase 8 live LLM evaluation
+# 3. (Optional) Configure .env from .env.example for 100% free local Ollama Phase 8 evaluation
+#    (Without .env, Phase 8 runs fast offline mock plumbing; with .env, it uses local Ollama at $0 cost)
 Copy-Item .env.example .env
 
 # 4. Run full reproducible pipeline (acquires raw data if absent, builds DuckDB, runs SQL/models/AB/tests)

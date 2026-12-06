@@ -8,7 +8,12 @@ import pandas as pd
 import pytest
 
 from ai.ask import verify_narrative_grounding
-from ai.llm_client import LLMBudgetExceededError, MockClient
+from ai.llm_client import (
+    LLMBudgetExceededError,
+    MockClient,
+    OllamaClient,
+    OpenAICompatibleClient,
+)
 from ai.sql_guard import SQLGuardError, execute_guarded_sql, validate_and_enforce_limit
 from src.config import DB_PATH, RESULTS_DIR
 
@@ -79,3 +84,48 @@ def test_narrative_grounding_check() -> None:
     df = pd.DataFrame({"n": [82502], "repeat_pct": [1.10]})
     assert verify_narrative_grounding("There are 82,502 eligible customers with 1.10% repeat rate.", df)
     assert not verify_narrative_grounding("There are 99,999 customers with 4.50% repeat rate.", df)
+
+
+def test_ollama_and_openai_compatible_clients_mocked_http(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """Verify OllamaClient and OpenAICompatibleClient payload parsing and caching (SYNTHETIC-TEST-FIXTURE)."""
+
+    class _FakeResp:
+        def __init__(self, payload: dict) -> None:
+            self._payload = payload
+
+        def raise_for_status(self) -> None:
+            return None
+
+        def json(self) -> dict:
+            return self._payload
+
+    def fake_post(url: str, json=None, headers=None, timeout=None):  # noqa: ANN001
+        if url.endswith("/api/chat"):
+            assert json["options"]["temperature"] == 0
+            return _FakeResp({"message": {"content": '{"action":"answer","sql":"SELECT 1"}'}})
+        if url.endswith("/chat/completions"):
+            assert json["temperature"] == 0
+            return _FakeResp({"choices": [{"message": {"content": '{"action":"answer","sql":"SELECT 2"}'}}]})
+        raise AssertionError(f"Unexpected URL: {url}")
+
+    monkeypatch.setattr("ai.llm_client.requests.post", fake_post)
+
+    oc = OllamaClient(model_name="llama3:latest", cache_dir=tmp_path / "ollama")
+    out1 = oc.generate("sys", "user", provider_tag="ollama")
+    out2 = oc.generate("sys", "user", provider_tag="ollama")
+    assert out1 == out2
+    assert "SELECT 1" in out1
+    assert oc.api_calls_made == 1
+    assert oc.cache_hits == 1
+
+    oai = OpenAICompatibleClient(
+        model_name="free-model",
+        base_url="https://example.invalid/v1",
+        api_key="SYNTHETIC-TEST-FIXTURE-KEY",
+        cache_dir=tmp_path / "oai",
+    )
+    out3 = oai.generate("sys", "user", provider_tag="openai_compatible")
+    assert "SELECT 2" in out3
+    assert oai.api_calls_made == 1

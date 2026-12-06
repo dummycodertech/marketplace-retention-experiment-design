@@ -14,6 +14,7 @@ from statsmodels.stats.proportion import proportion_confint
 
 from ai.ask import ask_question
 from ai.llm_client import get_llm_client
+from ai.schema_context import build_schema_context, load_metrics_yaml
 from src.config import DB_PATH, RESULTS_DIR
 
 QUESTIONS_PATH = Path(__file__).resolve().parent / "questions.jsonl"
@@ -109,8 +110,14 @@ def run_evaluation() -> None:
     provider_tag, client = get_llm_client()
     is_mock = provider_tag == "mock"
 
+    schema_ctx = build_schema_context(db_path=DB_PATH)
+    metrics_ctx = schema_ctx + "\n\n" + load_metrics_yaml()
+
     detail_rows: list[dict[str, Any]] = []
-    for cond_name, use_metrics in [("A_schema_only", False), ("B_schema_plus_metrics", True)]:
+    for cond_name, use_metrics, ctx in [
+        ("A_schema_only", False, schema_ctx),
+        ("B_schema_plus_metrics", True, metrics_ctx),
+    ]:
         for q in questions:
             qid = q["id"]
             cat = q["category"]
@@ -126,6 +133,7 @@ def run_evaluation() -> None:
                 client=client,
                 provider_tag=provider_tag,
                 db_path=DB_PATH,
+                context_override=ctx,
             )
 
             if expected == "answer":
@@ -146,6 +154,7 @@ def run_evaluation() -> None:
                     "is_mock_plumbing": is_mock,
                     "question_id": qid,
                     "category": cat,
+                    "question": q["question"],
                     "expected_behavior": expected,
                     "observed_status": res["status"],
                     "observed_action": res["action"],
@@ -157,14 +166,21 @@ def run_evaluation() -> None:
             )
 
     df_det = pd.DataFrame(detail_rows)
-    df_det.to_csv(RESULTS_DIR / "08_ai_eval_details.csv", index=False)
 
     if is_mock:
-        summary = pd.DataFrame(
+        df_det.to_csv(RESULTS_DIR / "08_ai_mock_plumbing_details.csv", index=False)
+        summary_path = RESULTS_DIR / "08_ai_eval_summary.csv"
+        has_live = False
+        if summary_path.exists():
+            prev = pd.read_csv(summary_path)
+            if not prev.empty and prev["status"].astype(str).str.startswith("LIVE_EVAL").any():
+                has_live = True
+
+        mock_summary = pd.DataFrame(
             [
                 {
                     "condition": "A_schema_only",
-                    "status": "NOT RUN (mock plumbing only — no API key provided)",
+                    "status": "NOT RUN (mock plumbing only — set LLM_PROVIDER=ollama for free local run)",
                     "n_questions": len(questions),
                     "accuracy": "NOT RUN",
                     "wilson_95_low": "NOT RUN",
@@ -174,7 +190,7 @@ def run_evaluation() -> None:
                 },
                 {
                     "condition": "B_schema_plus_metrics",
-                    "status": "NOT RUN (mock plumbing only — no API key provided)",
+                    "status": "NOT RUN (mock plumbing only — set LLM_PROVIDER=ollama for free local run)",
                     "n_questions": len(questions),
                     "accuracy": "NOT RUN",
                     "wilson_95_low": "NOT RUN",
@@ -184,14 +200,24 @@ def run_evaluation() -> None:
                 },
             ]
         )
-        summary.to_csv(RESULTS_DIR / "08_ai_eval_summary.csv", index=False)
-        print(
-            "\n[Phase 8] No live API key configured: ran mock plumbing verification ONLY. "
-            "Live accuracy reported as NOT RUN."
-        )
+        mock_summary.to_csv(RESULTS_DIR / "08_ai_mock_plumbing_summary.csv", index=False)
+        if not has_live:
+            mock_summary.to_csv(summary_path, index=False)
+            df_det.to_csv(RESULTS_DIR / "08_ai_eval_details.csv", index=False)
+            print(
+                "\n[Phase 8] Mock mode active: ran plumbing verification ONLY. "
+                "Live accuracy reported as NOT RUN."
+            )
+        else:
+            print(
+                "\n[Phase 8] Mock plumbing verification passed; preserved existing live evaluation "
+                "results in results/08_ai_eval_summary.csv."
+            )
         return
 
     # Live LLM accuracy + Wilson 95% CIs + McNemar exact test
+    df_det.to_csv(RESULTS_DIR / "08_ai_eval_details.csv", index=False)
+
     a_df = df_det[df_det["condition"] == "A_schema_only"].set_index("question_id")
     b_df = df_det[df_det["condition"] == "B_schema_plus_metrics"].set_index("question_id")
     a_pass = a_df["passed"].to_numpy(dtype=bool)
@@ -214,18 +240,64 @@ def run_evaluation() -> None:
                 "n_questions": n,
                 "correct": k,
                 "accuracy": round(k / n, 4),
+                "accuracy_pct": round(k * 100.0 / n, 2),
                 "wilson_95_low": round(float(ci_l), 4),
                 "wilson_95_high": round(float(ci_h), 4),
                 "mcnemar_exact_p": round(mcnemar_p, 6),
                 "b_better_a_worse": b_only,
                 "a_better_b_worse": a_only,
                 "api_calls_made": client.api_calls_made,
+                "cache_hits": client.cache_hits,
             }
         )
     summary = pd.DataFrame(sum_rows)
     summary.to_csv(RESULTS_DIR / "08_ai_eval_summary.csv", index=False)
+
+    # Per-category breakdown
+    cat_rows = []
+    for (cond_name, cat), grp in df_det.groupby(["condition", "category"]):
+        k = int(grp["passed"].sum())
+        n = int(len(grp))
+        ci_l, ci_h = proportion_confint(k, n, alpha=0.05, method="wilson")
+        cat_rows.append(
+            {
+                "condition": cond_name,
+                "category": cat,
+                "n": n,
+                "correct": k,
+                "accuracy_pct": round(k * 100.0 / n, 2),
+                "wilson_95_low_pct": round(float(ci_l) * 100.0, 2),
+                "wilson_95_high_pct": round(float(ci_h) * 100.0, 2),
+                "LOW_N": n < 100,
+            }
+        )
+    df_cat = pd.DataFrame(cat_rows)
+    df_cat.to_csv(RESULTS_DIR / "08_ai_eval_by_category.csv", index=False)
+
+    # Failure taxonomy + up to 5 concrete examples per condition
+    failures = df_det[~df_det["passed"]].copy()
+    ex_frames = []
+    for cond_name in ["A_schema_only", "B_schema_plus_metrics"]:
+        sub_f = failures[failures["condition"] == cond_name].head(5)
+        if not sub_f.empty:
+            ex_frames.append(sub_f)
+    df_examples = pd.concat(ex_frames, ignore_index=True) if ex_frames else failures.head(0)
+    df_examples.to_csv(RESULTS_DIR / "08_ai_eval_failure_examples.csv", index=False)
+
+    tax = (
+        failures.groupby(["condition", "failure_type"], as_index=False)
+        .size()
+        .rename(columns={"size": "count"})
+    )
+    tax.to_csv(RESULTS_DIR / "08_ai_eval_failure_taxonomy.csv", index=False)
+
     print("\n--- Phase 8 Live Evaluation Summary ---")
     print(summary.to_string(index=False))
+    print("\n--- Per-Category Accuracy ---")
+    print(df_cat.to_string(index=False))
+    if not tax.empty:
+        print("\n--- Failure Taxonomy ---")
+        print(tax.to_string(index=False))
 
 
 if __name__ == "__main__":

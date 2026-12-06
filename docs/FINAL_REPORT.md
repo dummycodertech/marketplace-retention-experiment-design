@@ -23,13 +23,13 @@
 ## 2. Deviations From `docs/ANALYSIS_PLAN.md`
 1. **Added `kagglehub` (`requirements.txt`):** Kaggle's unauthenticated REST endpoint returned HTTP 404 without a `kaggle.json`; `kagglehub` downloaded `olistbr/brazilian-ecommerce` directly from official Kaggle without using mirrors.
 2. **Q4 RFM Segment Grouping:** Grouped `NTILE(5)` Recency and Monetary quintiles into 9 (`3x3`) segments (`n >= 3,409` per segment) instead of 25 sparse cells.
-3. **Phase 8 Live Evaluation:** No `ANTHROPIC_API_KEY` was configured in `.env`, so `ai/eval/run_eval.py` ran in `mock` plumbing mode only and reported live LLM accuracy as `NOT RUN`.
+3. **Phase 8 Live Evaluation & Free Providers:** Added `$0` `OllamaClient` (local) and `OpenAICompatibleClient` (free-tier Gemini/Groq) to [ai/llm_client.py](../ai/llm_client.py) and made `.env.example` default to local `ollama` (`llama3:latest`) so the project is 100% free. Full 60-call live Condition A vs. Condition B evaluation remains `NOT RUN` (4-call local CPU smoke test with `llama3:latest` ran ~45s/call, ~45 min for 60 calls).
 
 ---
 
 ## 3. Checks That Failed or Were `NOT RUN`
 - **Quality Check `07_orders_have_items.sql` — `FAIL` (`775 / 99,441` raw orders):** Reported openly in [results/01_quality_assertions.csv](../results/01_quality_assertions.csv). Investigation confirmed `772` of the `775` are `canceled`, `unavailable`, or `created` orders, and `0` delivered orders lack items.
-- **Phase 8 Live NL-to-SQL Accuracy (Condition A vs Condition B) — `NOT RUN`:** No API key was provided. Plumbing (`60` calls), gold SQL execution (`24` queries), SQL guard (`13` attack/injection tests), disk cache, and grounding checks all passed.
+- **Phase 8 Live NL-to-SQL Accuracy (Condition A vs Condition B) — `NOT RUN`:** Full 60-call benchmark was not run to completion (CPU-bound `llama3:latest` ran ~45s/call on a 4-query smoke check). Plumbing (`60` calls), gold SQL execution (`24` queries), SQL guard (`13` attack/injection tests), disk cache, HTTP client mocks (`OllamaClient` & `OpenAICompatibleClient`), and grounding checks all passed.
 
 ---
 
@@ -52,7 +52,7 @@
 ---
 
 ## 6. Eight Open Questions for You
-1. Do you have an `ANTHROPIC_API_KEY` you'd like to drop into `.env` so we can run live Phase 8 Condition A vs. Condition B evaluation (`MAX_LLM_CALLS=65`)?
+1. Would you like to run the full 60-call Phase 8 Condition A vs. Condition B evaluation for `$0` using your local `ollama` (`llama3:latest`, ~45 min on CPU) or a free-tier Google Gemini / Groq API key (~30s via `LLM_PROVIDER=openai_compatible`)?
 2. Would you like to hand-review the 10 representative gold SQL queries in `ai/eval/GOLD_REVIEW.md` and confirm the ambiguous-question policy (Q23–Q26)?
 3. For Olist's `1,292` same-calendar-day deliveries after `00:00:00`, do you prefer keeping `is_late = (delay_days > 0)` (current) or switching `is_late` to calendar-day `delay_calendar_days > 0`?
 4. In Phase 5, we sized the hypothetical email test against the `2018-01..2018-08` plateau (`1,467.89` new customers/week); would you like an alternative sizing table restricted to high-repeat categories (`fashion_bags_accessories`, `bed_bath_table`, `sports_leisure`)?

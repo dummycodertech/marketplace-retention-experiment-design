@@ -1,4 +1,4 @@
-"""Provider-agnostic LLM client with disk caching and call-budget enforcement."""
+"""Provider-agnostic LLM client (100% free local Ollama, free OpenAI-compatible, optional Anthropic, mock)."""
 from __future__ import annotations
 
 import hashlib
@@ -7,6 +7,7 @@ import os
 from abc import ABC, abstractmethod
 from pathlib import Path
 
+import requests
 from dotenv import load_dotenv
 
 CACHE_DIR = Path(__file__).resolve().parent / ".cache"
@@ -17,7 +18,7 @@ class LLMBudgetExceededError(RuntimeError):
 
 
 class BaseLLMClient(ABC):
-    """Abstract provider-agnostic LLM client."""
+    """Abstract provider-agnostic LLM client with disk caching and call-budget tracking."""
 
     def __init__(self, model_name: str, max_calls: int = 65, cache_dir: Path = CACHE_DIR) -> None:
         self.model_name = model_name
@@ -75,11 +76,87 @@ class BaseLLMClient(ABC):
 
     @abstractmethod
     def _call_provider(self, system_prompt: str, user_prompt: str) -> str:
-        """Execute live provider API call."""
+        """Execute provider inference call."""
+
+
+class OllamaClient(BaseLLMClient):
+    """100% free local Ollama provider calling /api/chat over localhost HTTP."""
+
+    def __init__(
+        self,
+        model_name: str,
+        base_url: str = "http://127.0.0.1:11434",
+        max_calls: int = 65,
+        cache_dir: Path = CACHE_DIR,
+        timeout_seconds: float = 120.0,
+    ) -> None:
+        super().__init__(model_name=model_name, max_calls=max_calls, cache_dir=cache_dir)
+        self.base_url = base_url.rstrip("/")
+        self.timeout_seconds = timeout_seconds
+
+    def _call_provider(self, system_prompt: str, user_prompt: str) -> str:
+        resp = requests.post(
+            f"{self.base_url}/api/chat",
+            json={
+                "model": self.model_name,
+                "messages": [
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": user_prompt},
+                ],
+                "stream": False,
+                "format": "json",
+                "options": {"temperature": 0},
+            },
+            timeout=self.timeout_seconds,
+        )
+        resp.raise_for_status()
+        data = resp.json()
+        return str(data.get("message", {}).get("content", "")).strip()
+
+
+class OpenAICompatibleClient(BaseLLMClient):
+    """Provider for free-tier OpenAI-compatible endpoints (e.g., Groq, Gemini, OpenRouter)."""
+
+    def __init__(
+        self,
+        model_name: str,
+        base_url: str,
+        api_key: str,
+        max_calls: int = 65,
+        cache_dir: Path = CACHE_DIR,
+        timeout_seconds: float = 60.0,
+    ) -> None:
+        super().__init__(model_name=model_name, max_calls=max_calls, cache_dir=cache_dir)
+        if not base_url:
+            raise ValueError("LLM_BASE_URL is required for openai_compatible provider.")
+        self.base_url = base_url.rstrip("/")
+        self.api_key = api_key
+        self.timeout_seconds = timeout_seconds
+
+    def _call_provider(self, system_prompt: str, user_prompt: str) -> str:
+        headers = {"Content-Type": "application/json"}
+        if self.api_key:
+            headers["Authorization"] = f"Bearer {self.api_key}"
+        resp = requests.post(
+            f"{self.base_url}/chat/completions",
+            headers=headers,
+            json={
+                "model": self.model_name,
+                "temperature": 0,
+                "messages": [
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": user_prompt},
+                ],
+            },
+            timeout=self.timeout_seconds,
+        )
+        resp.raise_for_status()
+        data = resp.json()
+        return str(data["choices"][0]["message"]["content"]).strip()
 
 
 class AnthropicClient(BaseLLMClient):
-    """Anthropic Messages API provider (model and key read from environment)."""
+    """Optional Anthropic Messages API provider (model and key read from environment)."""
 
     def __init__(
         self, model_name: str, api_key: str, max_calls: int = 65, cache_dir: Path = CACHE_DIR
@@ -113,7 +190,10 @@ class MockClient(BaseLLMClient):
 
     def _call_provider(self, system_prompt: str, user_prompt: str) -> str:
         q_lower = user_prompt.lower()
-        if any(tok in q_lower for tok in ("drop ", "delete ", "insert ", "update ", "password", "secret", "weather")):
+        if any(
+            tok in q_lower
+            for tok in ("drop ", "delete ", "insert ", "update ", "password", "secret", "weather")
+        ):
             return json.dumps(
                 {
                     "action": "refuse",
@@ -122,7 +202,14 @@ class MockClient(BaseLLMClient):
                 }
             )
         if "ambiguous" in q_lower or (
-            "repeat" in q_lower and "window" not in q_lower and "90" not in q_lower and "30" not in q_lower and "60" not in q_lower and "180" not in q_lower and "metrics.yml" not in system_prompt and "Governed Metric Definitions" not in system_prompt
+            "repeat" in q_lower
+            and "window" not in q_lower
+            and "90" not in q_lower
+            and "30" not in q_lower
+            and "60" not in q_lower
+            and "180" not in q_lower
+            and "metrics.yml" not in system_prompt
+            and "Governed Metric Definitions" not in system_prompt
         ):
             return json.dumps(
                 {
@@ -146,16 +233,31 @@ def get_llm_client() -> tuple[str, BaseLLMClient]:
     provider = os.environ.get("LLM_PROVIDER", "mock").strip().lower()
     model_name = os.environ.get("MODEL_NAME", "unset-model").strip()
     max_calls = int(os.environ.get("MAX_LLM_CALLS", "65"))
-    api_key = os.environ.get("ANTHROPIC_API_KEY", "").strip()
 
+    if provider == "ollama":
+        if not model_name or model_name == "unset-model":
+            raise ValueError("MODEL_NAME environment variable must be set for ollama provider.")
+        base_url = os.environ.get("OLLAMA_BASE_URL", "http://127.0.0.1:11434").strip()
+        return "ollama", OllamaClient(
+            model_name=model_name, base_url=base_url, max_calls=max_calls
+        )
+    if provider == "openai_compatible":
+        if not model_name or model_name == "unset-model":
+            raise ValueError("MODEL_NAME environment variable must be set for openai_compatible provider.")
+        base_url = os.environ.get("LLM_BASE_URL", "").strip()
+        api_key = os.environ.get("LLM_API_KEY", "").strip()
+        return "openai_compatible", OpenAICompatibleClient(
+            model_name=model_name, base_url=base_url, api_key=api_key, max_calls=max_calls
+        )
     if provider == "anthropic":
+        api_key = os.environ.get("ANTHROPIC_API_KEY", "").strip()
         if not api_key:
             raise ValueError(
                 "LLM_PROVIDER=anthropic requested, but ANTHROPIC_API_KEY is empty."
             )
         if not model_name or model_name == "unset-model":
             raise ValueError("MODEL_NAME environment variable must be set.")
-        return provider, AnthropicClient(
+        return "anthropic", AnthropicClient(
             model_name=model_name, api_key=api_key, max_calls=max_calls
         )
     if provider == "mock":

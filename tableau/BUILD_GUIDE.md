@@ -1,6 +1,8 @@
 # Tableau Build Guide (`tableau/BUILD_GUIDE.md`)
 
-> **Important Privacy / Sharing Note:** If you publish to **Tableau Public**, your workbook and underlying extract CSVs become publicly viewable on the web. Never upload private or unmasked PII. Here, the 4 CSV extracts contain only aggregated summary metrics from public datasets (`Olist` and `Hillstrom`), with zero customer IDs or raw records.
+> **100% Free Tooling & Privacy Note:**
+> - **Zero Cost:** You do **not** need a paid Tableau Creator license. Download **Tableau Desktop Public Edition** (100% free) to open and build dashboards from these 4 CSV extracts, or load the same CSVs into free alternatives such as **Google Looker Studio**, **Microsoft Power BI Desktop**, or **Apache Superset** (and all 8 charts are already pre-rendered as static PNGs in [figures/](../figures/) using free Matplotlib).
+> - **Public Sharing Warning:** If you publish to **Tableau Public**, your workbook and underlying extract CSVs become publicly viewable on the web. Never upload private or unmasked PII. Here, the 4 CSV extracts contain only aggregated summary metrics from public datasets (`Olist` and `Hillstrom`), with zero customer IDs or raw records.
 
 ---
 
