@@ -1,0 +1,24 @@
+rule_metric,row_count,notes
+total_raw_orders,99441,All rows in raw_orders
+delivered_orders,96470,order_status='delivered' AND delivery date not null
+non_delivered_orders,2971,Orders excluded from delivered-order analyses
+delivered_status_but_null_delivery_date,8,Excluded from delivered orders due to missing delivery timestamp
+orders_without_items,775,Orders with 0 rows in raw_order_items
+delivered_orders_without_items,0,Delivered orders with 0 rows in raw_order_items
+orders_without_payments,1,Orders with 0 rows in raw_order_payments
+orders_without_reviews,768,Orders with 0 rows in raw_order_reviews
+delivered_orders_without_reviews,646,Delivered orders with 0 rows in raw_order_reviews
+orders_with_multiple_reviews,547,Orders with >1 review row (resolved by latest review_answer_timestamp)
+orders_multi_category,786,Orders spanning >1 distinct product category
+delivered_orders_multi_category,780,Delivered orders spanning >1 distinct product category
+delivered_orders_same_calendar_day_but_delay_gt_0,1292,"Delivered on estimated calendar date after 00:00:00 (is_late=TRUE, delay_bucket='on time')"
+total_unique_customers_raw,96096,All distinct customer_unique_id in raw_customers
+customers_with_delivered_first_order,93350,Distinct customer_unique_id with >=1 delivered order
+customers_excluded_no_delivered_order,2746,Customers whose orders were never delivered
+customers_eligible_90d,82502,First delivery + 90d <= max_purchase_ts
+customers_excluded_right_censoring_90d,10848,Excluded from repeat_90d due to <90d follow-up before max_purchase_ts
+customers_eligible_30d,93339,First delivery + 30d <= max_purchase_ts
+customers_eligible_60d,89846,First delivery + 60d <= max_purchase_ts
+customers_eligible_180d,63753,First delivery + 180d <= max_purchase_ts
+customers_eligible_90d_purchase_anchored,84371,First purchase + 90d <= max_purchase_ts
+orders_without_items_by_canceled_unavailable,772,Itemless orders in canceled/unavailable/created status

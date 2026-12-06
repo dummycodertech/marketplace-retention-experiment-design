@@ -1,0 +1,8 @@
+sql_file,check_name,status,violation_count,total_checked,notes
+01_no_duplicate_order_id.sql,no_duplicate_order_id,PASS,0,99441,"Verifies 1 row per order_id after aggregating items, payments, and reviews"
+02_no_duplicate_customer_first_order.sql,no_duplicate_customer_unique_id_first_order,PASS,0,93350,Verifies 1 row per customer_unique_id in customer first-order table
+03_delivered_after_purchase.sql,delivered_date_ge_purchase_ts,PASS,0,96470,Checks delivered orders (status=delivered and delivery date not null) for delivery >= purchase
+04_known_order_status.sql,order_status_within_known_set,PASS,0,99441,Validates order_status against known Olist statuses
+05_review_score_range.sql,review_score_in_1_to_5,PASS,0,99224,Checks all raw_order_reviews rows have integer review_score between 1 and 5
+06_nonnegative_prices.sql,item_price_and_freight_nonnegative,PASS,0,112650,"Checks all raw_order_items have non-null, non-negative price and freight_value"
+07_orders_have_items.sql,every_order_has_at_least_one_item,FAIL,775,99441,Orders without items are mostly canceled/unavailable/created; documented in DATA_DECISIONS.md
