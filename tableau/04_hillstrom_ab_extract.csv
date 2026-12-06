@@ -1,0 +1,4 @@
+segment,n,share_pct,visit_count,visit_rate_pct,conversion_count,conversion_rate_pct,total_spend,mean_spend,null_count_any_col,LOW_N,abs_diff_pp,ci_95_low_pp,ci_95_high_pp,relative_lift_pct,holm_p_value,incr_events_per_1000,diff_mean_spend,boot_ci_95_low,boot_ci_95_high,incr_revenue_per_1000,break_even_cost_per_email
+Mens E-Mail,21307,33.2922,3894,18.2757,267,1.2531,30311.69,1.4226,0,False,0.6805,0.5,0.861,118.84,3.0464470011910854e-13,6.81,0.7698,0.4859,1.0539,769.83,0.7698
+No E-Mail,21306,33.2906,2262,10.6167,122,0.5726,13908.33,0.6528,0,False,,,,,,,,,,,
+Womens E-Mail,21387,33.4172,3238,15.14,189,0.8837,23038.11,1.0772,0,False,0.3111,0.1499,0.4723,54.33,0.00015710512910668448,3.11,0.4244,0.1659,0.6839,424.41,0.4244

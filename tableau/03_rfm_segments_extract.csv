@@ -1,0 +1,10 @@
+rfm_segment,recency_band,monetary_band,n,pct_of_eligible,avg_order_value,avg_recency_days,avg_total_orders,repeaters,repeat_90d_rate,repeat_90d_rate_pct,LOW_N
+Older (R1-2) / Mid-Spend (M3),Older (R1-2),Mid-Spend (M3),6594,7.9925,86.42,449.1,1.0544,89,0.013497,1.3497,False
+Older (R1-2) / Low-Spend (M1-2),Older (R1-2),Low-Spend (M1-2),13618,16.5063,39.24,451.3,1.0588,175,0.012851,1.2851,False
+Older (R1-2) / High-Spend (M4-5),Older (R1-2),High-Spend (M4-5),12790,15.5027,272.67,449.7,1.0499,151,0.011806,1.1806,False
+Mid-Recency (R3) / High-Spend (M4-5),Mid-Recency (R3),High-Spend (M4-5),6521,7.9041,244.69,282.1,1.0313,71,0.010888,1.0888,False
+Recent (R4-5) / Low-Spend (M1-2),Recent (R4-5),Low-Spend (M1-2),12814,15.5317,38.19,170.3,1.0253,133,0.010379,1.0379,False
+Recent (R4-5) / High-Spend (M4-5),Recent (R4-5),High-Spend (M4-5),13689,16.5923,259.86,168.5,1.0206,135,0.009862,0.9862,False
+Recent (R4-5) / Mid-Spend (M3),Recent (R4-5),Mid-Spend (M3),6497,7.875,86.01,168.2,1.0259,64,0.009851,0.9851,False
+Mid-Recency (R3) / Mid-Spend (M3),Mid-Recency (R3),Mid-Spend (M3),3409,4.132,85.91,282.6,1.0364,31,0.009094,0.9094,False
+Mid-Recency (R3) / Low-Spend (M1-2),Mid-Recency (R3),Low-Spend (M1-2),6570,7.9634,38.39,282.5,1.0294,58,0.008828,0.8828,False
