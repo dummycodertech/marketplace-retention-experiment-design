@@ -81,8 +81,10 @@ class BaseLLMClient(ABC):
 class AnthropicClient(BaseLLMClient):
     """Anthropic Messages API provider (model and key read from environment)."""
 
-    def __init__(self, model_name: str, api_key: str, max_calls: int = 65) -> None:
-        super().__init__(model_name=model_name, max_calls=max_calls)
+    def __init__(
+        self, model_name: str, api_key: str, max_calls: int = 65, cache_dir: Path = CACHE_DIR
+    ) -> None:
+        super().__init__(model_name=model_name, max_calls=max_calls, cache_dir=cache_dir)
         if not api_key:
             raise ValueError("ANTHROPIC_API_KEY is required for AnthropicClient.")
         import anthropic
@@ -104,8 +106,10 @@ class AnthropicClient(BaseLLMClient):
 class MockClient(BaseLLMClient):
     """Deterministic mock provider for offline plumbing tests (NOT for live accuracy)."""
 
-    def __init__(self, model_name: str = "mock-plumbing", max_calls: int = 65) -> None:
-        super().__init__(model_name=model_name, max_calls=max_calls)
+    def __init__(
+        self, model_name: str = "mock-plumbing", max_calls: int = 65, cache_dir: Path = CACHE_DIR
+    ) -> None:
+        super().__init__(model_name=model_name, max_calls=max_calls, cache_dir=cache_dir)
 
     def _call_provider(self, system_prompt: str, user_prompt: str) -> str:
         q_lower = user_prompt.lower()

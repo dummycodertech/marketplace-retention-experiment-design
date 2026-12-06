@@ -157,4 +157,8 @@ All checks write `PASS` or `FAIL` plus violation counts to `results/01_quality_a
 
 ## 9. Deviations Log
 
-*No deviations at Phase 0 pre-registration.*
+| Date | Section | Deviation | Reason |
+| :--- | :--- | :--- | :--- |
+| 2026-12-06 | Phase 1 / Dependencies | Added `kagglehub` to `requirements.txt` (beyond base list) | Official Kaggle REST download endpoint returned 404 without a `kaggle.json`; `kagglehub` downloaded the official `olistbr/brazilian-ecommerce` dataset directly without using unofficial mirrors. |
+| 2026-12-06 | Phase 3 / Q4 RFM | Used 3x3 (`Recency` x `Monetary`) bands built from `NTILE(5)` quintiles (`9` segments) rather than all `25` raw quintile cells | Produces readable, well-powered segments (`n >= 3,409` per cell) while preserving exact quintile ordering (`R1-2/R3/R4-5` x `M1-2/M3/M4-5`). |
+| 2026-12-06 | Phase 8 / AI Eval | Executed evaluation harness in `mock` plumbing mode only; live Condition A vs Condition B accuracy reported as `NOT RUN` | No `ANTHROPIC_API_KEY` was configured in `.env`. All 24 executable gold queries, SQL guard, cache, and harness plumbing were verified without fabricating live accuracy numbers. |

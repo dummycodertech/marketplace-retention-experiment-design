@@ -1,0 +1,9 @@
+candidate_id,metric_name,sql_numeric_value,pandas_recomputed_value,matched
+H1,Primary 90-day post-delivery repeat rate (repeat_90d),1.0994,1.0994,True
+H2,180-day post-delivery repeat rate (sensitivity),1.7442,1.7442,True
+H3,Median days from first delivery to second qualifying order (all repeaters),81.076,81.076,True
+H4,Overall delivered-order late rate (delay_days > 0),8.1124,8.1124,True
+H5,1-2 star review share: early vs 8+ days late deliveries,70.0664,70.0665,True
+H6,repeat_90d rate by first-order review band (1-2 vs 4-5 stars),0.3143,0.3143,True
+H7,Highest repeat_90d category (among categories with n >= 300),1.9054,1.9054,True
+H8,Share of total delivered merchandise value from 2+ order customers,5.5098,5.5098,True

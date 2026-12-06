@@ -8,5 +8,5 @@ installments_bucket,<NULL>,1,0,0.0,0.0,134.97,True
 primary_payment_type,voucher,2597,34,0.013092,1.3092,96.75,False
 primary_payment_type,debit_card,1001,12,0.011988,1.1988,106.81,False
 primary_payment_type,boleto,16587,185,0.011153,1.1153,121.29,False
-primary_payment_type,credit_card,62316,676,0.010848,1.0848,143.91,False
+primary_payment_type,credit_card,62316,676,0.010848,1.0848,143.9,False
 primary_payment_type,<NULL>,1,0,0.0,0.0,134.97,True

@@ -1,3 +1,3 @@
 condition,status,n_questions,accuracy,wilson_95_low,wilson_95_high,mcnemar_exact_p,api_calls_made
-A_schema_only,NOT RUN (mock plumbing only — no API key provided),30,NOT RUN,NOT RUN,NOT RUN,NOT RUN,60
-B_schema_plus_metrics,NOT RUN (mock plumbing only — no API key provided),30,NOT RUN,NOT RUN,NOT RUN,NOT RUN,60
+A_schema_only,NOT RUN (mock plumbing only — no API key provided),30,NOT RUN,NOT RUN,NOT RUN,NOT RUN,0
+B_schema_plus_metrics,NOT RUN (mock plumbing only — no API key provided),30,NOT RUN,NOT RUN,NOT RUN,NOT RUN,0
