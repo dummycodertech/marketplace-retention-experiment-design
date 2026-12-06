@@ -1,0 +1,30 @@
+table_name,column_name,value,n,pct,LOW_N
+raw_orders,order_status,delivered,96478,97.0203,False
+raw_orders,order_status,shipped,1107,1.1132,False
+raw_orders,order_status,canceled,625,0.6285,False
+raw_orders,order_status,unavailable,609,0.6124,False
+raw_orders,order_status,invoiced,314,0.3158,False
+raw_orders,order_status,processing,301,0.3027,False
+raw_orders,order_status,created,5,0.005,True
+raw_orders,order_status,approved,2,0.002,True
+raw_order_payments,payment_type,credit_card,76795,73.9224,False
+raw_order_payments,payment_type,boleto,19784,19.044,False
+raw_order_payments,payment_type,voucher,5775,5.559,False
+raw_order_payments,payment_type,debit_card,1529,1.4718,False
+raw_order_payments,payment_type,not_defined,3,0.0029,True
+raw_hillstrom,segment,Womens E-Mail,21387,33.4172,False
+raw_hillstrom,segment,Mens E-Mail,21307,33.2922,False
+raw_hillstrom,segment,No E-Mail,21306,33.2906,False
+raw_hillstrom,channel,Web,28217,44.0891,False
+raw_hillstrom,channel,Phone,28021,43.7828,False
+raw_hillstrom,channel,Multichannel,7762,12.1281,False
+raw_hillstrom,history_segment,1) $0 - $100,22970,35.8906,False
+raw_hillstrom,history_segment,2) $100 - $200,14254,22.2719,False
+raw_hillstrom,history_segment,3) $200 - $350,12289,19.2016,False
+raw_hillstrom,history_segment,4) $350 - $500,6409,10.0141,False
+raw_hillstrom,history_segment,5) $500 - $750,4911,7.6734,False
+raw_hillstrom,history_segment,"6) $750 - $1,000",1859,2.9047,False
+raw_hillstrom,history_segment,"7) $1,000 +",1308,2.0438,False
+raw_hillstrom,zip_code,Surburban,28776,44.9625,False
+raw_hillstrom,zip_code,Urban,25661,40.0953,False
+raw_hillstrom,zip_code,Rural,9563,14.9422,False

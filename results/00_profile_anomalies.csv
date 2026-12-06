@@ -1,0 +1,15 @@
+check_name,count,description
+raw_order_reviews_duplicate_review_id,814,Extra rows sharing a review_id across multiple orders
+raw_order_reviews_orders_with_multiple_reviews,547,Orders having more than 1 review row
+raw_orders_without_reviews,768,Orders with zero rows in raw_order_reviews
+raw_orders_without_items,775,Orders with zero rows in raw_order_items
+raw_orders_without_payments,1,Orders with zero rows in raw_order_payments
+raw_orders_delivered_before_purchase,0,Delivered date earlier than purchase timestamp
+raw_orders_carrier_before_purchase,166,Carrier handoff earlier than purchase timestamp
+raw_orders_delivered_status_null_date,8,Orders with status='delivered' but NULL delivery timestamp
+raw_orders_non_delivered_status_with_date,6,Orders with status!='delivered' but non-NULL delivery timestamp
+raw_geolocation_duplicate_zip_prefix,981148,Multiple lat/lng rows per geolocation_zip_code_prefix
+raw_products_missing_category,610,Products with NULL product_category_name
+raw_products_missing_translation,2,Distinct non-null Portuguese categories absent from translation table
+raw_order_payments_not_defined,3,Payment rows with payment_type = 'not_defined'
+raw_order_payments_zero_installments,2,Payment rows with payment_installments = 0
