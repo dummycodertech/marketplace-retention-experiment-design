@@ -30,11 +30,17 @@ Rules:
 
 
 def parse_llm_json(raw_text: str) -> dict[str, Any]:
-    """Parse JSON response from LLM, stripping markdown fences if present."""
+    """Parse JSON response from LLM, stripping markdown fences or surrounding prose."""
     txt = raw_text.strip()
     txt = re.sub(r"^```(?:json)?\s*", "", txt, flags=re.IGNORECASE)
     txt = re.sub(r"\s*```$", "", txt).strip()
-    return json.loads(txt)
+    try:
+        return json.loads(txt)
+    except json.JSONDecodeError:
+        match = re.search(r"\{.*\}", txt, flags=re.DOTALL)
+        if match:
+            return json.loads(match.group(0))
+        raise
 
 
 def _extract_numbers_from_df(df: pd.DataFrame) -> set[float]:

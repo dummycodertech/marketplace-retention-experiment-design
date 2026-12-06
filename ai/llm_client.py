@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import time
 from abc import ABC, abstractmethod
 from pathlib import Path
 
@@ -139,22 +140,35 @@ class OpenAICompatibleClient(BaseLLMClient):
         headers = {"Content-Type": "application/json"}
         if self.api_key:
             headers["Authorization"] = f"Bearer {self.api_key}"
-        resp = requests.post(
-            f"{self.base_url}/chat/completions",
-            headers=headers,
-            json={
-                "model": self.model_name,
-                "temperature": 0,
-                "messages": [
-                    {"role": "system", "content": system_prompt},
-                    {"role": "user", "content": user_prompt},
-                ],
-            },
-            timeout=self.timeout_seconds,
-        )
-        resp.raise_for_status()
-        data = resp.json()
-        return str(data["choices"][0]["message"]["content"]).strip()
+        payload = {
+            "model": self.model_name,
+            "temperature": 0,
+            "messages": [
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_prompt},
+            ],
+        }
+        max_attempts = 5
+        for attempt in range(max_attempts):
+            resp = requests.post(
+                f"{self.base_url}/chat/completions",
+                headers=headers,
+                json=payload,
+                timeout=self.timeout_seconds,
+            )
+            if getattr(resp, "status_code", 200) == 429 and attempt < max_attempts - 1:
+                retry_after = float(resp.headers.get("Retry-After", 5 * (attempt + 1)))
+                wait_s = min(max(retry_after, 2.0), 60.0)
+                print(
+                    f"  [Rate limit 429] Waiting {wait_s:.1f}s before retry {attempt + 2}/{max_attempts}...",
+                    flush=True,
+                )
+                time.sleep(wait_s)
+                continue
+            resp.raise_for_status()
+            data = resp.json()
+            return str(data["choices"][0]["message"]["content"]).strip()
+        raise RuntimeError("Exceeded max retries on OpenAI-compatible endpoint.")
 
 
 class AnthropicClient(BaseLLMClient):
