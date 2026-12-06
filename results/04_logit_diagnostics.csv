@@ -1,0 +1,3 @@
+model,n,events,event_rate_pct,converged,llf,aic,max_vif,min_pred_prob,max_pred_prob,zero_event_cells,cv_5fold_oof_auc,cv_5fold_mean_auc,cv_5fold_sd_auc
+Logit_repeat90d_is_late,81937,904,1.1033,True,-4931.3306,9916.6612,2.1078,0.00063,0.023378,NONE,0.562,0.5629,0.023
+Logit_repeat90d_z_delay_days,81937,904,1.1033,True,-4931.6338,9917.2676,2.114,0.00059,0.023427,NONE,0.5625,0.5633,0.0223
