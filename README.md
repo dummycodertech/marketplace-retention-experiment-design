@@ -94,12 +94,6 @@ Across `82,502` right-censored eligible Olist first-time buyers (`2016–2018`),
   npm --prefix web run dev
   ```
 
-### Public Streamlit Demo (`app/`)
-
-- **Zero-PII Public Prototype:** [app/streamlit_app.py](app/streamlit_app.py) wraps [ai/ask.py](ai/ask.py) and [ai/sql_guard.py](ai/sql_guard.py) over a locally generated read-only aggregated database (`app/data/demo.duckdb`, built via `app/build_demo_db.py`, `.duckdb` excluded from git) containing `5` summary tables (`agg_monthly`, `agg_category`, `agg_state`, `agg_payment_type`, `agg_delay_bucket`) with **zero** customer IDs, order IDs, order-level rows, or review text.
-- **Zero-Cost Safeguards:** Pre-cached `10` example questions in `app/cache/` execute at `0` API calls; custom uncached prompts are capped (`10`/session, `20`/IP/day, `100` global/day in `app/quota_state.json`), keyed by normalized question + model, rendered with deterministic shape-based charts (never running LLM code), and fall back cleanly when limits trigger.
-- **Run Offline Locally (Windows PowerShell):** `.venv\Scripts\python.exe -m streamlit run app/streamlit_app.py` (defaults to `LLM_PROVIDER=mock`; deployment steps and Streamlit Community Cloud TOML secrets setup are documented in [app/DEPLOY.md](app/DEPLOY.md)).
-
 ---
 
 ## Limitations
@@ -149,7 +143,6 @@ pytest -q
 ```text
 ├── ai/                   # Phase 8 governed NL-to-SQL engine & 30-question eval
 ├── api/                  # Vercel serverless proxy (/api/llm.js) for live Groq NL-to-SQL
-├── app/                  # Public Streamlit NL-to-SQL demo (builds local app/data/demo.duckdb)
 ├── data/
 │   ├── MANIFEST.md       # Dataset provenance, SHA-256 hashes, schemas
 │   └── raw/              # Gitignored raw CSVs
