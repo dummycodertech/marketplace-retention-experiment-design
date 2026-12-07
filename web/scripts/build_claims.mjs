@@ -221,6 +221,7 @@ const makeWindowEntry = (row, claimId, title, isPrimary = false) => {
     censored_display: fmtInt(impact.customers_with_delivered_first_order - Number(row.n)),
     rate_pct: Number(row.repeat_rate_pct),
     rate_display: fmtPct4(row.repeat_rate_pct),
+    dots_in_thousand: Math.round((Number(row.repeaters) / Number(row.n)) * 1000),
     wilson_ci_low_pct: ci.low_pct,
     wilson_ci_high_pct: ci.high_pct,
     wilson_ci_display: `[${ci.low_pct.toFixed(4)}%, ${ci.high_pct.toFixed(4)}%]`,

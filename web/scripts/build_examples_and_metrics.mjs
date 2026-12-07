@@ -10,19 +10,19 @@ const REPO_ROOT = path.resolve(WEB_DIR, '..');
 const MANIFEST_PATH = path.join(REPO_ROOT, 'app', 'cache', 'examples_manifest.json');
 const METRICS_YML_PATH = path.join(REPO_ROOT, 'ai', 'metrics.yml');
 const SRC_DB_PATH = path.join(REPO_ROOT, 'app', 'data', 'demo.duckdb');
-const PUBLIC_DB_PATH = path.join(WEB_DIR, 'public', 'data', 'demo.duckdb');
+const AGG_JSON_PATH = path.join(WEB_DIR, 'public', 'data', 'agg_tables.json');
 
 const EXAMPLES_OUT = path.join(WEB_DIR, 'src', 'data', 'examples.json');
 const METRICS_OUT = path.join(WEB_DIR, 'src', 'data', 'metrics.json');
 
-// Copy read-only pre-aggregated demo database (~1.51 MB) into web/public/data/ if missing or stale
-if (!fs.existsSync(SRC_DB_PATH)) {
-  throw new Error(`Source demo.duckdb missing: ${SRC_DB_PATH}`);
+if (!fs.existsSync(AGG_JSON_PATH)) {
+  throw new Error(`Aggregated browser dataset missing: ${AGG_JSON_PATH}`);
 }
-fs.mkdirSync(path.dirname(PUBLIC_DB_PATH), { recursive: true });
-const srcStat = fs.statSync(SRC_DB_PATH);
-if (!fs.existsSync(PUBLIC_DB_PATH) || fs.statSync(PUBLIC_DB_PATH).size !== srcStat.size) {
-  fs.copyFileSync(SRC_DB_PATH, PUBLIC_DB_PATH);
+const aggCheck = JSON.parse(fs.readFileSync(AGG_JSON_PATH, 'utf8'));
+for (const reqTable of ['agg_monthly', 'agg_category', 'agg_state', 'agg_payment_type', 'agg_delay_bucket']) {
+  if (!aggCheck[reqTable]?.rows?.length) {
+    throw new Error(`Aggregated browser dataset missing table ${reqTable}`);
+  }
 }
 
 // Parse ai/metrics.yml (structured flat YAML mapping)
@@ -88,10 +88,7 @@ if (!metrics.metrics.length) {
 fs.mkdirSync(path.dirname(METRICS_OUT), { recursive: true });
 fs.writeFileSync(METRICS_OUT, `${JSON.stringify(metrics, null, 2)}\n`, 'utf8');
 
-const manifest = JSON.parse(fs.readFileSync(MANIFEST_PATH, 'utf8'));
-const entries = Object.values(manifest).sort((a, b) => a.id.localeCompare(b.id));
-
-// Reuse existing executed rows if Python venv binary is unavailable inside sandbox and SQL matches verbatim
+// Reuse existing executed rows when app/ manifest/db are absent (e.g. CI/Vercel) or when SQL matches verbatim
 let existingById = new Map();
 if (fs.existsSync(EXAMPLES_OUT)) {
   try {
@@ -102,7 +99,20 @@ if (fs.existsSync(EXAMPLES_OUT)) {
   } catch {}
 }
 
-const needsQuery = entries.some((e) => !existingById.has(e.id) || existingById.get(e.id).sql !== e.sql);
+let entries = [];
+if (fs.existsSync(MANIFEST_PATH)) {
+  const manifest = JSON.parse(fs.readFileSync(MANIFEST_PATH, 'utf8'));
+  entries = Object.values(manifest).sort((a, b) => a.id.localeCompare(b.id));
+} else if (existingById.size > 0) {
+  entries = Array.from(existingById.values()).sort((a, b) => a.id.localeCompare(b.id));
+} else {
+  throw new Error(`Both manifest (${MANIFEST_PATH}) and checked-in examples (${EXAMPLES_OUT}) are missing.`);
+}
+
+const needsQuery =
+  fs.existsSync(MANIFEST_PATH) &&
+  fs.existsSync(SRC_DB_PATH) &&
+  entries.some((e) => !existingById.has(e.id) || existingById.get(e.id).sql !== e.sql);
 let executedById = new Map();
 
 if (needsQuery) {

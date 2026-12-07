@@ -2,3 +2,6 @@ node_modules/
 dist/
 .vite/
 *.local
+public/data/*.duckdb
+public/data/*.duckdb.wal
+public/data/*.duckdb.tmp

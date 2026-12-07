@@ -172,10 +172,11 @@ function initHeroInstrument() {
     if (teleEligible) teleEligible.textContent = datum.n_display;
     if (teleRepeaters) teleRepeaters.textContent = datum.repeaters_display;
     if (teleCensored) teleCensored.textContent = datum.censored_display;
-    if (heroNum) heroNum.textContent = String(datum.dots_in_thousand);
+    if (heroNum) heroNum.textContent = String(datum.dots_in_thousand ?? Math.round((datum.repeaters / datum.n) * 1000));
     if (heroRateVal) heroRateVal.textContent = datum.rate_display;
     if (heroPer1kCap) heroPer1kCap.textContent = per1k.phrase;
-    if (wordmarkEl) wordmarkEl.setAttribute('aria-label', `${datum.dots_in_thousand} out of 1,000 repeat buyers`);
+    const labelDots = datum.dots_in_thousand ?? Math.round((datum.repeaters / datum.n) * 1000);
+    if (wordmarkEl) wordmarkEl.setAttribute('aria-label', `${labelDots} out of 1,000 repeat buyers`);
 
     heroCanvas.setTarget({
       rate: datum.rate_pct / 100,

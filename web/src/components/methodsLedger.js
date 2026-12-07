@@ -2,6 +2,18 @@
  * Collapsed searchable "Full claims ledger" table (C01-C26) rendered cleanly from claims.json.
  */
 
+function cleanLedgerText(str) {
+  return String(str || '')
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+    .replace(/`([^`]+)`/g, '$1')
+    .replace(/\\chi\^2/g, 'chi-sq')
+    .replace(/\\text\{([^}]+)\}/g, '$1')
+    .replace(/\\approx/g, '~')
+    .replace(/\\times/g, 'x')
+    .replace(/\$/g, '')
+    .trim();
+}
+
 export function initFullLedgerSearch(claims) {
   const input = document.getElementById('ledger-search-input');
   const tbody = document.getElementById('full-ledger-tbody');
@@ -28,23 +40,23 @@ export function initFullLedgerSearch(claims) {
       const tdId = document.createElement('td');
       tdId.textContent = e.id;
       const tdClaim = document.createElement('td');
-      tdClaim.textContent = e.claim;
+      tdClaim.textContent = cleanLedgerText(e.claim);
       const tdVal = document.createElement('td');
       tdVal.className = 'num';
-      tdVal.textContent = e.exact_value;
+      tdVal.textContent = cleanLedgerText(e.exact_value);
       const tdSrc = document.createElement('td');
-      const code = document.createElement('code');
-      code.textContent = e.source || e.script || '';
-      tdSrc.appendChild(code);
+      tdSrc.textContent = cleanLedgerText(e.source || e.script || '');
       const tdChk = document.createElement('td');
-      tdChk.textContent = e.recomputed || 'Verified';
+      tdChk.textContent = cleanLedgerText(e.recomputed || 'Verified');
 
       tr.append(tdId, tdClaim, tdVal, tdSrc, tdChk);
       tbody.appendChild(tr);
     }
 
     if (countEl) {
-      countEl.textContent = q ? `Showing ${filtered.length} of ${entries.length} verified claims` : `Showing all ${entries.length} verified claims`;
+      countEl.textContent = q
+        ? `Showing ${filtered.length} of ${entries.length} verified claims`
+        : `Showing all ${entries.length} verified claims`;
     }
   };
 
