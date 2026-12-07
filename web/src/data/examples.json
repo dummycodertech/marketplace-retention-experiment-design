@@ -1,0 +1,1144 @@
+{
+  "generated_from": "app/cache/examples_manifest.json + app/data/demo.duckdb",
+  "examples": [
+    {
+      "id": "EX01",
+      "title": "Monthly order volume & repeat trend",
+      "question": "Show monthly delivered orders and 90-day repeat rate over time.",
+      "normalized_question": "show monthly delivered orders and 90-day repeat rate over time.",
+      "reason": "Monthly time series from agg_monthly.",
+      "sql": "SELECT * FROM (\nSELECT purchase_month, delivered_orders, new_delivered_customers, eligible_90d_customers, repeat_90d_customers, repeat_90d_rate FROM agg_monthly ORDER BY purchase_month\n) AS _guarded_subq\nLIMIT 1000",
+      "row_count": 23,
+      "columns": [
+        "purchase_month",
+        "delivered_orders",
+        "new_delivered_customers",
+        "eligible_90d_customers",
+        "repeat_90d_customers",
+        "repeat_90d_rate"
+      ],
+      "rows": [
+        {
+          "purchase_month": "2016-09",
+          "delivered_orders": 1,
+          "new_delivered_customers": 1,
+          "eligible_90d_customers": 1,
+          "repeat_90d_customers": 0,
+          "repeat_90d_rate": 0
+        },
+        {
+          "purchase_month": "2016-10",
+          "delivered_orders": 265,
+          "new_delivered_customers": 262,
+          "eligible_90d_customers": 262,
+          "repeat_90d_customers": 0,
+          "repeat_90d_rate": 0
+        },
+        {
+          "purchase_month": "2016-12",
+          "delivered_orders": 1,
+          "new_delivered_customers": 1,
+          "eligible_90d_customers": 1,
+          "repeat_90d_customers": 1,
+          "repeat_90d_rate": 1
+        },
+        {
+          "purchase_month": "2017-01",
+          "delivered_orders": 750,
+          "new_delivered_customers": 717,
+          "eligible_90d_customers": 717,
+          "repeat_90d_customers": 6,
+          "repeat_90d_rate": 0.008368
+        },
+        {
+          "purchase_month": "2017-02",
+          "delivered_orders": 1653,
+          "new_delivered_customers": 1628,
+          "eligible_90d_customers": 1628,
+          "repeat_90d_customers": 13,
+          "repeat_90d_rate": 0.007985
+        },
+        {
+          "purchase_month": "2017-03",
+          "delivered_orders": 2546,
+          "new_delivered_customers": 2503,
+          "eligible_90d_customers": 2503,
+          "repeat_90d_customers": 32,
+          "repeat_90d_rate": 0.012785
+        },
+        {
+          "purchase_month": "2017-04",
+          "delivered_orders": 2303,
+          "new_delivered_customers": 2256,
+          "eligible_90d_customers": 2256,
+          "repeat_90d_customers": 24,
+          "repeat_90d_rate": 0.010638
+        },
+        {
+          "purchase_month": "2017-05",
+          "delivered_orders": 3545,
+          "new_delivered_customers": 3450,
+          "eligible_90d_customers": 3450,
+          "repeat_90d_customers": 45,
+          "repeat_90d_rate": 0.013043
+        },
+        {
+          "purchase_month": "2017-06",
+          "delivered_orders": 3135,
+          "new_delivered_customers": 3037,
+          "eligible_90d_customers": 3037,
+          "repeat_90d_customers": 37,
+          "repeat_90d_rate": 0.012183
+        },
+        {
+          "purchase_month": "2017-07",
+          "delivered_orders": 3872,
+          "new_delivered_customers": 3752,
+          "eligible_90d_customers": 3752,
+          "repeat_90d_customers": 42,
+          "repeat_90d_rate": 0.011194
+        },
+        {
+          "purchase_month": "2017-08",
+          "delivered_orders": 4193,
+          "new_delivered_customers": 4057,
+          "eligible_90d_customers": 4057,
+          "repeat_90d_customers": 52,
+          "repeat_90d_rate": 0.012817
+        },
+        {
+          "purchase_month": "2017-09",
+          "delivered_orders": 4150,
+          "new_delivered_customers": 4004,
+          "eligible_90d_customers": 4004,
+          "repeat_90d_customers": 66,
+          "repeat_90d_rate": 0.016484
+        },
+        {
+          "purchase_month": "2017-10",
+          "delivered_orders": 4478,
+          "new_delivered_customers": 4328,
+          "eligible_90d_customers": 4328,
+          "repeat_90d_customers": 50,
+          "repeat_90d_rate": 0.011553
+        },
+        {
+          "purchase_month": "2017-11",
+          "delivered_orders": 7288,
+          "new_delivered_customers": 7059,
+          "eligible_90d_customers": 7059,
+          "repeat_90d_customers": 80,
+          "repeat_90d_rate": 0.011333
+        },
+        {
+          "purchase_month": "2017-12",
+          "delivered_orders": 5513,
+          "new_delivered_customers": 5338,
+          "eligible_90d_customers": 5338,
+          "repeat_90d_customers": 48,
+          "repeat_90d_rate": 0.008992
+        },
+        {
+          "purchase_month": "2018-01",
+          "delivered_orders": 7069,
+          "new_delivered_customers": 6842,
+          "eligible_90d_customers": 6842,
+          "repeat_90d_customers": 74,
+          "repeat_90d_rate": 0.010816
+        },
+        {
+          "purchase_month": "2018-02",
+          "delivered_orders": 6555,
+          "new_delivered_customers": 6288,
+          "eligible_90d_customers": 6285,
+          "repeat_90d_customers": 63,
+          "repeat_90d_rate": 0.010024
+        },
+        {
+          "purchase_month": "2018-03",
+          "delivered_orders": 7003,
+          "new_delivered_customers": 6774,
+          "eligible_90d_customers": 6774,
+          "repeat_90d_customers": 65,
+          "repeat_90d_rate": 0.009596
+        },
+        {
+          "purchase_month": "2018-04",
+          "delivered_orders": 6798,
+          "new_delivered_customers": 6582,
+          "eligible_90d_customers": 6580,
+          "repeat_90d_customers": 80,
+          "repeat_90d_rate": 0.012158
+        },
+        {
+          "purchase_month": "2018-05",
+          "delivered_orders": 6749,
+          "new_delivered_customers": 6506,
+          "eligible_90d_customers": 6501,
+          "repeat_90d_customers": 75,
+          "repeat_90d_rate": 0.011537
+        },
+        {
+          "purchase_month": "2018-06",
+          "delivered_orders": 6096,
+          "new_delivered_customers": 5875,
+          "eligible_90d_customers": 5806,
+          "repeat_90d_customers": 42,
+          "repeat_90d_rate": 0.007234
+        },
+        {
+          "purchase_month": "2018-07",
+          "delivered_orders": 6156,
+          "new_delivered_customers": 5946,
+          "eligible_90d_customers": 1321,
+          "repeat_90d_customers": 12,
+          "repeat_90d_rate": 0.009084
+        },
+        {
+          "purchase_month": "2018-08",
+          "delivered_orders": 6351,
+          "new_delivered_customers": 6144,
+          "eligible_90d_customers": 0,
+          "repeat_90d_customers": 0,
+          "repeat_90d_rate": null
+        }
+      ],
+      "chart": {
+        "chart_type": "line",
+        "x_col": "purchase_month",
+        "y_cols": [
+          "delivered_orders",
+          "new_delivered_customers",
+          "eligible_90d_customers",
+          "repeat_90d_customers",
+          "repeat_90d_rate"
+        ]
+      },
+      "has_low_n": false
+    },
+    {
+      "id": "EX02",
+      "title": "Monthly late-delivery rate spikes",
+      "question": "Which months had the highest late delivery rate?",
+      "normalized_question": "which months had the highest late delivery rate?",
+      "reason": "Monthly late delivery rate trend from agg_monthly.",
+      "sql": "SELECT * FROM (\nSELECT purchase_month, delivered_orders, late_orders, late_rate, LOW_N FROM agg_monthly ORDER BY purchase_month\n) AS _guarded_subq\nLIMIT 1000",
+      "row_count": 23,
+      "columns": [
+        "purchase_month",
+        "delivered_orders",
+        "late_orders",
+        "late_rate",
+        "LOW_N"
+      ],
+      "rows": [
+        {
+          "purchase_month": "2016-09",
+          "delivered_orders": 1,
+          "late_orders": 1,
+          "late_rate": 1,
+          "LOW_N": true
+        },
+        {
+          "purchase_month": "2016-10",
+          "delivered_orders": 265,
+          "late_orders": 3,
+          "late_rate": 0.011321,
+          "LOW_N": false
+        },
+        {
+          "purchase_month": "2016-12",
+          "delivered_orders": 1,
+          "late_orders": 0,
+          "late_rate": 0,
+          "LOW_N": true
+        },
+        {
+          "purchase_month": "2017-01",
+          "delivered_orders": 750,
+          "late_orders": 23,
+          "late_rate": 0.030667,
+          "LOW_N": false
+        },
+        {
+          "purchase_month": "2017-02",
+          "delivered_orders": 1653,
+          "late_orders": 53,
+          "late_rate": 0.032063,
+          "LOW_N": false
+        },
+        {
+          "purchase_month": "2017-03",
+          "delivered_orders": 2546,
+          "late_orders": 142,
+          "late_rate": 0.055774,
+          "LOW_N": false
+        },
+        {
+          "purchase_month": "2017-04",
+          "delivered_orders": 2303,
+          "late_orders": 181,
+          "late_rate": 0.078593,
+          "LOW_N": false
+        },
+        {
+          "purchase_month": "2017-05",
+          "delivered_orders": 3545,
+          "late_orders": 128,
+          "late_rate": 0.036107,
+          "LOW_N": false
+        },
+        {
+          "purchase_month": "2017-06",
+          "delivered_orders": 3135,
+          "late_orders": 121,
+          "late_rate": 0.038596,
+          "LOW_N": false
+        },
+        {
+          "purchase_month": "2017-07",
+          "delivered_orders": 3872,
+          "late_orders": 133,
+          "late_rate": 0.034349,
+          "LOW_N": false
+        },
+        {
+          "purchase_month": "2017-08",
+          "delivered_orders": 4193,
+          "late_orders": 139,
+          "late_rate": 0.03315,
+          "LOW_N": false
+        },
+        {
+          "purchase_month": "2017-09",
+          "delivered_orders": 4150,
+          "late_orders": 216,
+          "late_rate": 0.052048,
+          "LOW_N": false
+        },
+        {
+          "purchase_month": "2017-10",
+          "delivered_orders": 4478,
+          "late_orders": 237,
+          "late_rate": 0.052925,
+          "LOW_N": false
+        },
+        {
+          "purchase_month": "2017-11",
+          "delivered_orders": 7288,
+          "late_orders": 1043,
+          "late_rate": 0.143112,
+          "LOW_N": false
+        },
+        {
+          "purchase_month": "2017-12",
+          "delivered_orders": 5513,
+          "late_orders": 462,
+          "late_rate": 0.083802,
+          "LOW_N": false
+        },
+        {
+          "purchase_month": "2018-01",
+          "delivered_orders": 7069,
+          "late_orders": 464,
+          "late_rate": 0.065639,
+          "LOW_N": false
+        },
+        {
+          "purchase_month": "2018-02",
+          "delivered_orders": 6555,
+          "late_orders": 1048,
+          "late_rate": 0.159878,
+          "LOW_N": false
+        },
+        {
+          "purchase_month": "2018-03",
+          "delivered_orders": 7003,
+          "late_orders": 1496,
+          "late_rate": 0.213623,
+          "LOW_N": false
+        },
+        {
+          "purchase_month": "2018-04",
+          "delivered_orders": 6798,
+          "late_orders": 361,
+          "late_rate": 0.053104,
+          "LOW_N": false
+        },
+        {
+          "purchase_month": "2018-05",
+          "delivered_orders": 6749,
+          "late_orders": 556,
+          "late_rate": 0.082383,
+          "LOW_N": false
+        },
+        {
+          "purchase_month": "2018-06",
+          "delivered_orders": 6096,
+          "late_orders": 83,
+          "late_rate": 0.013615,
+          "LOW_N": false
+        },
+        {
+          "purchase_month": "2018-07",
+          "delivered_orders": 6156,
+          "late_orders": 276,
+          "late_rate": 0.044834,
+          "LOW_N": false
+        },
+        {
+          "purchase_month": "2018-08",
+          "delivered_orders": 6351,
+          "late_orders": 660,
+          "late_rate": 0.103921,
+          "LOW_N": false
+        }
+      ],
+      "chart": {
+        "chart_type": "line",
+        "x_col": "purchase_month",
+        "y_cols": [
+          "delivered_orders",
+          "late_orders",
+          "late_rate"
+        ]
+      },
+      "has_low_n": true
+    },
+    {
+      "id": "EX03",
+      "title": "Top 10 categories by 90-day repeat rate",
+      "question": "Which top 10 product categories with at least 300 eligible customers have the highest repeat_90d rate?",
+      "normalized_question": "which top 10 product categories with at least 300 eligible customers have the highest repeat_90d rate?",
+      "reason": "Top 10 categories filtered to n >= 300 eligible customers.",
+      "sql": "SELECT order_category, eligible_90d_customers, repeat_90d_customers, repeat_90d_rate, avg_order_value, LOW_N FROM agg_category WHERE eligible_90d_customers >= 300 ORDER BY repeat_90d_rate DESC LIMIT 10",
+      "row_count": 10,
+      "columns": [
+        "order_category",
+        "eligible_90d_customers",
+        "repeat_90d_customers",
+        "repeat_90d_rate",
+        "avg_order_value",
+        "LOW_N"
+      ],
+      "rows": [
+        {
+          "order_category": "fashion_bags_accessories",
+          "eligible_90d_customers": 1522,
+          "repeat_90d_customers": 29,
+          "repeat_90d_rate": 0.019054,
+          "avg_order_value": 82.45,
+          "LOW_N": false
+        },
+        {
+          "order_category": "furniture_living_room",
+          "eligible_90d_customers": 317,
+          "repeat_90d_customers": 6,
+          "repeat_90d_rate": 0.018927,
+          "avg_order_value": 166.25,
+          "LOW_N": false
+        },
+        {
+          "order_category": "home_construction",
+          "eligible_90d_customers": 372,
+          "repeat_90d_customers": 6,
+          "repeat_90d_rate": 0.016129,
+          "avg_order_value": 173.84,
+          "LOW_N": false
+        },
+        {
+          "order_category": "bed_bath_table",
+          "eligible_90d_customers": 7824,
+          "repeat_90d_customers": 123,
+          "repeat_90d_rate": 0.015721,
+          "avg_order_value": 111.44,
+          "LOW_N": false
+        },
+        {
+          "order_category": "sports_leisure",
+          "eligible_90d_customers": 6504,
+          "repeat_90d_customers": 101,
+          "repeat_90d_rate": 0.015529,
+          "avg_order_value": 127.38,
+          "LOW_N": false
+        },
+        {
+          "order_category": "home_confort",
+          "eligible_90d_customers": 334,
+          "repeat_90d_customers": 5,
+          "repeat_90d_rate": 0.01497,
+          "avg_order_value": 158.88,
+          "LOW_N": false
+        },
+        {
+          "order_category": "pet_shop",
+          "eligible_90d_customers": 1367,
+          "repeat_90d_customers": 18,
+          "repeat_90d_rate": 0.013168,
+          "avg_order_value": 126.04,
+          "LOW_N": false
+        },
+        {
+          "order_category": "furniture_decor",
+          "eligible_90d_customers": 5344,
+          "repeat_90d_customers": 69,
+          "repeat_90d_rate": 0.012912,
+          "avg_order_value": 114.66,
+          "LOW_N": false
+        },
+        {
+          "order_category": "home_appliances",
+          "eligible_90d_customers": 561,
+          "repeat_90d_customers": 7,
+          "repeat_90d_rate": 0.012478,
+          "avg_order_value": 105.53,
+          "LOW_N": false
+        },
+        {
+          "order_category": "perfumery",
+          "eligible_90d_customers": 2664,
+          "repeat_90d_customers": 33,
+          "repeat_90d_rate": 0.012387,
+          "avg_order_value": 126.87,
+          "LOW_N": false
+        }
+      ],
+      "chart": {
+        "chart_type": "bar",
+        "x_col": "order_category",
+        "y_cols": [
+          "eligible_90d_customers",
+          "repeat_90d_customers",
+          "repeat_90d_rate",
+          "avg_order_value"
+        ]
+      },
+      "has_low_n": false
+    },
+    {
+      "id": "EX04",
+      "title": "Top 10 categories by delivered revenue",
+      "question": "What are the top 10 product categories by total delivered order value?",
+      "normalized_question": "what are the top 10 product categories by total delivered order value?",
+      "reason": "Top 10 categories ranked by total merchandise value.",
+      "sql": "SELECT order_category, total_order_value, delivered_orders, avg_order_value, mean_review_score, LOW_N FROM agg_category ORDER BY total_order_value DESC LIMIT 10",
+      "row_count": 10,
+      "columns": [
+        "order_category",
+        "total_order_value",
+        "delivered_orders",
+        "avg_order_value",
+        "mean_review_score",
+        "LOW_N"
+      ],
+      "rows": [
+        {
+          "order_category": "health_beauty",
+          "total_order_value": 1233813.1,
+          "delivered_orders": 8613,
+          "avg_order_value": 143.25,
+          "mean_review_score": 4.2326,
+          "LOW_N": false
+        },
+        {
+          "order_category": "watches_gifts",
+          "total_order_value": 1166874.18,
+          "delivered_orders": 5476,
+          "avg_order_value": 213.09,
+          "mean_review_score": 4.1225,
+          "LOW_N": false
+        },
+        {
+          "order_category": "bed_bath_table",
+          "total_order_value": 1022391.76,
+          "delivered_orders": 9174,
+          "avg_order_value": 111.44,
+          "mean_review_score": 4.0081,
+          "LOW_N": false
+        },
+        {
+          "order_category": "sports_leisure",
+          "total_order_value": 954346.89,
+          "delivered_orders": 7492,
+          "avg_order_value": 127.38,
+          "mean_review_score": 4.235,
+          "LOW_N": false
+        },
+        {
+          "order_category": "computers_accessories",
+          "total_order_value": 888482.99,
+          "delivered_orders": 6511,
+          "avg_order_value": 136.46,
+          "mean_review_score": 4.083,
+          "LOW_N": false
+        },
+        {
+          "order_category": "furniture_decor",
+          "total_order_value": 709652.8,
+          "delivered_orders": 6189,
+          "avg_order_value": 114.66,
+          "mean_review_score": 4.079,
+          "LOW_N": false
+        },
+        {
+          "order_category": "housewares",
+          "total_order_value": 615325.93,
+          "delivered_orders": 5680,
+          "avg_order_value": 108.33,
+          "mean_review_score": 4.2037,
+          "LOW_N": false
+        },
+        {
+          "order_category": "cool_stuff",
+          "total_order_value": 610253.45,
+          "delivered_orders": 3529,
+          "avg_order_value": 172.93,
+          "mean_review_score": 4.2308,
+          "LOW_N": false
+        },
+        {
+          "order_category": "auto",
+          "total_order_value": 579246.85,
+          "delivered_orders": 3792,
+          "avg_order_value": 152.75,
+          "mean_review_score": 4.1532,
+          "LOW_N": false
+        },
+        {
+          "order_category": "toys",
+          "total_order_value": 471845.35,
+          "delivered_orders": 3787,
+          "avg_order_value": 124.6,
+          "mean_review_score": 4.2398,
+          "LOW_N": false
+        }
+      ],
+      "chart": {
+        "chart_type": "bar",
+        "x_col": "order_category",
+        "y_cols": [
+          "total_order_value",
+          "delivered_orders",
+          "avg_order_value",
+          "mean_review_score"
+        ]
+      },
+      "has_low_n": false
+    },
+    {
+      "id": "EX05",
+      "title": "Delay bucket vs 1-2 star share",
+      "question": "How do mean review score and 1-2 star share change across delivery delay buckets?",
+      "normalized_question": "how do mean review score and 1-2 star share change across delivery delay buckets?",
+      "reason": "Ordered delay buckets from agg_delay_bucket.",
+      "sql": "SELECT * FROM (\nSELECT delay_bucket, delivered_orders, mean_review_score, share_1_2_star, repeat_90d_rate, LOW_N FROM agg_delay_bucket ORDER BY bucket_sort_order\n) AS _guarded_subq\nLIMIT 1000",
+      "row_count": 5,
+      "columns": [
+        "delay_bucket",
+        "delivered_orders",
+        "mean_review_score",
+        "share_1_2_star",
+        "repeat_90d_rate",
+        "LOW_N"
+      ],
+      "rows": [
+        {
+          "delay_bucket": "early",
+          "delivered_orders": 88644,
+          "mean_review_score": 4.2941,
+          "share_1_2_star": 0.092216,
+          "repeat_90d_rate": 0.011218,
+          "LOW_N": false
+        },
+        {
+          "delay_bucket": "on time",
+          "delivered_orders": 1292,
+          "mean_review_score": 4.0336,
+          "share_1_2_star": 0.124219,
+          "repeat_90d_rate": 0.010846,
+          "LOW_N": false
+        },
+        {
+          "delay_bucket": "1-3 days late",
+          "delivered_orders": 1870,
+          "mean_review_score": 3.291,
+          "share_1_2_star": 0.321274,
+          "repeat_90d_rate": 0.009091,
+          "LOW_N": false
+        },
+        {
+          "delay_bucket": "4-7 days late",
+          "delivered_orders": 1802,
+          "mean_review_score": 2.103,
+          "share_1_2_star": 0.676773,
+          "repeat_90d_rate": 0.007083,
+          "LOW_N": false
+        },
+        {
+          "delay_bucket": "8+ days late",
+          "delivered_orders": 2862,
+          "mean_review_score": 1.6962,
+          "share_1_2_star": 0.79288,
+          "repeat_90d_rate": 0.008003,
+          "LOW_N": false
+        }
+      ],
+      "chart": {
+        "chart_type": "bar",
+        "x_col": "delay_bucket",
+        "y_cols": [
+          "delivered_orders",
+          "mean_review_score",
+          "share_1_2_star",
+          "repeat_90d_rate"
+        ]
+      },
+      "has_low_n": false
+    },
+    {
+      "id": "EX06",
+      "title": "Top states by 90-day repeat rate",
+      "question": "Which non-LOW_N states have the highest 90-day repeat purchase rate?",
+      "normalized_question": "which non-low_n states have the highest 90-day repeat purchase rate?",
+      "reason": "Excludes LOW_N (n < 100) states before ranking repeat_90d_rate.",
+      "sql": "SELECT customer_state, repeat_90d_rate, eligible_90d_customers, repeat_90d_customers, late_rate, LOW_N FROM agg_state WHERE NOT LOW_N ORDER BY repeat_90d_rate DESC LIMIT 12",
+      "row_count": 12,
+      "columns": [
+        "customer_state",
+        "repeat_90d_rate",
+        "eligible_90d_customers",
+        "repeat_90d_customers",
+        "late_rate",
+        "LOW_N"
+      ],
+      "rows": [
+        {
+          "customer_state": "RO",
+          "repeat_90d_rate": 0.014286,
+          "eligible_90d_customers": 210,
+          "repeat_90d_customers": 3,
+          "late_rate": 0.028807,
+          "LOW_N": false
+        },
+        {
+          "customer_state": "PB",
+          "repeat_90d_rate": 0.014019,
+          "eligible_90d_customers": 428,
+          "repeat_90d_customers": 6,
+          "late_rate": 0.110251,
+          "LOW_N": false
+        },
+        {
+          "customer_state": "GO",
+          "repeat_90d_rate": 0.012411,
+          "eligible_90d_customers": 1692,
+          "repeat_90d_customers": 21,
+          "late_rate": 0.081758,
+          "LOW_N": false
+        },
+        {
+          "customer_state": "SP",
+          "repeat_90d_rate": 0.012369,
+          "eligible_90d_customers": 34199,
+          "repeat_90d_customers": 423,
+          "late_rate": 0.058947,
+          "LOW_N": false
+        },
+        {
+          "customer_state": "PI",
+          "repeat_90d_rate": 0.012315,
+          "eligible_90d_customers": 406,
+          "repeat_90d_customers": 5,
+          "late_rate": 0.159664,
+          "LOW_N": false
+        },
+        {
+          "customer_state": "ES",
+          "repeat_90d_rate": 0.012231,
+          "eligible_90d_customers": 1717,
+          "repeat_90d_customers": 21,
+          "late_rate": 0.122306,
+          "LOW_N": false
+        },
+        {
+          "customer_state": "RJ",
+          "repeat_90d_rate": 0.011352,
+          "eligible_90d_customers": 10659,
+          "repeat_90d_customers": 121,
+          "late_rate": 0.134737,
+          "LOW_N": false
+        },
+        {
+          "customer_state": "RS",
+          "repeat_90d_rate": 0.010774,
+          "eligible_90d_customers": 4641,
+          "repeat_90d_customers": 50,
+          "late_rate": 0.071482,
+          "LOW_N": false
+        },
+        {
+          "customer_state": "MG",
+          "repeat_90d_rate": 0.01047,
+          "eligible_90d_customers": 9838,
+          "repeat_90d_customers": 103,
+          "late_rate": 0.056104,
+          "LOW_N": false
+        },
+        {
+          "customer_state": "BA",
+          "repeat_90d_rate": 0.01045,
+          "eligible_90d_customers": 2775,
+          "repeat_90d_customers": 29,
+          "late_rate": 0.140356,
+          "LOW_N": false
+        },
+        {
+          "customer_state": "MT",
+          "repeat_90d_rate": 0.010309,
+          "eligible_90d_customers": 776,
+          "repeat_90d_customers": 8,
+          "late_rate": 0.06772,
+          "LOW_N": false
+        },
+        {
+          "customer_state": "MS",
+          "repeat_90d_rate": 0.009983,
+          "eligible_90d_customers": 601,
+          "repeat_90d_customers": 6,
+          "late_rate": 0.115549,
+          "LOW_N": false
+        }
+      ],
+      "chart": {
+        "chart_type": "bar",
+        "x_col": "customer_state",
+        "y_cols": [
+          "repeat_90d_rate",
+          "eligible_90d_customers",
+          "repeat_90d_customers",
+          "late_rate"
+        ]
+      },
+      "has_low_n": false
+    },
+    {
+      "id": "EX07",
+      "title": "States with highest late delivery rate",
+      "question": "Which top 10 states by late delivery rate (with at least 100 eligible buyers) experience the most delays?",
+      "normalized_question": "which top 10 states by late delivery rate (with at least 100 eligible buyers) experience the most delays?",
+      "reason": "Top 10 non-LOW_N states ranked by late_rate.",
+      "sql": "SELECT customer_state, late_rate, delivered_orders, late_orders, mean_review_score, LOW_N FROM agg_state WHERE NOT LOW_N ORDER BY late_rate DESC LIMIT 10",
+      "row_count": 10,
+      "columns": [
+        "customer_state",
+        "late_rate",
+        "delivered_orders",
+        "late_orders",
+        "mean_review_score",
+        "LOW_N"
+      ],
+      "rows": [
+        {
+          "customer_state": "AL",
+          "late_rate": 0.239295,
+          "delivered_orders": 397,
+          "late_orders": 95,
+          "mean_review_score": 3.8477,
+          "LOW_N": false
+        },
+        {
+          "customer_state": "MA",
+          "late_rate": 0.196653,
+          "delivered_orders": 717,
+          "late_orders": 141,
+          "mean_review_score": 3.8329,
+          "LOW_N": false
+        },
+        {
+          "customer_state": "PI",
+          "late_rate": 0.159664,
+          "delivered_orders": 476,
+          "late_orders": 76,
+          "mean_review_score": 3.9936,
+          "LOW_N": false
+        },
+        {
+          "customer_state": "CE",
+          "late_rate": 0.153245,
+          "delivered_orders": 1279,
+          "late_orders": 196,
+          "mean_review_score": 3.9442,
+          "LOW_N": false
+        },
+        {
+          "customer_state": "SE",
+          "late_rate": 0.152239,
+          "delivered_orders": 335,
+          "late_orders": 51,
+          "mean_review_score": 3.9072,
+          "LOW_N": false
+        },
+        {
+          "customer_state": "BA",
+          "late_rate": 0.140356,
+          "delivered_orders": 3256,
+          "late_orders": 457,
+          "mean_review_score": 3.9306,
+          "LOW_N": false
+        },
+        {
+          "customer_state": "RJ",
+          "late_rate": 0.134737,
+          "delivered_orders": 12350,
+          "late_orders": 1664,
+          "mean_review_score": 3.9654,
+          "LOW_N": false
+        },
+        {
+          "customer_state": "TO",
+          "late_rate": 0.127737,
+          "delivered_orders": 274,
+          "late_orders": 35,
+          "mean_review_score": 4.1538,
+          "LOW_N": false
+        },
+        {
+          "customer_state": "PA",
+          "late_rate": 0.123679,
+          "delivered_orders": 946,
+          "late_orders": 117,
+          "mean_review_score": 3.9143,
+          "LOW_N": false
+        },
+        {
+          "customer_state": "ES",
+          "late_rate": 0.122306,
+          "delivered_orders": 1995,
+          "late_orders": 244,
+          "mean_review_score": 4.0787,
+          "LOW_N": false
+        }
+      ],
+      "chart": {
+        "chart_type": "bar",
+        "x_col": "customer_state",
+        "y_cols": [
+          "late_rate",
+          "delivered_orders",
+          "late_orders",
+          "mean_review_score"
+        ]
+      },
+      "has_low_n": false
+    },
+    {
+      "id": "EX08",
+      "title": "Payment type vs repeat_90d & order value",
+      "question": "How do 90-day repeat rate and average order value compare across primary payment types?",
+      "normalized_question": "how do 90-day repeat rate and average order value compare across primary payment types?",
+      "reason": "Payment type comparison from agg_payment_type (excluding LOW_N).",
+      "sql": "SELECT * FROM (\nSELECT primary_payment_type, repeat_90d_rate, delivered_orders, eligible_90d_customers, avg_installments, avg_order_value, LOW_N FROM agg_payment_type WHERE NOT LOW_N ORDER BY repeat_90d_rate DESC\n) AS _guarded_subq\nLIMIT 1000",
+      "row_count": 4,
+      "columns": [
+        "primary_payment_type",
+        "repeat_90d_rate",
+        "delivered_orders",
+        "eligible_90d_customers",
+        "avg_installments",
+        "avg_order_value",
+        "LOW_N"
+      ],
+      "rows": [
+        {
+          "primary_payment_type": "voucher",
+          "repeat_90d_rate": 0.013092,
+          "delivered_orders": 3017,
+          "eligible_90d_customers": 2597,
+          "avg_installments": 1.15,
+          "avg_order_value": 95.57,
+          "LOW_N": false
+        },
+        {
+          "primary_payment_type": "debit_card",
+          "repeat_90d_rate": 0.011988,
+          "delivered_orders": 1483,
+          "eligible_90d_customers": 1001,
+          "avg_installments": 1,
+          "avg_order_value": 119.72,
+          "LOW_N": false
+        },
+        {
+          "primary_payment_type": "boleto",
+          "repeat_90d_rate": 0.011153,
+          "delivered_orders": 19191,
+          "eligible_90d_customers": 16587,
+          "avg_installments": 1,
+          "avg_order_value": 121.4,
+          "LOW_N": false
+        },
+        {
+          "primary_payment_type": "credit_card",
+          "repeat_90d_rate": 0.010848,
+          "delivered_orders": 72778,
+          "eligible_90d_customers": 62316,
+          "avg_installments": 3.55,
+          "avg_order_value": 143.24,
+          "LOW_N": false
+        }
+      ],
+      "chart": {
+        "chart_type": "bar",
+        "x_col": "primary_payment_type",
+        "y_cols": [
+          "repeat_90d_rate",
+          "delivered_orders",
+          "eligible_90d_customers",
+          "avg_installments",
+          "avg_order_value"
+        ]
+      },
+      "has_low_n": false
+    },
+    {
+      "id": "EX09",
+      "title": "Overall baseline repeat_90d rate",
+      "question": "What is the overall 90-day repeat rate and delivered order count across Olist?",
+      "normalized_question": "what is the overall 90-day repeat rate and delivered order count across olist?",
+      "reason": "Exact overall baseline summed across agg_state.",
+      "sql": "SELECT * FROM (\nSELECT SUM(delivered_orders) AS total_delivered_orders, SUM(eligible_90d_customers) AS total_eligible_90d, SUM(repeat_90d_customers) AS total_repeat_90d, ROUND(SUM(repeat_90d_customers) * 1.0 / SUM(eligible_90d_customers), 6) AS overall_repeat_90d_rate, ROUND(SUM(late_orders) * 1.0 / SUM(delivered_orders), 6) AS overall_late_rate FROM agg_state\n) AS _guarded_subq\nLIMIT 1000",
+      "row_count": 1,
+      "columns": [
+        "total_delivered_orders",
+        "total_eligible_90d",
+        "total_repeat_90d",
+        "overall_repeat_90d_rate",
+        "overall_late_rate"
+      ],
+      "rows": [
+        {
+          "total_delivered_orders": 96470,
+          "total_eligible_90d": 82502,
+          "total_repeat_90d": 907,
+          "overall_repeat_90d_rate": 0.010994,
+          "overall_late_rate": 0.081124
+        }
+      ],
+      "chart": {
+        "chart_type": "table",
+        "x_col": null,
+        "y_cols": []
+      },
+      "has_low_n": false
+    },
+    {
+      "id": "EX10",
+      "title": "Worst-reviewed categories (>= 500 orders)",
+      "question": "Which 10 categories with at least 500 delivered orders have the highest share of 1-2 star reviews?",
+      "normalized_question": "which 10 categories with at least 500 delivered orders have the highest share of 1-2 star reviews?",
+      "reason": "Top 10 categories (>=500 delivered orders) by 1-2 star share.",
+      "sql": "SELECT order_category, share_1_2_star, mean_review_score, delivered_orders, late_rate, LOW_N FROM agg_category WHERE delivered_orders >= 500 ORDER BY share_1_2_star DESC LIMIT 10",
+      "row_count": 10,
+      "columns": [
+        "order_category",
+        "share_1_2_star",
+        "mean_review_score",
+        "delivered_orders",
+        "late_rate",
+        "LOW_N"
+      ],
+      "rows": [
+        {
+          "order_category": "office_furniture",
+          "share_1_2_star": 0.219002,
+          "mean_review_score": 3.6465,
+          "delivered_orders": 1252,
+          "late_rate": 0.091853,
+          "LOW_N": false
+        },
+        {
+          "order_category": "unknown",
+          "share_1_2_star": 0.166049,
+          "mean_review_score": 4.0385,
+          "delivered_orders": 1358,
+          "late_rate": 0.090574,
+          "LOW_N": false
+        },
+        {
+          "order_category": "bed_bath_table",
+          "share_1_2_star": 0.15815,
+          "mean_review_score": 4.0081,
+          "delivered_orders": 9174,
+          "late_rate": 0.087857,
+          "LOW_N": false
+        },
+        {
+          "order_category": "furniture_decor",
+          "share_1_2_star": 0.148299,
+          "mean_review_score": 4.079,
+          "delivered_orders": 6189,
+          "late_rate": 0.086121,
+          "LOW_N": false
+        },
+        {
+          "order_category": "computers_accessories",
+          "share_1_2_star": 0.145062,
+          "mean_review_score": 4.083,
+          "delivered_orders": 6511,
+          "late_rate": 0.077254,
+          "LOW_N": false
+        },
+        {
+          "order_category": "telephony",
+          "share_1_2_star": 0.139294,
+          "mean_review_score": 4.0593,
+          "delivered_orders": 4073,
+          "late_rate": 0.085441,
+          "LOW_N": false
+        },
+        {
+          "order_category": "baby",
+          "share_1_2_star": 0.138107,
+          "mean_review_score": 4.1198,
+          "delivered_orders": 2759,
+          "late_rate": 0.092787,
+          "LOW_N": false
+        },
+        {
+          "order_category": "watches_gifts",
+          "share_1_2_star": 0.136497,
+          "mean_review_score": 4.1225,
+          "delivered_orders": 5476,
+          "late_rate": 0.085464,
+          "LOW_N": false
+        },
+        {
+          "order_category": "electronics",
+          "share_1_2_star": 0.130487,
+          "mean_review_score": 4.1293,
+          "delivered_orders": 2502,
+          "late_rate": 0.098721,
+          "LOW_N": false
+        },
+        {
+          "order_category": "auto",
+          "share_1_2_star": 0.127981,
+          "mean_review_score": 4.1532,
+          "delivered_orders": 3792,
+          "late_rate": 0.086498,
+          "LOW_N": false
+        }
+      ],
+      "chart": {
+        "chart_type": "bar",
+        "x_col": "order_category",
+        "y_cols": [
+          "share_1_2_star",
+          "mean_review_score",
+          "delivered_orders",
+          "late_rate"
+        ]
+      },
+      "has_low_n": false
+    }
+  ]
+}

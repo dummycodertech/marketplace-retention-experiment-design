@@ -14,6 +14,13 @@ __pycache__/
 
 # Secrets & environment
 .env
+kaggle.json
+**/kaggle.json
+app/.streamlit/secrets.toml
+app/quota_state.json
+app/cache/_llm_raw/
+app/cache/_llm_mock/
+app/cache/q_*.json
 
 # Raw data and local database (never commit raw datasets)
 data/raw/

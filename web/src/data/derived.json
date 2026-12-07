@@ -1,0 +1,261 @@
+{
+  "generated_from": "web/src/data/claims.json",
+  "per_1k_rates": {
+    "30d": {
+      "value": 5.3,
+      "rounded_int": 5,
+      "display_1dp": "5.3",
+      "phrase": "about 5.3 in every 1,000",
+      "phrase_int": "about 5 in every 1,000",
+      "formula": "(495 / 93339) * 1000",
+      "inputs": [
+        "C06:30d.repeaters",
+        "C06:30d.n"
+      ]
+    },
+    "60d": {
+      "value": 8.5,
+      "rounded_int": 9,
+      "display_1dp": "8.5",
+      "phrase": "about 8.5 in every 1,000",
+      "phrase_int": "about 9 in every 1,000",
+      "formula": "(768 / 89846) * 1000",
+      "inputs": [
+        "C06:60d.repeaters",
+        "C06:60d.n"
+      ]
+    },
+    "90d": {
+      "value": 11,
+      "rounded_int": 11,
+      "display_1dp": "11.0",
+      "phrase": "about 11.0 in every 1,000",
+      "phrase_int": "about 11 in every 1,000",
+      "formula": "(907 / 82502) * 1000",
+      "inputs": [
+        "C05:90d.repeaters",
+        "C05:90d.n"
+      ]
+    },
+    "180d": {
+      "value": 17.4,
+      "rounded_int": 17,
+      "display_1dp": "17.4",
+      "phrase": "about 17.4 in every 1,000",
+      "phrase_int": "about 17 in every 1,000",
+      "formula": "(1112 / 63753) * 1000",
+      "inputs": [
+        "C06:180d.repeaters",
+        "C06:180d.n"
+      ]
+    },
+    "90d_purchase": {
+      "value": 19.2,
+      "rounded_int": 19,
+      "display_1dp": "19.2",
+      "phrase": "about 19.2 in every 1,000",
+      "formula": "(1620 / 84371) * 1000",
+      "inputs": [
+        "C06:purchase.repeaters",
+        "C06:purchase.n"
+      ]
+    }
+  },
+  "funnel_stages": [
+    {
+      "stage": 1,
+      "claim_id": "C01",
+      "short_title": "All orders",
+      "count": 99441,
+      "count_display": "99,441",
+      "unit": "orders",
+      "drop_from_prev": 0,
+      "drop_display": "0",
+      "active_beads": 1000,
+      "censored_beads": 0,
+      "units_per_bead": 99,
+      "scale_note": "1 bead is about 99 orders",
+      "caption": "Every order recorded in the Olist dataset between 2016 and 2018.",
+      "formula": "C01 raw orders baseline mapped to 1,000 beads",
+      "inputs": [
+        "C01"
+      ]
+    },
+    {
+      "stage": 2,
+      "claim_id": "C02",
+      "short_title": "Delivered orders",
+      "count": 96470,
+      "count_display": "96,470",
+      "unit": "orders",
+      "drop_from_prev": 2971,
+      "drop_display": "2,971",
+      "active_beads": 970,
+      "censored_beads": 0,
+      "units_per_bead": 99,
+      "scale_note": "1 bead is about 99 orders",
+      "caption": "Removed 2,971 canceled, unavailable, or undated orders that were never delivered.",
+      "formula": "99441 - 96470 = 2971 undelivered drop",
+      "inputs": [
+        "C01",
+        "C02"
+      ]
+    },
+    {
+      "stage": 3,
+      "claim_id": "C03",
+      "short_title": "Unique buyers",
+      "count": 93350,
+      "count_display": "93,350",
+      "unit": "buyers",
+      "drop_from_prev": 3120,
+      "drop_display": "3,120",
+      "active_beads": 939,
+      "censored_beads": 0,
+      "units_per_bead": 99,
+      "scale_note": "1 bead is about 99 buyers",
+      "caption": "Merged 3,120 follow-up orders into one row per unique account — some customers ordered more than once.",
+      "formula": "96470 - 93350 = 3120 merged follow-up orders",
+      "inputs": [
+        "C02",
+        "C03"
+      ]
+    },
+    {
+      "stage": 4,
+      "claim_id": "C04",
+      "short_title": "90-day eligible buyers",
+      "count": 82502,
+      "count_display": "82,502",
+      "unit": "buyers",
+      "drop_from_prev": 10848,
+      "drop_display": "10,848",
+      "active_beads": 830,
+      "censored_beads": 109,
+      "units_per_bead": 99,
+      "scale_note": "1 bead is about 99 buyers",
+      "caption": "Excluded 10,848 buyers whose first delivery occurred under 90 days before the data ended — we can't know yet.",
+      "formula": "93350 - 82502 = 10848 right-censored",
+      "inputs": [
+        "C03",
+        "C04"
+      ]
+    },
+    {
+      "stage": 5,
+      "claim_id": "C05",
+      "short_title": "Came back in 90 days",
+      "count": 907,
+      "count_display": "907",
+      "unit": "buyers",
+      "drop_from_prev": 81595,
+      "drop_display": "81,595",
+      "active_beads": 11,
+      "censored_beads": 0,
+      "units_per_bead": 82,
+      "scale_note": "11 highlighted beads (about 83 buyers per bead scale; 1.0994%)",
+      "caption": "Out of 82,502 eligible buyers, only 907 (1.0994%, or 11.0 per 1,000) returned within 90 days.",
+      "formula": "82502 - 907 = 81595 non-repeaters; (907/82502)*1000 = 11.0",
+      "inputs": [
+        "C04",
+        "C05"
+      ]
+    }
+  ],
+  "hero_summary": {
+    "per_1k_rounded": 11,
+    "per_1k_display_int": "11",
+    "per_1k_1dp": "11.0",
+    "formula": "round((907 / 82502) * 1000)",
+    "inputs": [
+      "C04",
+      "C05"
+    ]
+  },
+  "ab_multiples": {
+    "mens_vs_control": {
+      "value": 2.2,
+      "display": "about 2.2 times",
+      "phrase": "about 2.2 times the no-email rate",
+      "formula": "1.2531 / 0.5726",
+      "inputs": [
+        "C23:Mens E-Mail",
+        "C23:No E-Mail"
+      ]
+    },
+    "womens_vs_control": {
+      "value": 1.5,
+      "display": "about 1.5 times",
+      "phrase": "about 1.5 times the no-email rate",
+      "formula": "0.8837 / 0.5726",
+      "inputs": [
+        "C23:Womens E-Mail",
+        "C23:No E-Mail"
+      ]
+    }
+  },
+  "peeking_phrasing": {
+    "peeking_one_in_n": {
+      "value": 5,
+      "display": "about 1 time in 5",
+      "formula": "round(100 / 19.6)",
+      "inputs": [
+        "C25:peeking"
+      ]
+    },
+    "fixed_one_in_n": {
+      "value": 21,
+      "display": "about 1 time in 21",
+      "formula": "round(100 / 4.8)",
+      "inputs": [
+        "C25:fixed_horizon"
+      ]
+    },
+    "peeking_vs_fixed_ratio": {
+      "value": 4.1,
+      "display": "4.1 times higher",
+      "formula": "19.6 / 4.8",
+      "inputs": [
+        "C25:peeking",
+        "C25:fixed_horizon"
+      ]
+    }
+  },
+  "clues_comparisons": {
+    "delay_8plus_vs_early_ratio": {
+      "value": 8.6,
+      "display": "8.6 times higher",
+      "pp_diff_display": "+70.07 percentage points",
+      "formula": "79.29 / 9.22",
+      "inputs": [
+        "C11:early",
+        "C11:8+ days late"
+      ]
+    },
+    "review_45_vs_12_diff": {
+      "value": 0.3143,
+      "display": "+0.3143 percentage points",
+      "formula": "1.157 - 0.8427",
+      "inputs": [
+        "C12:4-5 stars",
+        "C12:1-2 stars"
+      ]
+    },
+    "value_share_vs_buyer_share_ratio": {
+      "value": 1.84,
+      "display": "1.84 times their buyer share",
+      "formula": "5.5098 / 3.0005",
+      "inputs": [
+        "C17:pct_of_customers",
+        "C17:share_of_order_value_pct"
+      ]
+    }
+  },
+  "ai_diff": {
+    "extra_solved": 4,
+    "formula": "15 - 11",
+    "inputs": [
+      "C26"
+    ]
+  }
+}

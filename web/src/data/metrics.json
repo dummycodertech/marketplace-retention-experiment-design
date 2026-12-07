@@ -1,0 +1,63 @@
+{
+  "version": "1.0",
+  "dataset": "Olist Brazilian E-Commerce (2016-2018)",
+  "primary_views": {
+    "orders": "v_orders_enriched",
+    "customer_first_orders": "v_customer_first_orders"
+  },
+  "metrics": [
+    {
+      "key": "delivered_order",
+      "description": "An order marked delivered with a non-null customer delivery timestamp.",
+      "canonical_sql": "order_status = 'delivered' AND order_delivered_customer_date IS NOT NULL",
+      "view_column": "v_orders_enriched.is_delivered = TRUE"
+    },
+    {
+      "key": "customer_identity",
+      "description": "Unique buyer identifier. Always use customer_unique_id, never per-order customer_id.",
+      "canonical_sql": "customer_unique_id"
+    },
+    {
+      "key": "first_order",
+      "description": "A customer's earliest delivered order by order_purchase_timestamp ASC, order_id ASC.",
+      "canonical_table": "v_customer_first_orders"
+    },
+    {
+      "key": "eligible_customer",
+      "description": "Right-censoring eligibility for repeat_90d: first_delivery_date + 90 days <= max dataset purchase timestamp.",
+      "canonical_sql": "eligible_90d = TRUE"
+    },
+    {
+      "key": "repeat_90d",
+      "description": "Primary retention metric: customer places another qualifying order (status not in canceled/unavailable) after first_delivery_date and within 90 days of it, among eligible_90d = TRUE.",
+      "canonical_sql": "AVG(repeat_90d) FILTER (WHERE eligible_90d = TRUE)"
+    },
+    {
+      "key": "delay_days",
+      "description": "Fractional days from order_estimated_delivery_date to order_delivered_customer_date (positive = late).",
+      "canonical_sql": "EXTRACT(EPOCH FROM (order_delivered_customer_date - order_estimated_delivery_date)) / 86400.0",
+      "view_column": "v_orders_enriched.delay_days"
+    },
+    {
+      "key": "late_flag",
+      "description": "Order delivered strictly after estimated delivery timestamp (delay_days > 0).",
+      "canonical_sql": "is_late = TRUE"
+    },
+    {
+      "key": "order_value",
+      "description": "Sum of item prices per order (excluding freight).",
+      "canonical_sql": "SUM(order_value)",
+      "view_column": "v_orders_enriched.order_value"
+    },
+    {
+      "key": "review_score",
+      "description": "Latest review score (1-5) per order by review_answer_timestamp DESC.",
+      "view_column": "v_orders_enriched.review_score"
+    },
+    {
+      "key": "low_n_rule",
+      "description": "Flag small samples: n < 30 for descriptive tables, n < 100 for rates.",
+      "canonical_sql": "(COUNT(*) < 100) AS LOW_N"
+    }
+  ]
+}

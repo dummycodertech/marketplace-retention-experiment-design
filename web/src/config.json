@@ -1,0 +1,15 @@
+{
+  "author": "Yagas Vashist",
+  "github_url": "https://github.com/dummycodertech/marketplace-retention-experiment-design",
+  "memo_url": "https://github.com/dummycodertech/marketplace-retention-experiment-design/blob/main/docs/MEMO.md",
+  "ledger_url": "https://github.com/dummycodertech/marketplace-retention-experiment-design/blob/main/docs/CLAIMS_LEDGER.md",
+  "linkedin_url": "",
+  "ai_config": {
+    "provider": "groq",
+    "base_url": "https://api.groq.com/openai/v1",
+    "model_name": "openai/gpt-oss-120b",
+    "endpoint": "/api/llm",
+    "max_question_chars": 300,
+    "timeout_ms": 5000
+  }
+}
