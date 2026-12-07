@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Mono Specimen Comparison — JetBrains vs DM vs Martian vs Spline Sans</title>
+  </head>
+  <body data-mode="jetbrains">
+    <div class="spec-shell">
+      <header class="spec-header">
+        <div>
+          <p class="spec-eyebrow">MONO SPECIMEN · SITE AUDIT</p>
+          <h1 class="spec-title">Monospace Candidate &amp; Table Role Audit</h1>
+          <p class="spec-sub">
+            Evaluates four self-hosted monospace families against proportional <code>IBM Plex Sans tabular-nums</code> tables. All SQL and code blocks disable ligatures (<code>liga 0, calt 0</code>) and keep distinct slashed/dotted zero.
+          </p>
+        </div>
+        <div class="spec-nav-actions">
+          <a class="spec-link" href="/type-test/">Open Stack Comparison (/type-test)</a>
+          <a class="spec-link" href="/">Back to main landing page</a>
+        </div>
+      </header>
+
+      <div class="mode-controls" role="group" aria-label="Monospace mode switcher">
+        <span class="ctrl-lbl">Comparison Mode</span>
+        <button type="button" class="mode-btn is-active" data-mode-btn="jetbrains" aria-pressed="true">1 · JetBrains Mono (Site Default)</button>
+        <button type="button" class="mode-btn" data-mode-btn="dm" aria-pressed="false">2 · DM Mono</button>
+        <button type="button" class="mode-btn" data-mode-btn="martian" aria-pressed="false">3 · Martian Mono</button>
+        <button type="button" class="mode-btn" data-mode-btn="spline" aria-pressed="false">4 · Spline Sans Mono</button>
+        <button type="button" class="mode-btn" data-mode-btn="nomono" aria-pressed="false">5 · No mono table (Sans tnum)</button>
+      </div>
+
+      <p id="mode-status" class="mode-status"></p>
+
+      <main class="mono-grid">
+        <section class="spec-card">
+          <span class="spec-role-tag">01 · DUCKDB SQL &amp; AMBIGUITY CHECK (14.5px / 1.6)</span>
+          <pre class="active-sql-box"><code>-- Slashed/dotted zero vs O, and 1 / l / I distinctness (ligatures OFF)
+SELECT c.customer_unique_id AS id_0O1lI,
+       COUNT(*) AS orders_cnt
+FROM agg_olist_repeat_summary AS c
+WHERE c.window_days != 0
+  AND c.eligible_customers &gt;= 1000
+GROUP BY 1
+LIMIT 25;</code></pre>
+          <div class="glyph-bar">
+            <span class="glyph-sample">Pairs: <code>0O 1lI {} [] != &gt;= &lt;= -&gt; _</code></span>
+            <span class="badge-chip">results/02_q1_repeat_rates.csv</span>
+            <span class="badge-chip">ai/ask.py</span>
+            <span class="badge-chip">docs/CLAIMS_LEDGER.md</span>
+          </div>
+        </section>
+
+        <section class="spec-card">
+          <span class="spec-role-tag">02 · MICRO-LABELS (&lt;= 24 CHARS, 12px, +0.07em)</span>
+          <div class="micro-preview-stack">
+            <div class="micro-item"><span class="micro-tag">COHORT STUDY · C01–C05</span><span class="micro-len">22 chars</span></div>
+            <div class="micro-item"><span class="micro-tag">SIMULATION · 2,500 RUNS</span><span class="micro-len">23 chars</span></div>
+            <div class="micro-item"><span class="micro-tag">EXTERNAL TEST · C22, C23</span><span class="micro-len">24 chars</span></div>
+            <div class="micro-item"><span class="micro-tag">ASK THE DATA · C26</span><span class="micro-len">18 chars</span></div>
+          </div>
+
+          <span class="spec-role-tag" style="margin-top: 1.25rem;">03 · TABLE CELL DENSITY COMPARISON</span>
+          <table class="compare-table" id="mono-table-sample">
+            <thead>
+              <tr>
+                <th>Metric / Arm</th>
+                <th class="num">Eligible <var class="stat-sym">n</var></th>
+                <th class="num">Outcome</th>
+                <th class="num">Measured Rate</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Olist 90d post-delivery</td>
+                <td class="num">82,502</td>
+                <td class="num">907</td>
+                <td class="num txt-v">1.0994%</td>
+              </tr>
+              <tr>
+                <td>Hillstrom Men's E-Mail</td>
+                <td class="num">21,307</td>
+                <td class="num">267</td>
+                <td class="num txt-v">1.2531%</td>
+              </tr>
+              <tr>
+                <td>Peeking fixed vs 10 looks</td>
+                <td class="num">2,500</td>
+                <td class="num">490 vs 120</td>
+                <td class="num">19.60% vs 4.80%</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+      </main>
+
+      <section class="spec-card matrix-section">
+        <span class="spec-role-tag">04 · SIDE-BY-SIDE ALL CANDIDATES MATRIX</span>
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>Family</th>
+              <th>Role / License</th>
+              <th class="num">Latin WOFF2 KB</th>
+              <th>SQL &amp; Zero Rendering</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>JetBrains Mono</strong> (Default)</td>
+              <td>Variable wght 100..800 · OFL-1.1</td>
+              <td class="num">39.5 KB</td>
+              <td><code class="sample-jetbrains">SELECT 0O 1lI != &gt;= 82,502 (1.0994%)</code></td>
+            </tr>
+            <tr>
+              <td>DM Mono</td>
+              <td>400 + 500 normal · OFL-1.1</td>
+              <td class="num">29.1 KB</td>
+              <td><code class="sample-dm">SELECT 0O 1lI != &gt;= 82,502 (1.0994%)</code></td>
+            </tr>
+            <tr>
+              <td>Martian Mono</td>
+              <td>400 + 500 normal · OFL-1.1</td>
+              <td class="num">20.5 KB</td>
+              <td><code class="sample-martian">SELECT 0O 1lI != &gt;= 82,502 (1.0994%)</code></td>
+            </tr>
+            <tr>
+              <td>Spline Sans Mono</td>
+              <td>400 + 500 normal · OFL-1.1</td>
+              <td class="num">25.1 KB</td>
+              <td><code class="sample-spline">SELECT 0O 1lI != &gt;= 82,502 (1.0994%)</code></td>
+            </tr>
+            <tr>
+              <td>No mono table (IBM Plex Sans tnum)</td>
+              <td>Proportional UI + Table default · OFL-1.1</td>
+              <td class="num">Already loaded (0 extra KB)</td>
+              <td><span class="sample-sans">907 / 82,502 = 1.0994% (site table standard)</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+    </div>
+    <script type="module" src="./mono-test.js"></script>
+  </body>
+</html>

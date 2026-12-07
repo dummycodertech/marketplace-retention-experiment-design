@@ -244,7 +244,7 @@ export class HeroRibbonCanvas {
       ctx.arc(sx, markerY, 3.5, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.font = '500 10px "IBM Plex Mono", monospace';
+      ctx.font = '500 12px "IBM Plex Sans", sans-serif';
       const labelW = ctx.measureText(label).width + 14;
       const boxX = sx + 10 + labelW > W - 16 ? sx - labelW - 10 : sx + 10;
       const boxY = Math.max(74, Math.min(H - 120, markerY - 12));

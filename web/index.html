@@ -34,8 +34,11 @@
     <div id="paper-menu" class="paper-menu" role="dialog" aria-modal="true" aria-label="Site navigation menu" aria-hidden="true">
       <div class="container menu-inner">
         <div class="menu-top">
-          <span class="mono menu-kicker">ARCHIVE NAVIGATION · C01–C26</span>
-          <button type="button" id="menu-close-btn" class="menu-toggle mono" aria-label="Close navigation menu">CLOSE ×</button>
+          <span class="mono menu-kicker">ARCHIVE · C01–C26</span>
+          <button type="button" id="menu-close-btn" class="menu-toggle" aria-label="Close navigation menu">
+            Close
+            <svg class="ico-inline" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.5" fill="none" /></svg>
+          </button>
         </div>
         <nav class="menu-nav" aria-label="Full screen menu">
           <a href="#hero" class="menu-link">01 · Hero (11/1000)</a>
@@ -50,7 +53,7 @@
     </div>
 
     <!-- Custom cursor ring (desktop hover pointer only) -->
-    <div id="custom-cursor" class="custom-cursor mono" aria-hidden="true">
+    <div id="custom-cursor" class="custom-cursor" aria-hidden="true">
       <span id="custom-cursor-label" class="cursor-label"></span>
     </div>
 
@@ -65,10 +68,9 @@
 
         <!-- Layer 1: Top Navigation & Center Horizon Instrument Bar -->
         <header class="hero-top-bar" id="hero-top-bar">
-          <div class="hero-brand mono">
-            <span>OLIST · 2016–2018</span>
-            <span class="brand-dot" aria-hidden="true">·</span>
-            <span>RETENTION EXPERIMENT</span>
+          <div class="hero-brand">
+            <span class="hero-brand-title">Olist Retention Study</span>
+            <span class="hero-brand-meta">Brazilian e-commerce · {{C01_RAW_ORDERS}} orders · 2016–2018</span>
           </div>
 
           <div class="hero-horizon-switcher" role="group" aria-label="Repeat purchase observation horizon">
@@ -76,29 +78,29 @@
           </div>
 
           <div class="hero-nav-right">
-            <nav class="hero-nav-links mono" aria-label="Primary sections">
+            <nav class="hero-nav-links" aria-label="Primary sections">
               <a href="#funnel">Attrition</a>
               <a href="#repeat-windows">Horizons</a>
               <a href="#peeking">Peeking</a>
               <a href="#ab-hillstrom">Hillstrom</a>
             </nav>
-            <a href="#ask-the-data" class="hero-cta mono" data-cursor-label="ASK" data-magnetic="8">Ask the data</a>
+            <a href="#ask-the-data" class="hero-cta" data-cursor-label="ASK" data-magnetic="8">Ask the data</a>
             <button
               type="button"
               id="menu-open-btn"
-              class="hero-menu-btn mono"
+              class="hero-menu-btn"
               aria-expanded="false"
               aria-controls="paper-menu"
               aria-label="Open section menu"
             >
-              MENU
+              Menu
             </button>
           </div>
         </header>
 
         <!-- Layer 2: Perimeter Telemetry HUD -->
         <div class="hero-hud-left" id="hero-thesis-block">
-          <p class="hero-eyebrow mono">OBSERVATIONAL COHORT · C01–C05</p>
+          <p class="hero-eyebrow mono">COHORT STUDY · C01–C05</p>
           <p class="hero-lead" id="hero-lead-copy">
             Only {{C05_REPEATERS}} of {{C04_ELIGIBLE}} eligible buyers placed a second order within ninety days of delivery.
           </p>
@@ -106,40 +108,40 @@
             <button
               type="button"
               id="anchor-delivery-btn"
-              class="anchor-btn mono is-active"
+              class="anchor-btn is-active"
               data-anchor="delivery"
               aria-pressed="true"
             >
-              DELIVERY-ANCHORED
+              Delivery-anchored
             </button>
             <button
               type="button"
               id="anchor-purchase-btn"
-              class="anchor-btn mono"
+              class="anchor-btn"
               data-anchor="purchase"
               aria-pressed="false"
             >
-              PURCHASE-ANCHORED [{{C06_PURCHASE_90D_SHORT}}]
+              Purchase-anchored ({{C06_PURCHASE_90D_SHORT}})
             </button>
           </div>
         </div>
 
         <aside class="hero-hud-right" id="hero-telemetry-rail" aria-label="Live cohort telemetry">
           <div class="telemetry-item">
-            <span class="tele-lbl mono">ELIGIBLE BUYERS</span>
-            <span class="tele-val mono" id="tele-eligible">{{C04_ELIGIBLE}}</span>
+            <span class="tele-lbl">Eligible buyers</span>
+            <span class="tele-val num-tabular" id="tele-eligible">{{C04_ELIGIBLE}}</span>
           </div>
           <div class="telemetry-item">
-            <span class="tele-lbl mono">REPEAT BUYERS</span>
-            <span class="tele-val mono is-vermilion" id="tele-repeaters">{{C05_REPEATERS}}</span>
+            <span class="tele-lbl">Repeat buyers</span>
+            <span class="tele-val num-tabular is-vermilion" id="tele-repeaters">{{C05_REPEATERS}}</span>
           </div>
           <div class="telemetry-item">
-            <span class="tele-lbl mono">CENSORED OUT</span>
-            <span class="tele-val mono" id="tele-censored">{{C05_CENSORED_90D}}</span>
+            <span class="tele-lbl">Excluded / censored</span>
+            <span class="tele-val num-tabular" id="tele-censored">{{C05_CENSORED_90D}}</span>
           </div>
           <div class="telemetry-item">
-            <span class="tele-lbl mono">MIN. TEST DURATION</span>
-            <span class="tele-val mono">
+            <span class="tele-lbl">Min. test duration</span>
+            <span class="tele-val num-tabular">
               <span class="tele-sulfur-dot" aria-hidden="true"></span>{{C21_TOTAL_WEEKS}} wks
             </span>
           </div>
@@ -150,8 +152,9 @@
           <h1 class="hero-wordmark" id="hero-wordmark" aria-label="11 out of 1,000 repeat buyers">
             <span class="hw-num" id="hero-num">{{C05_DOTS_IN_1K}}</span><span class="hw-slash">/</span><span class="hw-denom">1,000</span>
           </h1>
-          <a href="#funnel" class="hero-scroll-cap mono" id="hero-rate-caption">
-            ACTUAL RATE <span id="hero-rate-val">{{C05_REPEAT_RATE}}</span> · SCROLL TO OPEN LEDGER ↓
+          <a href="#funnel" class="hero-scroll-cap" id="hero-rate-caption">
+            Actual rate <span id="hero-rate-val" class="num-tabular">{{C05_REPEAT_RATE}}</span> · Scroll to open ledger
+            <svg class="ico-inline" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 2v8M2.5 6.5L6 10l3.5-3.5" stroke="currentColor" stroke-width="1.4" fill="none" /></svg>
           </a>
         </div>
       </section>
@@ -162,12 +165,12 @@
       <section id="funnel" class="section-funnel stock-bone">
         <div class="container funnel-shell">
           <div class="funnel-head-block">
-            <p class="eyebrow mono text-center">COHORT ATTRITION · C01 TO C05</p>
+            <p class="eyebrow mono text-center">ATTRITION · C01–C05</p>
             <h2 id="funnel-stage-heading" class="funnel-smallcaps text-center">
-              {{C05_REPEATERS}} CAME BACK ({{C05_REPEAT_RATE}})
+              {{C05_REPEATERS}} came back within 90 days ({{C05_REPEAT_RATE}})
             </h2>
-            <p class="funnel-sub-caption mono text-center" id="funnel-stage-sub">
-              Matte beads thin proportionally from {{C01_RAW_ORDERS}} raw orders down to {{C05_REPEATERS}} repeaters inside Plate 02 below.
+            <p class="funnel-sub-caption text-center" id="funnel-stage-sub">
+              Matte beads thin proportionally from {{C01_RAW_ORDERS}} raw orders down to {{C05_REPEATERS}} repeaters inside the cohort filter stage below.
             </p>
           </div>
 
@@ -176,9 +179,9 @@
             <i class="crop c-tr" aria-hidden="true"></i>
             <i class="crop c-bl" aria-hidden="true"></i>
             <i class="crop c-br" aria-hidden="true"></i>
-            <div class="stage-bar mono">
-              <span>PLATE 02 · COHORT FILTER CONE</span>
-              <span>C01 → C02 → C04 → C05</span>
+            <div class="stage-bar">
+              <span class="mono">COHORT FILTER STAGE</span>
+              <span class="mono">C01 to C05</span>
             </div>
             <div id="funnel-bead-stage" class="funnel-open-stage" aria-hidden="true"></div>
           </div>
@@ -194,15 +197,15 @@
            ================================================================= -->
       <section id="repeat-windows" class="section-band stock-bone">
         <div class="container">
-          <p class="eyebrow mono">OBSERVATION HORIZONS · C05, C06</p>
+          <p class="eyebrow mono">HORIZONS · C05, C06</p>
           <h2 class="section-heading">
             <span class="split-wrap"><span class="split-line">Repeat buying stays below two percent</span></span>
             <span class="split-wrap"><span class="split-line">across every delivery window.</span></span>
           </h2>
           <p class="section-intro">
             Anchoring strictly to delivery timestamps prevents counting pre-delivery reorders as post-experience loyalty.
-            Repeat rate climbs from <span class="mono">{{C06_30D}}</span> (30d) and <span class="mono">{{C06_60D}}</span> (60d)
-            to <span class="mono txt-vermilion">{{C06_90D}}</span> (90d primary, <code>C05</code>) and <span class="mono">{{C06_180D}}</span> (180d, <code>C06</code>).
+            Repeat rate climbs from <span class="num-tabular">{{C06_30D}}</span> (30d) and <span class="num-tabular">{{C06_60D}}</span> (60d)
+            to <span class="num-tabular txt-vermilion">{{C06_90D}}</span> (90d primary, C05) and <span class="num-tabular">{{C06_180D}}</span> (180d, C06).
           </p>
 
           <div class="two-col">
@@ -211,12 +214,12 @@
               <i class="crop c-tr" aria-hidden="true"></i>
               <i class="crop c-bl" aria-hidden="true"></i>
               <i class="crop c-br" aria-hidden="true"></i>
-              <h3 class="panel-title mono">POST-DELIVERY REPEAT RATE BY FOLLOW-UP WINDOW</h3>
+              <h3 class="panel-title">Post-delivery repeat rate by follow-up window</h3>
               <div class="ribbon-stage">
                 {{REPEAT_WINDOW_SVG}}
               </div>
               <p class="table-footnote">
-                Wave ribbon settles onto the measured four-point trajectory (<code>C05</code>, <code>C06</code>).
+                Wave ribbon settles onto the measured four-point trajectory (C05, C06).
               </p>
             </div>
 
@@ -225,14 +228,14 @@
               <i class="crop c-tr" aria-hidden="true"></i>
               <i class="crop c-bl" aria-hidden="true"></i>
               <i class="crop c-br" aria-hidden="true"></i>
-              <h3 class="panel-title mono">HORIZON &amp; DEFINITION BREAKDOWN</h3>
+              <h3 class="panel-title">Horizon and definition breakdown</h3>
               <div class="table-scroll">
                 <table class="archival-table">
                   <thead>
                     <tr>
                       <th>Horizon</th>
                       <th class="num">Repeaters</th>
-                      <th class="num">Eligible n</th>
+                      <th class="num">Eligible <var class="stat-sym">n</var></th>
                       <th class="num">Rate</th>
                       <th class="num">Claim</th>
                     </tr>
@@ -243,8 +246,8 @@
                 </table>
               </div>
               <p class="table-footnote">
-                Purchase-anchored 90d reaches {{C06_PURCHASE_90D}} ({{C06_PURCHASE_90D_NUM}} / {{C06_PURCHASE_90D_DEN}}, <code>C06</code>).
-                Late deliveries show sharp review drops: {{C11_EARLY_BAD_PCT}} 1–2 star reviews early vs. {{C11_LATE8_BAD_PCT}} when 8+ days late (<code>C11</code>).
+                Purchase-anchored 90d reaches {{C06_PURCHASE_90D}} ({{C06_PURCHASE_90D_NUM}} / {{C06_PURCHASE_90D_DEN}}, C06).
+                Late deliveries show sharp review drops: {{C11_EARLY_BAD_PCT}} 1–2 star reviews early vs. {{C11_LATE8_BAD_PCT}} when 8+ days late (C11).
               </p>
             </div>
           </div>
@@ -256,18 +259,18 @@
            ================================================================= -->
       <section id="ab-hillstrom" class="section-band stock-sage">
         <div class="container">
-          <p class="eyebrow mono txt-cobalt">EXTERNAL EXPERIMENT EVALUATION · C22, C23</p>
+          <p class="eyebrow mono txt-cobalt">EXTERNAL TEST · C22, C23</p>
           <h2 class="section-heading">
             <span class="split-wrap"><span class="split-line">Three email arms, covariate balance,</span></span>
             <span class="split-wrap"><span class="split-line">and Holm-adjusted inference.</span></span>
           </h2>
 
           <div class="callout-method">
-            <p class="callout-title mono">EXTERNAL EXPERIMENT SCOPE NOTE · STOCK C PLATE</p>
+            <p class="callout-title">External experiment scope note</p>
             <p>
-              The Kevin Hillstrom MineThatData dataset (<span class="mono">n = {{C22_SRM_N}}</span>) is
+              The Kevin Hillstrom MineThatData dataset (<var class="stat-sym">n</var> = <span class="num-tabular">{{C22_SRM_N}}</span>) is
               <strong>a randomized email test from a different retailer; it demonstrates the method, not an Olist hypothesis.</strong>
-              Balance checks passed before analysis (SRM <span class="mono">p = {{C22_SRM_P}}</span>, max <span class="mono">|SMD| = {{C22_MAX_SMD}}</span>, <code>C22</code>).
+              Balance checks passed before analysis (SRM <var class="stat-sym">p</var> = <span class="num-tabular">{{C22_SRM_P}}</span>, max <var class="stat-sym">|SMD|</var> = <span class="num-tabular">{{C22_MAX_SMD}}</span>, C22).
             </p>
           </div>
 
@@ -277,7 +280,7 @@
               <i class="crop c-tr" aria-hidden="true"></i>
               <i class="crop c-bl" aria-hidden="true"></i>
               <i class="crop c-br" aria-hidden="true"></i>
-              <h3 class="panel-title mono">CONVERSION BY ARM &amp; WILSON 95% CI (HOLM P AFTER SETTLE)</h3>
+              <h3 class="panel-title">Conversion by arm and Wilson 95% CI (Holm <var class="stat-sym">p</var> after settle)</h3>
               {{HILLSTROM_BARS_SVG}}
               <p class="table-footnote">
                 Dashed cobalt bar: No E-Mail control ({{C23_CTRL_RATE}}). Solid vermilion: Men's E-Mail ({{C23_MENS_RATE}}).
@@ -290,17 +293,17 @@
               <i class="crop c-tr" aria-hidden="true"></i>
               <i class="crop c-bl" aria-hidden="true"></i>
               <i class="crop c-br" aria-hidden="true"></i>
-              <h3 class="panel-title mono">PRIMARY ENDPOINT &amp; HOLM-ADJUSTED LEDGER (C23)</h3>
+              <h3 class="panel-title">Primary endpoint and Holm-adjusted ledger (C23)</h3>
               <div class="table-scroll">
                 <table class="archival-table archival-table-sage">
                   <thead>
                     <tr>
                       <th>Arm</th>
-                      <th class="num">n / Conv.</th>
+                      <th class="num"><var class="stat-sym">n</var> / Conv.</th>
                       <th class="num">Rate</th>
                       <th class="num">Diff</th>
                       <th class="num">95% CI</th>
-                      <th class="num">Holm p</th>
+                      <th class="num">Holm <var class="stat-sym">p</var></th>
                     </tr>
                   </thead>
                   <tbody>
@@ -323,27 +326,27 @@
         <div class="container peeking-shell">
           <div class="peeking-top">
             <div class="peeking-head-left">
-              <span class="badge-sim-press mono">SIMULATION · {{C25_SIM_RUNS}} NULL TRIALS</span>
+              <span class="badge-sim-press mono">SIMULATION · {{C25_SIM_RUNS}} RUNS</span>
               <h2 class="section-heading heading-chalk">
                 <span class="split-wrap"><span class="split-line">Why the test waits</span></span>
               </h2>
             </div>
             <div class="peeking-top-right-press">
               <p>
-                Peeking <strong>{{C25_SIM_LOOKS}}</strong> times across <span class="mono">{{C25_SIM_N_ARM}}</span>/arm inflates false positives from
-                <span class="mono">{{C25_FIXED_RATE}}</span> {{C25_FIXED_CI}} to
-                <span class="mono txt-sulfur">{{C25_PEEK_RATE}}</span> {{C25_PEEK_CI}} (<code>C25</code>, <strong>SIMULATION</strong>).
-                At Olist traffic (<span class="mono">{{C21_WEEKLY_TRAFFIC}}</span>/wk), a half-point lift needs <span class="mono">{{C21_TOTAL_N}}</span> buyers over <span class="mono">{{C21_TOTAL_WEEKS}}</span> weeks (<code>C21</code>).
+                Peeking <strong>{{C25_SIM_LOOKS}}</strong> times across <span class="num-tabular">{{C25_SIM_N_ARM}}</span>/arm inflates false positives from
+                <span class="num-tabular">{{C25_FIXED_RATE}}</span> {{C25_FIXED_CI}} to
+                <span class="num-tabular txt-sulfur">{{C25_PEEK_RATE}}</span> {{C25_PEEK_CI}} (C25, <strong>simulation</strong>).
+                At Olist traffic (<span class="num-tabular">{{C21_WEEKLY_TRAFFIC}}</span>/wk), a half-point lift needs <span class="num-tabular">{{C21_TOTAL_N}}</span> buyers over <span class="num-tabular">{{C21_TOTAL_WEEKS}}</span> weeks (C21).
               </p>
-              <span class="scroll-cue-press mono">INVERTED PRESS PLATE · 5.0% NOMINAL α BREACHED</span>
+              <span class="scroll-cue-press">Five-percent significance limit breached under repeated looks</span>
             </div>
           </div>
 
           <div class="peeking-stage">
             <div class="peeking-giant-wrap">
-              <span class="mono peeking-sub-lbl-press">SIMULATION CUMULATIVE FALSE-POSITIVE RATE</span>
+              <span class="peeking-sub-lbl-press">Simulation cumulative false-positive rate</span>
               <div class="peeking-giant-num" id="peeking-counter">{{C25_PEEK_RATE}}</div>
-              <p class="peeking-compare-note mono">
+              <p class="peeking-compare-note">
                 Single fixed final look: <strong>{{C25_FIXED_RATE}}</strong> ({{C25_FIXED_CI}}) vs. sequential 10 looks: <strong class="txt-sulfur">{{C25_PEEK_RATE}}</strong>.
               </p>
             </div>
@@ -353,7 +356,7 @@
               <i class="crop c-tr" aria-hidden="true"></i>
               <i class="crop c-bl" aria-hidden="true"></i>
               <i class="crop c-br" aria-hidden="true"></i>
-              <p class="ladder-title-press mono">TEN INTERIM LOOKS · CUMULATIVE TYPE-I ERROR (0%–25% AXIS)</p>
+              <p class="ladder-title-press">Ten interim looks · Cumulative Type-I error (0%–25% axis)</p>
               {{PEEKING_CHART_SVG}}
             </div>
           </div>
@@ -365,7 +368,7 @@
            ================================================================= -->
       <section id="ask-the-data" class="section-band stock-bone">
         <div class="container">
-          <p class="eyebrow mono">GOVERNED NL-TO-SQL · C26</p>
+          <p class="eyebrow mono">ASK THE DATA · C26</p>
           <h2 class="section-heading">
             <span class="split-wrap"><span class="split-line">Ask questions over aggregated views,</span></span>
             <span class="split-wrap"><span class="split-line">behind read-only SQL guards.</span></span>
@@ -378,42 +381,44 @@
               <i class="crop c-bl" aria-hidden="true"></i>
               <i class="crop c-br" aria-hidden="true"></i>
               <div class="ask-term-top">
-                <span class="badge-vermilion-outline mono">{{ASK_DEFAULT_BADGE}}</span>
+                <span class="badge-vermilion-outline">{{ASK_DEFAULT_BADGE}}</span>
                 <div class="ask-tabs" role="tablist" aria-label="Cached SQL examples">
                   {{ASK_TABS_HTML}}
                 </div>
               </div>
 
-              <p class="term-lbl mono">NATURAL-LANGUAGE QUESTION</p>
-              <p class="term-question"><span id="ask-q-typed">{{ASK_DEFAULT_Q}}</span><span class="blink-cursor mono" aria-hidden="true">|</span></p>
+              <p class="term-lbl">Natural-language question</p>
+              <p class="term-question"><span id="ask-q-typed">{{ASK_DEFAULT_Q}}</span><span class="blink-cursor" aria-hidden="true">|</span></p>
 
-              <p class="term-lbl mono">GENERATED READ-ONLY DUCKDB SQL</p>
+              <p class="term-lbl">Generated read-only DuckDB SQL</p>
               <pre class="term-sql mono"><code id="ask-sql-typed">{{ASK_DEFAULT_SQL}}</code><span class="blink-cursor mono" aria-hidden="true">_</span></pre>
 
-              <p class="table-footnote mono">
-                Offline eval (<code>C26</code>): schema-only {{C26_AI_A_PCT}} ({{C26_AI_A_CNT}}) vs. schema + <code>metrics.yml</code> {{C26_AI_B_PCT}} ({{C26_AI_B_CNT}}), McNemar p = {{C26_MCNEMAR_P}}.
-                Separate HTTP route <code>api/ask.py</code> is <strong>NOT FOUND</strong> in this repo; the guarded Python engine lives in <code>ai/ask.py</code> and the Streamlit demo in <code>app/streamlit_app.py</code>. No keys in frontend code.
+              <p class="table-footnote">
+                Offline eval (C26): schema-only {{C26_AI_A_PCT}} ({{C26_AI_A_CNT}}) vs. schema + <code>metrics.yml</code> {{C26_AI_B_PCT}} ({{C26_AI_B_CNT}}), McNemar <var class="stat-sym">p</var> = {{C26_MCNEMAR_P}}.
+                Separate HTTP route <code>api/ask.py</code> is not part of this bundle; the guarded Python engine lives in <code>ai/ask.py</code> and the Streamlit demo in <code>app/streamlit_app.py</code>. No keys in frontend code.
               </p>
             </div>
 
             <div class="ask-side-cta">
               <a
-                class="rect-cta mono"
+                class="rect-cta"
                 href="https://github.com/dummycodertech/marketplace-retention-experiment-design/blob/main/app/streamlit_app.py"
                 rel="noopener noreferrer"
                 target="_blank"
                 data-cursor-label="DEMO"
                 data-magnetic="10"
               >
-                OPEN LIVE DEMO APP →
+                Open live demo app
+                <svg class="ico-inline" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6h8M6.5 2.5L10 6l-3.5 3.5" stroke="currentColor" stroke-width="1.4" fill="none" /></svg>
               </a>
               <a
-                class="btn-link mono"
+                class="btn-link"
                 href="https://github.com/dummycodertech/marketplace-retention-experiment-design/blob/main/ai/ask.py"
                 rel="noopener noreferrer"
                 target="_blank"
               >
-                Inspect ai/ask.py →
+                Inspect <code>ai/ask.py</code>
+                <svg class="ico-inline" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6h8M6.5 2.5L10 6l-3.5 3.5" stroke="currentColor" stroke-width="1.4" fill="none" /></svg>
               </a>
             </div>
           </div>
@@ -425,9 +430,9 @@
            ================================================================= -->
       <section id="methods" class="section-band stock-bone">
         <div class="container">
-          <p class="eyebrow mono">METHODS &amp; DATA DECISIONS · C01–C18</p>
+          <p class="eyebrow mono">METHODS · C01–C18</p>
           <h2 class="section-heading">
-            <span class="split-wrap"><span class="split-line">Ledger verification &amp; analytical boundaries</span></span>
+            <span class="split-wrap"><span class="split-line">Ledger verification and analytical boundaries</span></span>
           </h2>
 
           <div class="panel has-crops">
@@ -440,40 +445,41 @@
                 <thead>
                   <tr>
                     <th>Claim</th>
-                    <th>Decision / Finding</th>
-                    <th class="num">Measured Value</th>
-                    <th>Source Ledger / Script</th>
+                    <th>Decision / finding</th>
+                    <th class="num">Measured value</th>
+                    <th>Source artifact</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr>
-                    <td class="mono">C01 / C02</td>
+                    <td>C01 / C02</td>
                     <td>Order scope (raw vs. confirmed delivered)</td>
-                    <td class="mono num">{{C01_RAW_ORDERS}} raw · {{C02_DELIVERED_ORDERS}} delivered</td>
-                    <td class="mono">00_profile_tables.csv · 01_data_decisions_impact.csv</td>
+                    <td class="num">{{C01_RAW_ORDERS}} raw · {{C02_DELIVERED_ORDERS}} delivered</td>
+                    <td>Profile &amp; data decisions ledger</td>
                   </tr>
                   <tr>
-                    <td class="mono">C04 / C05</td>
-                    <td>90-day right-censored cohort &amp; primary repeat</td>
-                    <td class="mono num">{{C04_ELIGIBLE}} eligible · {{C05_REPEATERS}} ({{C05_REPEAT_RATE}})</td>
-                    <td class="mono">02_q1_repeat_rates.csv · sql/01_q1_repeat_rates.sql</td>
+                    <td>C04 / C05</td>
+                    <td>90-day right-censored cohort and primary repeat</td>
+                    <td class="num">{{C04_ELIGIBLE}} eligible · {{C05_REPEATERS}} ({{C05_REPEAT_RATE}})</td>
+                    <td>Repeat rates ledger &amp; SQL</td>
                   </tr>
                   <tr>
-                    <td class="mono">C18</td>
+                    <td>C18</td>
                     <td>Midnight delivery estimate boundary (same-day fractional delay &gt; 0)</td>
-                    <td class="mono num">{{C18_MIDNIGHT_ORDERS}} orders</td>
-                    <td class="mono">01_data_decisions_impact.csv</td>
+                    <td class="num">{{C18_MIDNIGHT_ORDERS}} orders</td>
+                    <td>Data decisions impact ledger</td>
                   </tr>
                   <tr>
-                    <td class="mono">C13</td>
-                    <td>Category range sensitivity (example low category <code>cool_stuff</code>)</td>
-                    <td class="mono num">{{C13_COOL_STUFF_PCT}}</td>
-                    <td class="mono">02_q8_category_repeat.csv · sql/08_q8_category_repeat.sql</td>
+                    <td>C13</td>
+                    <td>Category range sensitivity (example low category: cool stuff)</td>
+                    <td class="num">{{C13_COOL_STUFF_PCT}}</td>
+                    <td>Category repeat ledger &amp; SQL</td>
                   </tr>
                 </tbody>
               </table>
             </div>
             <p class="table-footnote">
+              Sources: <code>results/00_profile_tables.csv</code>, <code>results/01_data_decisions_impact.csv</code>, <code>results/02_q1_repeat_rates.csv</code>, <code>results/02_q8_category_repeat.csv</code>.
               All Olist figures are observational associations (repeat orders made under separate customer accounts are unobserved).
               Hillstrom benchmark: <strong>a randomized email test from a different retailer; it demonstrates the method, not an Olist hypothesis.</strong>
             </p>
@@ -492,7 +498,7 @@
             Hillstrom is a randomized email test from a different retailer; it demonstrates the method, not an Olist hypothesis. Verified against <code>docs/CLAIMS_LEDGER.md</code>.
           </p>
         </div>
-        <div class="footer-links mono">
+        <div class="footer-links">
           <a href="https://github.com/dummycodertech/marketplace-retention-experiment-design" rel="noopener noreferrer" target="_blank" data-cursor-label="REPO">GitHub Repository</a>
           <a href="https://github.com/dummycodertech/marketplace-retention-experiment-design/blob/main/docs/MEMO.md" rel="noopener noreferrer" target="_blank" data-cursor-label="MEMO">Executive Memo (MEMO.md)</a>
           <a href="https://github.com/dummycodertech/marketplace-retention-experiment-design/blob/main/docs/CLAIMS_LEDGER.md" rel="noopener noreferrer" target="_blank">Claims Ledger</a>

@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Type Specimen — Stack Comparison | Olist Retention Study</title>
+  </head>
+  <body data-stack="c">
+    <div class="spec-shell">
+      <header class="spec-header">
+        <div>
+          <p class="spec-eyebrow">TYPE SPECIMEN · ARCHIVE REVIEW</p>
+          <h1 class="spec-title">Editorial Typography Stack Switcher</h1>
+          <p class="spec-sub">
+            Compare all three self-hosted editorial stacks across Hero display weight tests, prose rhythm, statistical symbols, tables, SVG axes, micro-labels, and DuckDB SQL.
+          </p>
+        </div>
+        <div class="spec-nav-actions">
+          <a class="spec-link" href="/type-test/mono/">Open Mono Spec (/type-test/mono)</a>
+          <a class="spec-link" href="/">Back to main landing page</a>
+        </div>
+      </header>
+
+      <div class="spec-controls" role="region" aria-label="Font stack and display weight controls">
+        <div class="ctrl-group" role="group" aria-label="Font stack selection">
+          <span class="ctrl-lbl">Active Stack</span>
+          <button type="button" class="stack-btn" data-stack-btn="a" aria-pressed="false">Stack A · Source Serif 4 + IBM Plex Sans</button>
+          <button type="button" class="stack-btn" data-stack-btn="b" aria-pressed="false">Stack B · Spectral + Public Sans</button>
+          <button type="button" class="stack-btn is-active" data-stack-btn="c" aria-pressed="true">Stack C · Newsreader + IBM Plex Sans (Default)</button>
+        </div>
+        <div class="ctrl-group" role="group" aria-label="Hero wordmark weight test">
+          <span class="ctrl-lbl">Display Weight</span>
+          <button type="button" class="weight-btn is-active" data-weight-btn="500" aria-pressed="true">500 Medium</button>
+          <button type="button" class="weight-btn" data-weight-btn="600" aria-pressed="false">600 Semibold</button>
+          <button type="button" class="weight-btn" data-weight-btn="700" aria-pressed="false">700 Bold</button>
+        </div>
+      </div>
+
+      <main class="spec-grid">
+        <section class="spec-card spec-hero-preview">
+          <span class="spec-role-tag">01 · HERO DISPLAY &amp; TWO-LINE BRAND</span>
+          <div class="preview-navbar">
+            <div>
+              <strong class="brand-line-1">Olist Retention Study</strong>
+              <span class="brand-line-2">Brazilian e-commerce · 99,441 orders · 2016–2018</span>
+            </div>
+            <span class="pill-tag">30D · 60D · 90D · 180D</span>
+          </div>
+          <div class="preview-wordmark" id="preview-wordmark">
+            <span class="wm-vermilion">11</span><span class="wm-slash">/</span><span>1,000</span>
+          </div>
+          <p class="preview-hero-lead">
+            Out of 82,502 delivered customers observed for a full ninety days, only 907 placed a second order — about 11 in every 1,000 buyers.
+          </p>
+        </section>
+
+        <section class="spec-card">
+          <span class="spec-role-tag">02 · SECTION HEADING &amp; PROSE METRICS</span>
+          <h2 class="preview-heading">Repeat buying stays below two percent across every delivery window.</h2>
+          <p class="preview-body">
+            Anchoring to delivery avoids counting pre-delivery reorders as loyalty. In the external Kevin Hillstrom randomized email dataset (<var class="stat-sym">n</var> = 64,000), sample ratio checks pass cleanly (<var class="stat-sym">p</var> = 0.7289, max <var class="stat-sym">|SMD|</var> = 0.0110) before testing at nominal significance <var class="stat-sym">alpha</var> = 0.05.
+          </p>
+          <div class="preview-micro-row">
+            <span class="micro-pill">COHORT STUDY · C01–C05</span>
+            <span class="micro-pill">SIMULATION · 2,500 RUNS</span>
+            <span class="file-chip">results/02_q1_repeat_rates.csv</span>
+          </div>
+        </section>
+
+        <section class="spec-card">
+          <span class="spec-role-tag">03 · NUMERIC TABLE (ZERO MONOSPACE CELLS)</span>
+          <table class="preview-table">
+            <thead>
+              <tr>
+                <th>Observation Window</th>
+                <th class="num">Repeaters</th>
+                <th class="num">Eligible <var class="stat-sym">n</var></th>
+                <th class="num">Repeat Rate</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>30 days after delivery</td>
+                <td class="num">464</td>
+                <td class="num">87,502</td>
+                <td class="num">0.5303%</td>
+              </tr>
+              <tr>
+                <td>60 days after delivery</td>
+                <td class="num">723</td>
+                <td class="num">84,581</td>
+                <td class="num">0.8548%</td>
+              </tr>
+              <tr class="is-hi">
+                <td>90 days after delivery (primary)</td>
+                <td class="num">907</td>
+                <td class="num">82,502</td>
+                <td class="num txt-v">1.0994%</td>
+              </tr>
+              <tr>
+                <td>180 days after delivery</td>
+                <td class="num">1,297</td>
+                <td class="num">74,361</td>
+                <td class="num">1.7442%</td>
+              </tr>
+            </tbody>
+          </table>
+          <p class="spec-footnote">All table headers and cells use proportional Sans with <code>tabular-nums</code> so columns align down to 0.0001% without monospace bloat.</p>
+        </section>
+
+        <section class="spec-card">
+          <span class="spec-role-tag">04 · DUCKDB SQL (JETBRAINS MONO, NO LIGATURES)</span>
+          <pre class="preview-sql"><code>SELECT category_english,
+       COUNT(DISTINCT customer_unique_id) AS buyers,
+       SUM(repeat_90d) AS repeaters
+FROM agg_olist_category_repeat
+WHERE eligible_90d >= 500 AND delivery_delay != 0
+ORDER BY repeat_rate_90d DESC
+LIMIT 10;</code></pre>
+          <span class="spec-role-tag" style="margin-top: 1rem;">05 · CHART AXES &amp; ANNOTATIONS (SANS 12PX TABULAR)</span>
+          <svg class="preview-svg" viewBox="0 0 480 120" role="img" aria-label="Sample axis typography">
+            <line x1="48" y1="20" x2="450" y2="20" stroke="#CFC7B8" stroke-width="1" />
+            <line x1="48" y1="55" x2="450" y2="55" stroke="#CFC7B8" stroke-width="1" />
+            <line x1="48" y1="90" x2="450" y2="90" stroke="#1A1917" stroke-width="1.2" />
+            <text x="40" y="24" text-anchor="end" class="svg-lbl">2.0%</text>
+            <text x="40" y="59" text-anchor="end" class="svg-lbl">1.0%</text>
+            <text x="40" y="94" text-anchor="end" class="svg-lbl">0.0%</text>
+            <rect x="88" y="71" width="56" height="19" fill="#2B4C65" />
+            <text x="116" y="65" text-anchor="middle" class="svg-val">0.53%</text>
+            <text x="116" y="108" text-anchor="middle" class="svg-lbl">30d</text>
+            <rect x="208" y="51" width="56" height="39" fill="#C6492E" />
+            <text x="236" y="45" text-anchor="middle" class="svg-val" fill="#A83B24">1.10%</text>
+            <text x="236" y="108" text-anchor="middle" class="svg-lbl">90d</text>
+            <rect x="328" y="29" width="56" height="61" fill="#2D6A58" />
+            <text x="356" y="23" text-anchor="middle" class="svg-val">1.74%</text>
+            <text x="356" y="108" text-anchor="middle" class="svg-lbl">180d</text>
+          </svg>
+        </section>
+      </main>
+
+      <footer class="spec-footer">
+        <h2 class="footer-heading">Self-Hosted Font Inventory, Latin WOFF2 Sizes &amp; Licenses</h2>
+        <div id="stack-meta-summary" class="stack-meta"></div>
+        <table class="preview-table">
+          <thead>
+            <tr>
+              <th>Package / Role</th>
+              <th>Family</th>
+              <th class="num">Latin WOFF2 Payload</th>
+              <th>License</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Newsreader Variable (Normal + Italic opsz)</td>
+              <td><code>Newsreader Variable</code></td>
+              <td class="num">128.9 KB + 143.4 KB</td>
+              <td>OFL-1.1</td>
+            </tr>
+            <tr>
+              <td>IBM Plex Sans (400, 400i, 500, 600)</td>
+              <td><code>IBM Plex Sans</code></td>
+              <td class="num">93.2 KB (4 files)</td>
+              <td>OFL-1.1</td>
+            </tr>
+            <tr>
+              <td>JetBrains Mono Variable (wght 100..800)</td>
+              <td><code>JetBrains Mono Variable</code></td>
+              <td class="num">39.5 KB (SQL / micro-labels)</td>
+              <td>OFL-1.1</td>
+            </tr>
+            <tr>
+              <td>Source Serif 4 Variable (Stack A specimen)</td>
+              <td><code>Source Serif 4 Variable</code></td>
+              <td class="num">119.5 KB + 127.1 KB</td>
+              <td>OFL-1.1</td>
+            </tr>
+            <tr>
+              <td>Spectral + Public Sans (Stack B specimen)</td>
+              <td><code>Spectral</code> / <code>Public Sans Variable</code></td>
+              <td class="num">43.6 KB + 26.2 KB</td>
+              <td>OFL-1.1</td>
+            </tr>
+          </tbody>
+        </table>
+      </footer>
+    </div>
+    <script type="module" src="./type-test.js"></script>
+  </body>
+</html>

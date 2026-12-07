@@ -23,7 +23,7 @@ function buildHeroHorizonBtnsHtml(windows) {
       const active = w.is_primary ? ' is-active' : '';
       const pressed = w.is_primary ? 'true' : 'false';
       const title = `${w.rate_display} · ${w.repeaters_display} / ${w.n_display}`;
-      return `<button type="button" class="horizon-btn mono${active}" data-horizon-days="${w.window_days}" aria-pressed="${pressed}" title="${esc(title)}">${esc(label)}</button>`;
+      return `<button type="button" class="horizon-btn${active}" data-horizon-days="${w.window_days}" aria-pressed="${pressed}" title="${esc(title)}">${esc(label)}</button>`;
     })
     .join('\n');
 }
@@ -63,8 +63,8 @@ function buildFunnelRailHtml(stages) {
     .map(
       (st, idx) => `
     <div class="funnel-chip ${idx === stages.length - 1 ? 'is-final' : ''}" data-funnel-stage="${idx}">
-      <span class="chip-kicker mono">${esc(st.claim_id)} · STAGE ${esc(st.stage)}</span>
-      <span class="chip-num mono ${st.stage === 5 ? 'txt-vermilion' : ''}">${esc(st.count_display)}</span>
+      <span class="chip-kicker">${esc(st.claim_id)} · Stage ${esc(st.stage)}</span>
+      <span class="chip-num ${st.stage === 5 ? 'txt-vermilion' : ''}">${esc(st.count_display)}</span>
       <span class="chip-lbl">${esc(st.short_title)}</span>
     </div>`,
     )
@@ -89,7 +89,7 @@ function buildRepeatWindowSvg(windows) {
     const ty = padT + plotH - (t / maxPct) * plotH;
     return `
       <line x1="${padL}" y1="${ty.toFixed(1)}" x2="${w - padR}" y2="${ty.toFixed(1)}" stroke="#CBC3B4" stroke-width="1" />
-      <text x="${padL - 10}" y="${(ty + 4).toFixed(1)}" text-anchor="end" class="svg-mono-muted">${t.toFixed(1)}%</text>`;
+      <text x="${padL - 10}" y="${(ty + 4).toFixed(1)}" text-anchor="end" class="svg-sans-muted">${t.toFixed(1)}%</text>`;
   });
 
   const d = xs.map((x, i) => `${i === 0 ? 'M' : 'L'}${x.toFixed(1)},${ys[i].toFixed(1)}`).join(' ');
@@ -105,8 +105,8 @@ function buildRepeatWindowSvg(windows) {
       <g class="win-point" style="--pt-idx:${i}">
         <line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${x.toFixed(1)}" y2="${(padT + plotH).toFixed(1)}" stroke="${dotColor}" stroke-opacity="0.45" stroke-dasharray="3 3" />
         <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${isPrimary ? '6.5' : '4.5'}" fill="${dotColor}" stroke="#111110" stroke-width="1.5" />
-        <text x="${x.toFixed(1)}" y="${(y - 14).toFixed(1)}" text-anchor="middle" class="svg-mono-val" fill="${lblColor}">${esc(win.rate_display)}</text>
-        <text x="${x.toFixed(1)}" y="${(padT + plotH + 22).toFixed(1)}" text-anchor="middle" class="svg-mono-muted">${esc(win.label)}${isPrimary ? ' *' : ''}</text>
+        <text x="${x.toFixed(1)}" y="${(y - 14).toFixed(1)}" text-anchor="middle" class="svg-sans-val" fill="${lblColor}">${esc(win.rate_display)}</text>
+        <text x="${x.toFixed(1)}" y="${(padT + plotH + 22).toFixed(1)}" text-anchor="middle" class="svg-sans-muted">${esc(win.label)}${isPrimary ? ' (primary)' : ''}</text>
       </g>`;
     })
     .join('\n');
@@ -124,21 +124,21 @@ function buildRepeatTableRows(olist) {
   const rows = olist.c06_windows.map(
     (w) => `
     <tr class="${w.is_primary ? 'row-primary' : ''}">
-      <td class="mono">${esc(w.title)}</td>
-      <td class="mono num">${esc(w.repeaters_display)}</td>
-      <td class="mono num">${esc(w.n_display)}</td>
-      <td class="mono num ${w.is_primary ? 'txt-vermilion' : ''}">${esc(w.rate_display)}</td>
-      <td class="mono num">${esc(w.claim_id)}</td>
+      <td>${esc(w.title)}</td>
+      <td class="num">${esc(w.repeaters_display)}</td>
+      <td class="num">${esc(w.n_display)}</td>
+      <td class="num ${w.is_primary ? 'txt-vermilion' : ''}">${esc(w.rate_display)}</td>
+      <td class="num">${esc(w.claim_id)}</td>
     </tr>`,
   );
   const pa = olist.c06_purchase_anchored;
   rows.push(`
     <tr class="row-muted">
-      <td class="mono">90d purchase-anchored (sensitivity)</td>
-      <td class="mono num">${esc(pa.repeaters_display)}</td>
-      <td class="mono num">${esc(pa.n_display)}</td>
-      <td class="mono num">${esc(pa.rate_display)}</td>
-      <td class="mono num">${esc(pa.claim_id)}</td>
+      <td>90d purchase-anchored (sensitivity)</td>
+      <td class="num">${esc(pa.repeaters_display)}</td>
+      <td class="num">${esc(pa.n_display)}</td>
+      <td class="num">${esc(pa.rate_display)}</td>
+      <td class="num">${esc(pa.claim_id)}</td>
     </tr>`);
   return rows.join('\n');
 }
@@ -157,7 +157,7 @@ function buildHillstromBarsSvg(hillstrom) {
     const tx = xFor(t);
     return `
       <line x1="${tx.toFixed(1)}" y1="22" x2="${tx.toFixed(1)}" y2="188" stroke="#B2BFB0" stroke-width="1" />
-      <text x="${tx.toFixed(1)}" y="208" text-anchor="middle" class="svg-mono-sage-sub">${t.toFixed(1)}%</text>`;
+      <text x="${tx.toFixed(1)}" y="208" text-anchor="middle" class="svg-sans-sage-sub">${t.toFixed(1)}%</text>`;
   });
 
   const bars = orderedArms
@@ -183,8 +183,8 @@ function buildHillstromBarsSvg(hillstrom) {
 
       return `
       <g class="ab-arm-group" transform="translate(0, ${y})">
-        <text x="${labelW - 12}" y="14" text-anchor="end" class="svg-mono-val" fill="${lblColor}">${esc(arm.arm)}</text>
-        <text x="${labelW - 12}" y="28" text-anchor="end" class="svg-mono-sage-sub">n=${esc(arm.n_display)}</text>
+        <text x="${labelW - 12}" y="14" text-anchor="end" class="svg-sans-val" fill="${lblColor}">${esc(arm.arm)}</text>
+        <text x="${labelW - 12}" y="28" text-anchor="end" class="svg-sans-sage-sub">n=${esc(arm.n_display)}</text>
         <rect x="${labelW}" y="6" width="${trackW}" height="22" fill="#F5F1E8" stroke="#B2BFB0" stroke-width="1" rx="1" />
         ${barRect}
         <g class="ab-ci">
@@ -193,8 +193,8 @@ function buildHillstromBarsSvg(hillstrom) {
           <line x1="${ciX1.toFixed(1)}" y1="11" x2="${ciX1.toFixed(1)}" y2="23" stroke="#111110" stroke-width="2" />
           <line x1="${ciX2.toFixed(1)}" y1="11" x2="${ciX2.toFixed(1)}" y2="23" stroke="#111110" stroke-width="2" />
         </g>
-        <text class="ab-rate svg-mono-val" x="${(ciX2 + 10).toFixed(1)}" y="19" fill="${lblColor}">${esc(arm.rate_display)}</text>
-        <text class="ab-holm svg-mono-sage-sub" x="${labelW}" y="42">${esc(holmText)}</text>
+        <text class="ab-rate svg-sans-val" x="${(ciX2 + 10).toFixed(1)}" y="19" fill="${lblColor}">${esc(arm.rate_display)}</text>
+        <text class="ab-holm svg-sans-sage-sub" x="${labelW}" y="42">${esc(holmText)}</text>
       </g>`;
     })
     .join('\n');
@@ -225,12 +225,12 @@ function buildHillstromTableRows(hillstrom) {
       const rateCls = a.arm === 'No E-Mail' ? '' : 'txt-vermilion';
       return `
     <tr>
-      <td class="mono"><span class="swatch ${swatch}" aria-hidden="true"></span>${esc(a.arm)}</td>
-      <td class="mono num">${esc(a.n_display)}<br /><span class="tbl-sub-sage">${esc(a.events)} conv.</span></td>
-      <td class="mono num ${rateCls}">${esc(a.rate_display)}</td>
-      <td class="mono num">${esc(a.abs_diff_display)}</td>
-      <td class="mono num ci-wrap">${esc(a.diff_ci_display)}</td>
-      <td class="mono num">${esc(a.holm_p_display)}</td>
+      <td><span class="swatch ${swatch}" aria-hidden="true"></span>${esc(a.arm)}</td>
+      <td class="num">${esc(a.n_display)}<br /><span class="tbl-sub-sage">${esc(a.events)} conv.</span></td>
+      <td class="num ${rateCls}">${esc(a.rate_display)}</td>
+      <td class="num">${esc(a.abs_diff_display)}</td>
+      <td class="num ci-wrap">${esc(a.diff_ci_display)}</td>
+      <td class="num">${esc(a.holm_p_display)}</td>
     </tr>`;
     })
     .join('\n');
@@ -250,7 +250,7 @@ function buildPeekingChartSvg(sim) {
     const isAlpha = pct === 5;
     return `
       <line x1="${x.toFixed(1)}" y1="26" x2="${x.toFixed(1)}" y2="334" stroke="${isAlpha ? '#E5FF3B' : '#2E3138'}" stroke-width="${isAlpha ? '1.5' : '1'}" ${isAlpha ? 'stroke-dasharray="4 3"' : ''} />
-      <text x="${x.toFixed(1)}" y="352" text-anchor="middle" class="svg-mono-press-muted" fill="${isAlpha ? '#E5FF3B' : '#9A968E'}">${pct}%</text>`;
+      <text x="${x.toFixed(1)}" y="352" text-anchor="middle" class="svg-sans-press-muted" fill="${isAlpha ? '#E5FF3B' : '#9A968E'}">${pct}%</text>`;
   });
 
   // Row 0: Fixed-horizon baseline (4.80% <= 5.0% -> #9A968E)
@@ -258,10 +258,10 @@ function buildPeekingChartSvg(sim) {
   const fixedW = (fixedRate / maxRate) * plotW;
   const fixedRow = `
     <g class="ladder-step">
-      <text x="${x0 - 10}" y="44" text-anchor="end" class="svg-mono-press-muted">FIXED L10 ONLY</text>
+      <text x="${x0 - 10}" y="44" text-anchor="end" class="svg-sans-press-muted">Fixed look 10 only</text>
       <rect x="${x0}" y="32" width="${plotW}" height="14" fill="#111214" stroke="#2E3138" stroke-width="1" />
       <rect class="ladder-bar-fill" x="${x0}" y="32" width="${fixedW.toFixed(1)}" height="14" fill="#9A968E" />
-      <text x="${(x0 + fixedW + 8).toFixed(1)}" y="43" class="svg-mono-val" fill="#F5F1E8">${esc(sim.fixed_horizon.fp_rate_display)}</text>
+      <text x="${(x0 + fixedW + 8).toFixed(1)}" y="43" class="svg-sans-val" fill="#F5F1E8">${esc(sim.fixed_horizon.fp_rate_display)}</text>
     </g>
     <line x1="16" y1="56" x2="584" y2="56" stroke="#2E3138" stroke-width="1" />`;
 
@@ -274,13 +274,13 @@ function buildPeekingChartSvg(sim) {
       const isLast = i === sim.ladder_looks.length - 1;
       const labelEl = isLast
         ? `<rect x="${(x0 + barW + 6).toFixed(1)}" y="${y}" width="54" height="16" rx="1" fill="#E5FF3B" />
-           <text x="${(x0 + barW + 33).toFixed(1)}" y="${y + 12}" text-anchor="middle" class="svg-mono-val" fill="#111214">${esc(lk.fp_rate_display)}</text>`
-        : `<text x="${(x0 + barW + 8).toFixed(1)}" y="${y + 12}" class="svg-mono-val" fill="#F5F1E8">${esc(lk.fp_rate_display)}</text>`;
+           <text x="${(x0 + barW + 33).toFixed(1)}" y="${y + 12}" text-anchor="middle" class="svg-sans-val" fill="#111214">${esc(lk.fp_rate_display)}</text>`
+        : `<text x="${(x0 + barW + 8).toFixed(1)}" y="${y + 12}" class="svg-sans-val" fill="#F5F1E8">${esc(lk.fp_rate_display)}</text>`;
 
       return `
       <g class="ladder-step">
-        <text x="${x0 - 78}" y="${y + 12}" class="svg-mono-val" fill="${isLast ? '#E5FF3B' : '#F5F1E8'}">L${lk.look}</text>
-        <text x="${x0 - 10}" y="${y + 12}" text-anchor="end" class="svg-mono-press-muted">${esc(lk.cumulative_display)}</text>
+        <text x="${x0 - 78}" y="${y + 12}" class="svg-sans-val" fill="${isLast ? '#E5FF3B' : '#F5F1E8'}">Look ${lk.look}</text>
+        <text x="${x0 - 10}" y="${y + 12}" text-anchor="end" class="svg-sans-press-muted">${esc(lk.cumulative_display)}</text>
         <rect x="${x0}" y="${y + 1}" width="${plotW}" height="14" fill="#111214" stroke="#2E3138" stroke-width="1" />
         <rect class="ladder-bar-fill" x="${x0}" y="${y + 1}" width="${barW.toFixed(1)}" height="14" fill="${fill}" />
         ${labelEl}
@@ -292,7 +292,7 @@ function buildPeekingChartSvg(sim) {
   return `<svg class="archival-svg peeking-chart-svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="Ten interim looks cumulative false-positive trajectory climbing from 5.60% at L1 to 19.60% at L10 against fixed horizon 4.80% and 5.0% nominal alpha threshold">
     ${fixedRow}
     ${gridTicks.join('\n')}
-    <text x="${(alphaX + 5).toFixed(1)}" y="18" class="svg-mono-val" fill="#E5FF3B">5.0% NOMINAL α</text>
+    <text x="${(alphaX + 5).toFixed(1)}" y="18" class="svg-sans-val" fill="#E5FF3B">5.0% nominal alpha</text>
     ${lookRows}
     <line x1="${alphaX.toFixed(1)}" y1="22" x2="${alphaX.toFixed(1)}" y2="334" stroke="#E5FF3B" stroke-width="1.5" stroke-dasharray="4 3" />
   </svg>`;
@@ -319,7 +319,7 @@ function injectClaimsHtmlPlugin() {
       const tabsHtml = askPreview
         .map(
           (ex, i) =>
-            `<button type="button" role="tab" aria-selected="${i === 0 ? 'true' : 'false'}" class="ex-tab mono ${i === 0 ? 'is-active' : ''}" data-ex-idx="${i}">${esc(ex.id)} · ${esc(ex.title)}</button>`,
+            `<button type="button" role="tab" aria-selected="${i === 0 ? 'true' : 'false'}" class="ex-tab ${i === 0 ? 'is-active' : ''}" data-ex-idx="${i}">${esc(ex.id)} · ${esc(ex.title)}</button>`,
         )
         .join('\n');
 
@@ -396,11 +396,47 @@ function injectClaimsHtmlPlugin() {
   };
 }
 
+function preloadAboveFoldFontsPlugin() {
+  const TARGET_BASENAMES = [
+    'newsreader-latin-opsz-normal',
+    'ibm-plex-sans-latin-400-normal',
+    'ibm-plex-sans-latin-500-normal',
+    'jetbrains-mono-latin-wght-normal',
+  ];
+  return {
+    name: 'preload-above-fold-fonts',
+    apply: 'build',
+    enforce: 'post',
+    generateBundle(_options, bundle) {
+      const indexHtml = bundle['index.html'];
+      if (!indexHtml || indexHtml.type !== 'asset') return;
+      const preloadLinks = Object.keys(bundle)
+        .filter((fileName) => fileName.endsWith('.woff2') && TARGET_BASENAMES.some((base) => fileName.includes(base)))
+        .sort()
+        .map(
+          (fileName) =>
+            `    <link rel="preload" as="font" type="font/woff2" crossorigin href="/${fileName}" />`,
+        )
+        .join('\n');
+      if (preloadLinks) {
+        indexHtml.source = String(indexHtml.source).replace('</head>', `${preloadLinks}\n  </head>`);
+      }
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [injectClaimsHtmlPlugin()],
+  plugins: [injectClaimsHtmlPlugin(), preloadAboveFoldFontsPlugin()],
   build: {
     target: 'es2022',
     cssMinify: true,
     minify: 'esbuild',
+    rollupOptions: {
+      input: {
+        main: path.resolve(__dirname, 'index.html'),
+        typeTest: path.resolve(__dirname, 'type-test/index.html'),
+        typeTestMono: path.resolve(__dirname, 'type-test/mono/index.html'),
+      },
+    },
   },
 });

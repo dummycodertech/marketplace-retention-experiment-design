@@ -115,6 +115,7 @@ function walkSourceFiles() {
   };
   walkDir(path.join(WEB_DIR, 'src'));
   walkDir(path.join(WEB_DIR, 'public'));
+  walkDir(path.join(WEB_DIR, 'type-test'));
   return files;
 }
 
