@@ -13,7 +13,7 @@ const LLM_TIMEOUT_MS = 15000;
 const DEFAULT_BASE_URL = 'https://api.groq.com/openai/v1';
 const DEFAULT_MODEL = 'openai/gpt-oss-120b';
 
-// Compact exact schema context derived from app/build_demo_db.py & ai/metrics.yml (minimized tokens for Groq 8K TPM headroom)
+// Compact exact schema context derived from web/public/data/agg_tables.json & ai/metrics.yml (minimized tokens for Groq 8K TPM headroom)
 const SERVER_SYSTEM_PROMPT = `Return ONLY valid JSON: {"action":"answer"|"clarify"|"refuse","reason":"...","sql":"..."}.
 Aggregated DuckDB tables ONLY (no order_id, customer_id, or review text):
 agg_monthly(purchase_month, delivered_orders, new_delivered_customers, eligible_90d_customers, repeat_90d_customers, repeat_90d_rate, late_orders, late_rate, total_order_value, avg_order_value, mean_review_score, LOW_N)

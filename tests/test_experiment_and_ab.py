@@ -4,6 +4,7 @@ from __future__ import annotations
 import math
 
 import numpy as np
+import pytest
 from scipy import stats
 
 from src.config import SEED
@@ -43,6 +44,7 @@ def test_bootstrap_reproducible_under_fixed_seed() -> None:
     assert r1[1] < r1[0] < r1[2]
 
 
+@pytest.mark.requires_data
 def test_aa_simulation_false_positive_rate_within_mc_tolerance() -> None:
     """A/A false-positive rate on Hillstrom No E-Mail control arm must lie within MC 95% bounds around 5%."""
     df = load_hillstrom()

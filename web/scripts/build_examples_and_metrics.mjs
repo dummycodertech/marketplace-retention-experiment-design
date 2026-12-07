@@ -1,15 +1,13 @@
-import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ALLOWED_DEMO_TABLES, validateAndEnforceLimit } from '../src/ai/sqlGuard.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const WEB_DIR = path.resolve(__dirname, '..');
 const REPO_ROOT = path.resolve(WEB_DIR, '..');
 
-const MANIFEST_PATH = path.join(REPO_ROOT, 'app', 'cache', 'examples_manifest.json');
 const METRICS_YML_PATH = path.join(REPO_ROOT, 'ai', 'metrics.yml');
-const SRC_DB_PATH = path.join(REPO_ROOT, 'app', 'data', 'demo.duckdb');
 const AGG_JSON_PATH = path.join(WEB_DIR, 'public', 'data', 'agg_tables.json');
 
 const EXAMPLES_OUT = path.join(WEB_DIR, 'src', 'data', 'examples.json');
@@ -88,103 +86,39 @@ if (!metrics.metrics.length) {
 fs.mkdirSync(path.dirname(METRICS_OUT), { recursive: true });
 fs.writeFileSync(METRICS_OUT, `${JSON.stringify(metrics, null, 2)}\n`, 'utf8');
 
-// Reuse existing executed rows when app/ manifest/db are absent (e.g. CI/Vercel) or when SQL matches verbatim
-let existingById = new Map();
-if (fs.existsSync(EXAMPLES_OUT)) {
-  try {
-    const prev = JSON.parse(fs.readFileSync(EXAMPLES_OUT, 'utf8'));
-    for (const ex of prev.examples || []) {
-      existingById.set(ex.id, ex);
-    }
-  } catch {}
+// Refresh and validate checked-in pre-computed examples alongside agg_tables.json & metrics.yml
+if (!fs.existsSync(EXAMPLES_OUT)) {
+  throw new Error(`Checked-in examples file missing: ${EXAMPLES_OUT}`);
 }
-
-let entries = [];
-if (fs.existsSync(MANIFEST_PATH)) {
-  const manifest = JSON.parse(fs.readFileSync(MANIFEST_PATH, 'utf8'));
-  entries = Object.values(manifest).sort((a, b) => a.id.localeCompare(b.id));
-} else if (existingById.size > 0) {
-  entries = Array.from(existingById.values()).sort((a, b) => a.id.localeCompare(b.id));
-} else {
-  throw new Error(`Both manifest (${MANIFEST_PATH}) and checked-in examples (${EXAMPLES_OUT}) are missing.`);
-}
-
-const needsQuery =
-  fs.existsSync(MANIFEST_PATH) &&
-  fs.existsSync(SRC_DB_PATH) &&
-  entries.some((e) => !existingById.has(e.id) || existingById.get(e.id).sql !== e.sql);
-let executedById = new Map();
-
-if (needsQuery) {
-  const pyExe = path.join(REPO_ROOT, '.venv', 'Scripts', 'python.exe');
-  const pyScript = `
-import json, pathlib, duckdb
-manifest = json.loads(pathlib.Path(${JSON.stringify(MANIFEST_PATH)}).read_text(encoding='utf-8'))
-con = duckdb.connect(${JSON.stringify(SRC_DB_PATH)}, read_only=True)
-out = {}
-for item in manifest.values():
-    cur = con.execute(item['sql'])
-    cols = [d[0] for d in cur.description]
-    raw_rows = cur.fetchall()
-    rows = []
-    for r in raw_rows:
-        obj = {}
-        for c, v in zip(cols, r):
-            if hasattr(v, 'item'):
-                v = v.item()
-            elif hasattr(v, '__float__') and not isinstance(v, (int, float, bool)):
-                v = float(v)
-            obj[c] = v
-        rows.append(obj)
-    out[item['id']] = {'columns': cols, 'rows': rows}
-con.close()
-print(json.dumps(out))
-`;
-  try {
-    const stdout = execFileSync(pyExe, ['-c', pyScript], { cwd: REPO_ROOT, encoding: 'utf8', maxBuffer: 8 * 1024 * 1024 });
-    const parsed = JSON.parse(stdout);
-    for (const [id, data] of Object.entries(parsed)) {
-      executedById.set(id, data);
-    }
-  } catch (err) {
-    if (entries.every((e) => existingById.has(e.id) && existingById.get(e.id).rows)) {
-      for (const e of entries) {
-        executedById.set(e.id, {
-          columns: existingById.get(e.id).columns,
-          rows: existingById.get(e.id).rows,
-        });
-      }
-    } else {
-      throw new Error(`Could not execute examples against app/data/demo.duckdb: ${err.message}`);
-    }
-  }
-} else {
-  for (const e of entries) {
-    const prev = existingById.get(e.id);
-    executedById.set(e.id, { columns: prev.columns, rows: prev.rows });
-  }
+const prev = JSON.parse(fs.readFileSync(EXAMPLES_OUT, 'utf8'));
+const entries = (prev.examples || []).slice().sort((a, b) => a.id.localeCompare(b.id));
+if (!entries.length) {
+  throw new Error(`No pre-computed examples found in ${EXAMPLES_OUT}`);
 }
 
 const examples = entries.map((e) => {
-  const res = executedById.get(e.id);
+  const guardedSql = validateAndEnforceLimit(e.sql, { allowedTables: ALLOWED_DEMO_TABLES });
+  if (!Array.isArray(e.columns) || !Array.isArray(e.rows)) {
+    throw new Error(`Example ${e.id} is missing verified columns/rows.`);
+  }
   return {
     id: e.id,
     title: e.title,
     question: e.question,
     normalized_question: e.normalized_question,
     reason: e.reason,
-    sql: e.sql,
-    row_count: res.rows.length,
-    columns: res.columns,
-    rows: res.rows,
-    chart: inferChartShape(res.columns, res.rows),
-    has_low_n: res.rows.some((r) => Boolean(r.LOW_N)),
+    sql: guardedSql,
+    row_count: e.rows.length,
+    columns: e.columns,
+    rows: e.rows,
+    chart: inferChartShape(e.columns, e.rows),
+    has_low_n: e.rows.some((r) => Boolean(r.LOW_N)),
   };
 });
 
 fs.writeFileSync(
   EXAMPLES_OUT,
-  `${JSON.stringify({ generated_from: 'app/cache/examples_manifest.json + app/data/demo.duckdb', examples }, null, 2)}\n`,
+  `${JSON.stringify({ generated_from: 'web/public/data/agg_tables.json + web/src/data/examples.json', examples }, null, 2)}\n`,
   'utf8',
 );
 console.log(`Built examples.json (${examples.length} examples) & metrics.json (${metrics.metrics.length} metrics) successfully.`);

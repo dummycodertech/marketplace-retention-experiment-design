@@ -15,6 +15,6 @@
   "funnel": {
     "snapEnabled": true,
     "desktopMaxBeads": 1000,
-    "mobileMaxBeads": 500
+    "mobileMaxBeads": 1000
   }
 }

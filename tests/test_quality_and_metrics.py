@@ -3,11 +3,13 @@ from __future__ import annotations
 
 import duckdb
 import pandas as pd
+import pytest
 
 from src.build_views_and_quality import run_quality_assertions
 from src.config import DATA_RAW_DIR, DB_PATH, RESULTS_DIR
 
 
+@pytest.mark.requires_data
 def test_quality_assertions_match_expected_gate() -> None:
     """Checks 01-06 must PASS; 07_orders_have_items reports 775 raw itemless orders openly."""
     con = duckdb.connect(str(DB_PATH), read_only=True)
@@ -32,6 +34,7 @@ def test_quality_assertions_match_expected_gate() -> None:
     assert int(by_name.loc["every_order_has_at_least_one_item", "violation_count"]) == 775
 
 
+@pytest.mark.requires_data
 def test_repeat_90d_matches_independent_pandas_recomputation() -> None:
     """Independently compute repeat_90d from raw CSVs in pandas and verify exact match with Q1."""
     orders = pd.read_csv(

@@ -1,5 +1,5 @@
 {
-  "generated_from": "app/cache/examples_manifest.json + app/data/demo.duckdb",
+  "generated_from": "web/public/data/agg_tables.json + web/src/data/examples.json",
   "examples": [
     {
       "id": "EX01",

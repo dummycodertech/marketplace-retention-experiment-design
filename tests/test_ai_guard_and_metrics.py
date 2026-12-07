@@ -42,6 +42,7 @@ def test_sql_guard_blocks_unsafe_and_injection_queries(malicious_sql: str) -> No
         validate_and_enforce_limit(malicious_sql)
 
 
+@pytest.mark.requires_data
 def test_sql_guard_enforces_limit_1000_and_allows_select_with() -> None:
     """Valid SELECT and WITH queries are wrapped with LIMIT 1000 and execute read-only."""
     q = "WITH t AS (SELECT COUNT(*) AS n FROM v_orders_enriched) SELECT n FROM t"
@@ -50,6 +51,7 @@ def test_sql_guard_enforces_limit_1000_and_allows_select_with() -> None:
     assert int(df["n"].iloc[0]) == 99441
 
 
+@pytest.mark.requires_data
 def test_canonical_metric_sql_matches_phase3_repeat90d() -> None:
     """Canonical repeat_90d SQL from ai/metrics.yml must match results/02_q1_repeat_rates.csv."""
     con = duckdb.connect(str(DB_PATH), read_only=True)
