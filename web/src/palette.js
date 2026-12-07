@@ -13,6 +13,9 @@ export const PALETTE = {
   risoCobalt: '#1D428A',
   risoVerdigris: '#1B6B54',
   paperStone: '#D8D1C5',
+  highlightCream: '#F7F4EE',
+  mutedStone: '#9E9687',
+  cardBone: '#E8E2D6',
 
   // STOCK B: Inverted Press Black Plate
   stockPress: '#111214',

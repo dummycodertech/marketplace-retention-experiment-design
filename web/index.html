@@ -5,13 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="Eleven in a thousand — Olist ninety-day customer repeat buying, funnel attrition, Hillstrom email A/B methodology, and peeking false-positive simulation."
+      content="Eleven in a thousand — Olist ninety-day customer repeat buying, 5-stage buyer funnel, observational clues, Hillstrom A/B example, peeking simulation, and SQL explorer."
     />
     <title>Eleven in a Thousand — Olist Retention &amp; Experiment Design</title>
     <link
       rel="icon"
       type="image/svg+xml"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23F5F1E8'/%3E%3Ccircle cx='8' cy='8' r='5' fill='%23E83820'/%3E%3C/svg%3E"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23F2EEE6'/%3E%3Ccircle cx='8' cy='8' r='5' fill='%23C6492E'/%3E%3C/svg%3E"
     />
     <script>
       document.documentElement.classList.add('has-js');
@@ -23,50 +23,56 @@
   </head>
   <body>
     <a class="skip-link" href="#main-content">Skip to main content</a>
-
-    <!-- 2px vermilion top scroll progress bar -->
     <div class="scroll-progress-bar" aria-hidden="true"></div>
-
-    <!-- Fixed WebGL canvas (bounded strictly inside specimen frame rects in Hero and Funnel) -->
     <canvas id="gl-canvas" class="gl-canvas" aria-hidden="true"></canvas>
+
+    <!-- Sticky Section Index Rail (Desktop left margin / Mobile top strip) -->
+    <nav id="section-index-rail" class="section-index-rail" aria-label="Study sections">
+      <a href="#hero" data-section-id="hero">Overview</a>
+      <a href="#funnel" data-section-id="funnel">Funnel</a>
+      <a href="#repeat-windows" data-section-id="repeat-windows">Horizons</a>
+      <a href="#data-clues" data-section-id="data-clues">Clues</a>
+      <a href="#ab-hillstrom" data-section-id="ab-hillstrom">Email test</a>
+      <a href="#peeking" data-section-id="peeking">Peeking</a>
+      <a href="#ask-the-data" data-section-id="ask-the-data">Ask data</a>
+      <a href="#methods" data-section-id="methods">Methods</a>
+    </nav>
 
     <!-- Full-screen accessible menu drawer -->
     <div id="paper-menu" class="paper-menu" role="dialog" aria-modal="true" aria-label="Site navigation menu" aria-hidden="true">
       <div class="container menu-inner">
         <div class="menu-top">
-          <span class="mono menu-kicker">ARCHIVE · C01–C26</span>
+          <span class="mono menu-kicker">STUDY CONTENTS</span>
           <button type="button" id="menu-close-btn" class="menu-toggle" aria-label="Close navigation menu">
             Close
             <svg class="ico-inline" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.5" fill="none" /></svg>
           </button>
         </div>
         <nav class="menu-nav" aria-label="Full screen menu">
-          <a href="#hero" class="menu-link">01 · Hero (11/1000)</a>
-          <a href="#funnel" class="menu-link">02 · Attrition Funnel</a>
-          <a href="#repeat-windows" class="menu-link">03 · Repeat Horizons</a>
-          <a href="#ab-hillstrom" class="menu-link">04 · Hillstrom A/B Test</a>
-          <a href="#peeking" class="menu-link">05 · Peeking Simulation</a>
-          <a href="#ask-the-data" class="menu-link">06 · Ask the Data</a>
-          <a href="#methods" class="menu-link">07 · Methods &amp; Ledger</a>
+          <a href="#hero" class="menu-link">01 · Overview (11 in 1,000)</a>
+          <a href="#funnel" class="menu-link">02 · Buyer Funnel</a>
+          <a href="#repeat-windows" class="menu-link">03 · Follow-up Windows</a>
+          <a href="#data-clues" class="menu-link">04 · Clues in the Data</a>
+          <a href="#ab-hillstrom" class="menu-link">05 · Real Email Test Example</a>
+          <a href="#peeking" class="menu-link">06 · Why Tests Wait &amp; Sample Size</a>
+          <a href="#ask-the-data" class="menu-link">07 · Ask the Data</a>
+          <a href="#methods" class="menu-link">08 · Methods &amp; Checks</a>
         </nav>
       </div>
     </div>
 
-    <!-- Custom cursor ring (desktop hover pointer only) -->
     <div id="custom-cursor" class="custom-cursor" aria-hidden="true">
       <span id="custom-cursor-label" class="cursor-label"></span>
     </div>
 
     <main id="main-content">
       <!-- =================================================================
-           CHAPTER 1 / HERO: OBSIDIAN PARAMETRIC INSTRUMENT COVER (#090A0C)
+           CHAPTER 1 / HERO (Obsidian Parametric Instrument Cover locked)
            ================================================================= -->
       <section id="hero" class="hero-obsidian">
-        <!-- Layer 0: Full-bleed Parametric Retention Ribbon Canvas + stipple field -->
         <canvas id="hero-ribbon-canvas" class="hero-ribbon-canvas" aria-hidden="true"></canvas>
         {{HERO_FALLBACK_SVG}}
 
-        <!-- Layer 1: Top Navigation & Center Horizon Instrument Bar -->
         <header class="hero-top-bar" id="hero-top-bar">
           <div class="hero-brand">
             <span class="hero-brand-title">Olist Retention Study</span>
@@ -79,50 +85,39 @@
 
           <div class="hero-nav-right">
             <nav class="hero-nav-links" aria-label="Primary sections">
-              <a href="#funnel">Attrition</a>
+              <a href="#funnel">Funnel</a>
               <a href="#repeat-windows">Horizons</a>
+              <a href="#data-clues">Clues</a>
               <a href="#peeking">Peeking</a>
-              <a href="#ab-hillstrom">Hillstrom</a>
+              <a href="#ab-hillstrom">Email test</a>
             </nav>
             <a href="#ask-the-data" class="hero-cta" data-cursor-label="ASK" data-magnetic="8">Ask the data</a>
-            <button
-              type="button"
-              id="menu-open-btn"
-              class="hero-menu-btn"
-              aria-expanded="false"
-              aria-controls="paper-menu"
-              aria-label="Open section menu"
-            >
-              Menu
-            </button>
+            <button type="button" id="menu-open-btn" class="hero-menu-btn" aria-expanded="false" aria-controls="paper-menu" aria-label="Open section menu">Menu</button>
           </div>
         </header>
 
-        <!-- Layer 2: Perimeter Telemetry HUD -->
         <div class="hero-hud-left" id="hero-thesis-block">
-          <p class="hero-eyebrow mono">COHORT STUDY · C01–C05</p>
+          <p class="hero-eyebrow mono">OLIST COHORT · 2016–2018</p>
           <p class="hero-lead" id="hero-lead-copy">
-            Only {{C05_REPEATERS}} of {{C04_ELIGIBLE}} eligible buyers placed a second order within ninety days of delivery.
+            Olist is a Brazilian e-commerce dataset with {{C01_RAW_ORDERS}} orders from 2016 to 2018. Out of {{C04_ELIGIBLE}} eligible buyers tracked for ninety days after delivery, only {{C05_REPEATERS}} placed a second order — {{HERO_PER_1K_PHRASE}}.
           </p>
           <div class="hero-anchor-toggle" role="group" aria-label="Cohort anchor timestamp">
-            <button
-              type="button"
-              id="anchor-delivery-btn"
-              class="anchor-btn is-active"
-              data-anchor="delivery"
-              aria-pressed="true"
-            >
-              Delivery-anchored
-            </button>
-            <button
-              type="button"
-              id="anchor-purchase-btn"
-              class="anchor-btn"
-              data-anchor="purchase"
-              aria-pressed="false"
-            >
-              Purchase-anchored ({{C06_PURCHASE_90D_SHORT}})
-            </button>
+            <button type="button" id="anchor-delivery-btn" class="anchor-btn is-active" data-anchor="delivery" aria-pressed="true">Delivery-anchored</button>
+            <button type="button" id="anchor-purchase-btn" class="anchor-btn" data-anchor="purchase" aria-pressed="false">Purchase-anchored ({{C06_PURCHASE_90D_SHORT}})</button>
+          </div>
+          <div class="hero-trio-chips" aria-label="Study overview">
+            <div class="hero-chip-mini">
+              <span class="hero-chip-lbl">What this is</span>
+              <span class="hero-chip-txt">{{C01_RAW_ORDERS}} orders cleaned into {{C04_ELIGIBLE}} comparable buyers</span>
+            </div>
+            <div class="hero-chip-mini">
+              <span class="hero-chip-lbl">Question</span>
+              <span class="hero-chip-txt">Do buyers return, and how long must an experiment run?</span>
+            </div>
+            <div class="hero-chip-mini">
+              <span class="hero-chip-lbl">What I built</span>
+              <span class="hero-chip-txt">Verified ledger, peeking simulator, and read-only SQL explorer</span>
+            </div>
           </div>
         </div>
 
@@ -147,31 +142,51 @@
           </div>
         </aside>
 
-        <!-- Layer 3: Monumental Lower-Bleed Display Typography -->
         <div class="hero-bottom-lockup">
           <h1 class="hero-wordmark" id="hero-wordmark" aria-label="11 out of 1,000 repeat buyers">
             <span class="hw-num" id="hero-num">{{C05_DOTS_IN_1K}}</span><span class="hw-slash">/</span><span class="hw-denom">1,000</span>
           </h1>
           <a href="#funnel" class="hero-scroll-cap" id="hero-rate-caption">
-            Actual rate <span id="hero-rate-val" class="num-tabular">{{C05_REPEAT_RATE}}</span> · Scroll to open ledger
+            Actual rate <span id="hero-rate-val" class="num-tabular">{{C05_REPEAT_RATE}}</span> (<span id="hero-per1k-cap">{{HERO_PER_1K_PHRASE}}</span>) · Scroll to read
             <svg class="ico-inline" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 2v8M2.5 6.5L6 10l3.5-3.5" stroke="currentColor" stroke-width="1.4" fill="none" /></svg>
           </a>
         </div>
       </section>
 
       <!-- =================================================================
-           CHAPTER 2 / COHORT ATTRITION FUNNEL (STOCK A: Uncoated Bone #F5F1E8)
+           CHAPTER 2 / 5-STAGE BUYER FILTER FUNNEL
            ================================================================= -->
       <section id="funnel" class="section-funnel stock-bone">
         <div class="container funnel-shell">
           <div class="funnel-head-block">
-            <p class="eyebrow mono text-center">ATTRITION · C01–C05</p>
-            <h2 id="funnel-stage-heading" class="funnel-smallcaps text-center">
-              {{C05_REPEATERS}} came back within 90 days ({{C05_REPEAT_RATE}})
+            <div class="funnel-top-meta">
+              <p class="eyebrow mono">BUYER ATTRITION · 5 STEPS</p>
+              <a href="#repeat-windows" class="skip-funnel-link">
+                Skip to results
+                <svg class="ico-inline" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6h8M6.5 2.5L10 6l-3.5 3.5" stroke="currentColor" stroke-width="1.4" fill="none" /></svg>
+              </a>
+            </div>
+            <h2 id="funnel-stage-heading" class="funnel-smallcaps">
+              {{C01_RAW_ORDERS}} All orders
             </h2>
-            <p class="funnel-sub-caption text-center" id="funnel-stage-sub">
-              Matte beads thin proportionally from {{C01_RAW_ORDERS}} raw orders down to {{C05_REPEATERS}} repeaters inside the cohort filter stage below.
+            <p class="funnel-sub-caption" id="funnel-stage-caption">
+              {{STAGE1_CAPTION}}
             </p>
+          </div>
+
+          <div class="comp-trio">
+            <div class="comp-card">
+              <span class="comp-kicker mono">WHAT YOU'RE LOOKING AT</span>
+              <p>Five consecutive filters shrinking the raw Olist log down to buyers we can fairly judge.</p>
+            </div>
+            <div class="comp-card">
+              <span class="comp-kicker mono">HOW TO READ IT</span>
+              <p>Click any step card or scroll slowly: duplicate orders merge, <button type="button" class="glossary-term" data-term="right-censored" aria-expanded="false">right-censored</button> buyers dim out, leaving <strong id="funnel-scale-note">{{STAGE1_SCALE_NOTE}}</strong>.</p>
+            </div>
+            <div class="comp-card">
+              <span class="comp-kicker mono">SO WHAT</span>
+              <p>Switching from raw orders to eligible people prevents counting late-period signups or undelivered packages as failed retention.</p>
+            </div>
           </div>
 
           <div class="funnel-stage-frame has-crops">
@@ -180,32 +195,73 @@
             <i class="crop c-bl" aria-hidden="true"></i>
             <i class="crop c-br" aria-hidden="true"></i>
             <div class="stage-bar">
-              <span class="mono">COHORT FILTER STAGE</span>
-              <span class="mono">C01 to C05</span>
+              <span class="mono">FIVE-STAGE FILTER</span>
+              <span id="funnel-live-readout" class="stage-live-num num-tabular">{{C01_RAW_ORDERS}} orders (Baseline)</span>
             </div>
-            <div id="funnel-bead-stage" class="funnel-open-stage" aria-hidden="true"></div>
+            <div id="funnel-bead-stage" class="funnel-open-stage">
+              {{FUNNEL_OUTLINE_SVG}}
+            </div>
           </div>
 
-          <div class="funnel-rail" aria-label="Funnel Attrition Stages">
+          <div class="funnel-rail" aria-label="Funnel filter stages">
             {{FUNNEL_RAIL_HTML}}
           </div>
         </div>
       </section>
 
       <!-- =================================================================
-           CHAPTER 3 / OBSERVATION HORIZONS (STOCK A: Uncoated Bone #F5F1E8)
+           CHAPTER 3 / FOLLOW-UP HORIZONS
            ================================================================= -->
       <section id="repeat-windows" class="section-band stock-bone">
         <div class="container">
-          <p class="eyebrow mono">HORIZONS · C05, C06</p>
+          <p class="eyebrow mono">FOLLOW-UP WINDOWS</p>
           <h2 class="section-heading">
             <span class="split-wrap"><span class="split-line">Repeat buying stays below two percent</span></span>
             <span class="split-wrap"><span class="split-line">across every delivery window.</span></span>
           </h2>
-          <p class="section-intro">
-            Anchoring strictly to delivery timestamps prevents counting pre-delivery reorders as post-experience loyalty.
-            Repeat rate climbs from <span class="num-tabular">{{C06_30D}}</span> (30d) and <span class="num-tabular">{{C06_60D}}</span> (60d)
-            to <span class="num-tabular txt-vermilion">{{C06_90D}}</span> (90d primary, C05) and <span class="num-tabular">{{C06_180D}}</span> (180d, C06).
+
+          <div class="comp-trio">
+            <div class="comp-card">
+              <span class="comp-kicker mono">WHAT YOU'RE LOOKING AT</span>
+              <p>How many eligible customers bought again within 30, 60, 90, or 180 days after their first delivery arrived.</p>
+            </div>
+            <div class="comp-card">
+              <span class="comp-kicker mono">HOW TO READ IT</span>
+              <p>We measure from <button type="button" class="glossary-term" data-term="delivery-anchored" aria-expanded="false">delivery-anchored</button> Day 0 so second orders placed before arrival never inflate early rates.</p>
+            </div>
+            <div class="comp-card">
+              <span class="comp-kicker mono">SO WHAT</span>
+              <p>Even with a full half-year wait (180 days), fewer than two percent of buyers return on the same account.</p>
+            </div>
+          </div>
+
+          <div class="timeline-diagram" role="img" aria-label="Timeline diagram showing Day 0 delivery followed by a 30, 60, 90, or 180 day waiting window">
+            <div class="tl-node is-anchor">
+              <span class="tl-day mono">DAY 0</span>
+              <strong>Package delivered</strong>
+              <span>Clock starts when customer receives box</span>
+            </div>
+            <div class="tl-connector" aria-hidden="true"></div>
+            <div class="tl-node">
+              <span class="tl-day mono">WINDOW</span>
+              <strong>Wait 30 / 60 / 90 / 180 days</strong>
+              <span>Require full follow-up before data cutoff</span>
+            </div>
+            <div class="tl-connector" aria-hidden="true"></div>
+            <div class="tl-node is-end">
+              <span class="tl-day mono">OUTCOME</span>
+              <strong>Count next delivered order</strong>
+              <span>Did buyer place a second order in time?</span>
+            </div>
+          </div>
+
+          <h3 class="subsec-heading">In plain words</h3>
+          <div class="plain-k-grid">
+            {{REPEAT_PER_1K_HTML}}
+          </div>
+          <p class="subsec-note">
+            Notice that the 180-day count drops to <strong class="num-tabular">{{C06_180D_N}}</strong> buyers (out of {{C03_UNIQUE_BUYERS}} unique buyers):
+            fewer customers received their package at least six full months before the Olist dataset ended (<button type="button" class="glossary-term" data-term="right-censored" aria-expanded="false">right-censored</button> <button type="button" class="cite-badge" data-claim="C06" aria-expanded="false" aria-label="Source note for horizons">src</button>).
           </p>
 
           <div class="two-col">
@@ -214,12 +270,12 @@
               <i class="crop c-tr" aria-hidden="true"></i>
               <i class="crop c-bl" aria-hidden="true"></i>
               <i class="crop c-br" aria-hidden="true"></i>
-              <h3 class="panel-title">Post-delivery repeat rate by follow-up window</h3>
+              <h3 class="panel-title">Post-delivery repeat rate across windows</h3>
               <div class="ribbon-stage">
                 {{REPEAT_WINDOW_SVG}}
               </div>
               <p class="table-footnote">
-                Wave ribbon settles onto the measured four-point trajectory (C05, C06).
+                Cumulative post-delivery trajectory across valid observation cohorts <button type="button" class="cite-badge" data-claim="C05" aria-expanded="false">src</button>.
               </p>
             </div>
 
@@ -228,16 +284,15 @@
               <i class="crop c-tr" aria-hidden="true"></i>
               <i class="crop c-bl" aria-hidden="true"></i>
               <i class="crop c-br" aria-hidden="true"></i>
-              <h3 class="panel-title">Horizon and definition breakdown</h3>
+              <h3 class="panel-title">Window comparison table</h3>
               <div class="table-scroll">
                 <table class="archival-table">
                   <thead>
                     <tr>
-                      <th>Horizon</th>
-                      <th class="num">Repeaters</th>
-                      <th class="num">Eligible <var class="stat-sym">n</var></th>
+                      <th>Window</th>
+                      <th class="num">Came back</th>
+                      <th class="num">Out of</th>
                       <th class="num">Rate</th>
-                      <th class="num">Claim</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -245,33 +300,148 @@
                   </tbody>
                 </table>
               </div>
-              <p class="table-footnote">
-                Purchase-anchored 90d reaches {{C06_PURCHASE_90D}} ({{C06_PURCHASE_90D_NUM}} / {{C06_PURCHASE_90D_DEN}}, C06).
-                Late deliveries show sharp review drops: {{C11_EARLY_BAD_PCT}} 1–2 star reviews early vs. {{C11_LATE8_BAD_PCT}} when 8+ days late (C11).
-              </p>
+
+              <div class="split-callouts">
+                <div class="mini-callout">
+                  <h4>Different definition, different answer <button type="button" class="cite-badge" data-claim="C06" aria-expanded="false">src</button></h4>
+                  <p>
+                    Starting the clock at <strong>purchase</strong> instead of delivery makes 90-day repeaters jump from {{C05_REPEAT_RATE}} to <strong>{{C06_PURCHASE_90D}}</strong> ({{C06_PURCHASE_90D_NUM}} / {{C06_PURCHASE_90D_DEN}}, or {{C06_PURCHASE_1K}}), because buyers ordering a second item before receiving the first get counted.
+                  </p>
+                </div>
+                <div class="mini-callout">
+                  <h4>How soon do repeaters come back? <button type="button" class="cite-badge" data-claim="C07" aria-expanded="false">src</button></h4>
+                  <p>
+                    Among the {{C07_90D_N}} buyers who returned within 90 days, the middle customer waited <strong>{{C07_90D_MEDIAN}} days</strong> (half returned between {{C07_90D_P25}} and {{C07_90D_P75}} days). Across all {{C07_ALL_N}} observed any-window repeaters, the median wait rises to <strong>{{C07_ALL_MEDIAN}} days</strong>.
+                  </p>
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
       <!-- =================================================================
-           CHAPTER 4 / HILLSTROM EXTERNAL EXPERIMENT (STOCK C: Banknote Sage #E3EAE1)
+           CHAPTER 4 / CLUES IN THE DATA (Strict 13-color Master palette)
+           ================================================================= -->
+      <section id="data-clues" class="section-band stock-bone">
+        <div class="container">
+          <p class="eyebrow mono">OBSERVATIONAL CLUES</p>
+          <h2 class="section-heading">
+            <span class="split-wrap"><span class="split-line">Late deliveries go with harsher reviews —</span></span>
+            <span class="split-wrap"><span class="split-line">and repeat buyers punch above their weight in revenue.</span></span>
+          </h2>
+
+          <div class="comp-trio">
+            <div class="comp-card">
+              <span class="comp-kicker mono">WHAT YOU'RE LOOKING AT</span>
+              <p>Three observational patterns in historical Olist records connecting delivery speed, review scores, repeat buying, and order spend.</p>
+            </div>
+            <div class="comp-card">
+              <span class="comp-kicker mono">HOW TO READ IT</span>
+              <p>All numbers describe patterns that appeared together in past data (associations, never experimental proof of cause).</p>
+            </div>
+            <div class="comp-card">
+              <span class="comp-kicker mono">SO WHAT</span>
+              <p>Five-star reviews still come with low repeat rates, whereas rare multi-order buyers generate a disproportionate share of total BRL spend.</p>
+            </div>
+          </div>
+
+          <div class="clues-grid">
+            <article class="panel clue-panel has-crops">
+              <i class="crop c-tl" aria-hidden="true"></i>
+              <i class="crop c-tr" aria-hidden="true"></i>
+              <i class="crop c-bl" aria-hidden="true"></i>
+              <i class="crop c-br" aria-hidden="true"></i>
+              <div class="clue-head-row">
+                <h3 class="panel-title">1 · Late arrivals go with 1–2 star reviews</h3>
+                <button type="button" class="cite-badge" data-claim="C11" aria-expanded="false">src</button>
+              </div>
+              <p class="clue-headline-stat">
+                Orders arriving 8+ days late see <strong class="txt-vermilion">{{C11_LATE8_BAD_PCT}}</strong> 1–2 star ratings vs. <strong>{{C11_EARLY_BAD_PCT}}</strong> early (<strong>{{CLUES_DELAY_RATIO}}</strong>).
+              </p>
+              {{DELAY_CLUES_SVG}}
+              <p class="clue-limit-note">
+                Bars carry <button type="button" class="glossary-term" data-term="wilson-ci" aria-expanded="false">Wilson 95% bounds</button> (all buckets <var class="stat-sym">n</var> &gt;= {{C11_MIN_N}}).
+                <strong>What it does not show:</strong> delays were not assigned by a test; heavy products or distant regions could drive both late arrivals and complaints.
+              </p>
+            </article>
+
+            <article class="panel clue-panel has-crops">
+              <i class="crop c-tl" aria-hidden="true"></i>
+              <i class="crop c-tr" aria-hidden="true"></i>
+              <i class="crop c-bl" aria-hidden="true"></i>
+              <i class="crop c-br" aria-hidden="true"></i>
+              <div class="clue-head-row">
+                <h3 class="panel-title">2 · Good ratings barely raise repeat buying</h3>
+                <button type="button" class="cite-badge" data-claim="C12" aria-expanded="false">src</button>
+              </div>
+              <p class="clue-headline-stat">
+                4–5 star buyers returned at <strong>{{C12_45_RATE}}</strong> vs. <strong>{{C12_12_RATE}}</strong> for 1–2 stars (just <strong>{{CLUES_REVIEW_DIFF}}</strong>).
+              </p>
+              <div class="clue-bars-wrap">
+                {{REVIEW_REPEAT_HTML}}
+              </div>
+              <p class="clue-limit-note">
+                <strong>What this shows:</strong> satisfaction goes with a slightly higher point estimate, yet intervals overlap cleanly around 1%. <strong>What it does not show:</strong> fixing scores alone would not turn an episodic marketplace into high repeat.
+              </p>
+            </article>
+
+            <article class="panel clue-panel has-crops">
+              <i class="crop c-tl" aria-hidden="true"></i>
+              <i class="crop c-tr" aria-hidden="true"></i>
+              <i class="crop c-bl" aria-hidden="true"></i>
+              <i class="crop c-br" aria-hidden="true"></i>
+              <div class="clue-head-row">
+                <h3 class="panel-title">3 · Few repeaters, bigger spend share</h3>
+                <button type="button" class="cite-badge" data-claim="C17" aria-expanded="false">src</button>
+              </div>
+              <p class="clue-headline-stat">
+                Across all observed time, <strong class="num-tabular">{{C17_BUYER_PCT}}</strong> repeat buyers generated <strong class="txt-vermilion">{{C17_VALUE_PCT}}</strong> of {{C17_TOTAL_BRL}} value (<strong>{{CLUES_VALUE_RATIO}}</strong>).
+              </p>
+              <div class="clue-bars-wrap">
+                {{REVENUE_SHARE_HTML}}
+              </div>
+              <p class="clue-limit-note">
+                Values in Brazilian Reais (BRL) across {{C03_UNIQUE_BUYERS}} unique buyers (any follow-up gap, not limited to 90 days). Observational association only.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           CHAPTER 5 / HILLSTROM EXTERNAL A/B EXAMPLE (Banknote Sage #E3EAE1)
            ================================================================= -->
       <section id="ab-hillstrom" class="section-band stock-sage">
         <div class="container">
-          <p class="eyebrow mono txt-cobalt">EXTERNAL TEST · C22, C23</p>
+          <p class="eyebrow mono txt-cobalt">EMAIL TEST EXAMPLE</p>
           <h2 class="section-heading">
-            <span class="split-wrap"><span class="split-line">Three email arms, covariate balance,</span></span>
-            <span class="split-wrap"><span class="split-line">and Holm-adjusted inference.</span></span>
+            <span class="split-wrap"><span class="split-line">Real test example: targeted emails roughly</span></span>
+            <span class="split-wrap"><span class="split-line">doubled conversion — though rates stayed near one percent.</span></span>
           </h2>
 
           <div class="callout-method">
-            <p class="callout-title">External experiment scope note</p>
+            <p class="callout-title">External dataset scope</p>
             <p>
-              The Kevin Hillstrom MineThatData dataset (<var class="stat-sym">n</var> = <span class="num-tabular">{{C22_SRM_N}}</span>) is
+              Because Olist has no randomized experiments, we apply our test checks to the Kevin Hillstrom MineThatData dataset (<var class="stat-sym">n</var> = <span class="num-tabular">{{C22_SRM_N}}</span>):
               <strong>a randomized email test from a different retailer; it demonstrates the method, not an Olist hypothesis.</strong>
-              Balance checks passed before analysis (SRM <var class="stat-sym">p</var> = <span class="num-tabular">{{C22_SRM_P}}</span>, max <var class="stat-sym">|SMD|</var> = <span class="num-tabular">{{C22_MAX_SMD}}</span>, C22).
+              Every recipient was randomly assigned to receive <strong>No email</strong> (control group), a <strong>Men's email</strong> campaign, or a <strong>Women's email</strong> campaign.
             </p>
+          </div>
+
+          <div class="comp-trio comp-trio-sage">
+            <div class="comp-card">
+              <span class="comp-kicker mono txt-cobalt">WHAT YOU'RE LOOKING AT</span>
+              <p>Two-week purchase conversion rates across three evenly randomized email groups.</p>
+            </div>
+            <div class="comp-card">
+              <span class="comp-kicker mono txt-cobalt">HOW TO READ IT</span>
+              <p>Bars animate to each group's conversion rate; black brackets mark the <button type="button" class="glossary-term" data-term="wilson-ci" aria-expanded="false">95% confidence range</button>.</p>
+            </div>
+            <div class="comp-card">
+              <span class="comp-kicker mono txt-cobalt">SO WHAT</span>
+              <p>Both campaigns clearly beat sending nothing under <button type="button" class="glossary-term" data-term="holm-correction" aria-expanded="false">Holm correction</button>, with Men's emails generating higher incremental spend per send.</p>
+            </div>
           </div>
 
           <div class="two-col">
@@ -280,11 +450,19 @@
               <i class="crop c-tr" aria-hidden="true"></i>
               <i class="crop c-bl" aria-hidden="true"></i>
               <i class="crop c-br" aria-hidden="true"></i>
-              <h3 class="panel-title">Conversion by arm and Wilson 95% CI (Holm <var class="stat-sym">p</var> after settle)</h3>
+              <div class="clue-head-row">
+                <h3 class="panel-title">Conversion rate and 95% confidence range</h3>
+                <button type="button" class="cite-badge" data-claim="C23" aria-expanded="false">src</button>
+              </div>
+              <div class="sage-legend" aria-hidden="true">
+                <span><span class="swatch swatch-cobalt"></span>No email control</span>
+                <span><span class="swatch swatch-vermilion"></span>Men's email</span>
+                <span><span class="swatch swatch-halftone"></span>Women's email</span>
+                <span><strong>|—|</strong> 95% range</span>
+              </div>
               {{HILLSTROM_BARS_SVG}}
               <p class="table-footnote">
-                Dashed cobalt bar: No E-Mail control ({{C23_CTRL_RATE}}). Solid vermilion: Men's E-Mail ({{C23_MENS_RATE}}).
-                Halftone vermilion: Women's E-Mail ({{C23_WOMENS_RATE}}). Randomized test from another retailer.
+                External randomized benchmark ({{C22_SRM_N}} recipients; demonstrates A/B test checking, not Olist causality).
               </p>
             </div>
 
@@ -293,34 +471,31 @@
               <i class="crop c-tr" aria-hidden="true"></i>
               <i class="crop c-bl" aria-hidden="true"></i>
               <i class="crop c-br" aria-hidden="true"></i>
-              <h3 class="panel-title">Primary endpoint and Holm-adjusted ledger (C23)</h3>
-              <div class="table-scroll">
-                <table class="archival-table archival-table-sage">
-                  <thead>
-                    <tr>
-                      <th>Arm</th>
-                      <th class="num"><var class="stat-sym">n</var> / Conv.</th>
-                      <th class="num">Rate</th>
-                      <th class="num">Diff</th>
-                      <th class="num">95% CI</th>
-                      <th class="num">Holm <var class="stat-sym">p</var></th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {{HILLSTROM_TABLE_ROWS}}
-                  </tbody>
-                </table>
+              <h3 class="panel-title">Results by group</h3>
+              <div class="arm-cards-grid">
+                {{HILLSTROM_CARDS_HTML}}
               </div>
-              <p class="table-footnote">
-                Source: <code>results/06_hillstrom_primary_secondary.csv</code>. Demonstrates inference governance outside Olist.
-              </p>
+              <div class="sage-verdict">
+                <strong>Plain-English verdict:</strong> Sending Men's emails lifted 2-week buying by <strong>{{C23_MENS_MULT}}</strong> ({{C23_MENS_DIFF}}). Women's emails lifted buying by <strong>{{C23_WOMENS_MULT}}</strong> ({{C23_WOMENS_DIFF}}).
+              </div>
+
+              <details class="detail-drawer">
+                <summary>Statistical detail &amp; revenue checks (<button type="button" class="cite-badge" data-claim="C22" aria-expanded="false">src</button>)</summary>
+                <div class="drawer-body">
+                  <ul>
+                    <li><strong>Randomization &amp; Balance:</strong> <button type="button" class="glossary-term" data-term="srm" aria-expanded="false">SRM check</button> <var class="stat-sym">p</var> = {{C22_SRM_P}}; max <button type="button" class="glossary-term" data-term="smd" aria-expanded="false">|SMD|</button> across baseline covariates = {{C22_MAX_SMD}} (clean split).</li>
+                    <li><strong>Holm-adjusted significance:</strong> Men's vs Control <var class="stat-sym">p</var> = {{C23_MENS_HOLM}} (CI {{C23_MENS_CI}}); Women's vs Control <var class="stat-sym">p</var> = {{C23_WOMENS_HOLM}} (CI {{C23_WOMENS_CI}}).</li>
+                    <li><strong>Incremental spend per 1,000 emails (USD):</strong> Men's {{C23_MENS_SPEND}} {{C23_MENS_SPEND_CI}} · break-even ceiling {{C23_MENS_BE}}/email. Women's {{C23_WOMENS_SPEND}} {{C23_WOMENS_SPEND_CI}} · break-even {{C23_WOMENS_BE}}/email.</li>
+                  </ul>
+                </div>
+              </details>
             </div>
           </div>
         </div>
       </section>
 
       <!-- =================================================================
-           CHAPTER 5 / PEEKING SIMULATION (STOCK B: Inverted Press Black #111214)
+           CHAPTER 6 / PEEKING SIMULATION & OLIST POWER EXPLORER (Inverted Press Black)
            ================================================================= -->
       <section id="peeking" class="section-band section-peeking stock-press">
         <div class="container peeking-shell">
@@ -328,27 +503,34 @@
             <div class="peeking-head-left">
               <span class="badge-sim-press mono">SIMULATION · {{C25_SIM_RUNS}} RUNS</span>
               <h2 class="section-heading heading-chalk">
-                <span class="split-wrap"><span class="split-line">Why the test waits</span></span>
+                <span class="split-wrap"><span class="split-line">Checking test results early makes fake wins appear {{C25_PEEK_1_IN_N}}.</span></span>
               </h2>
             </div>
             <div class="peeking-top-right-press">
               <p>
-                Peeking <strong>{{C25_SIM_LOOKS}}</strong> times across <span class="num-tabular">{{C25_SIM_N_ARM}}</span>/arm inflates false positives from
-                <span class="num-tabular">{{C25_FIXED_RATE}}</span> {{C25_FIXED_CI}} to
-                <span class="num-tabular txt-sulfur">{{C25_PEEK_RATE}}</span> {{C25_PEEK_CI}} (C25, <strong>simulation</strong>).
-                At Olist traffic (<span class="num-tabular">{{C21_WEEKLY_TRAFFIC}}</span>/wk), a half-point lift needs <span class="num-tabular">{{C21_TOTAL_N}}</span> buyers over <span class="num-tabular">{{C21_TOTAL_WEEKS}}</span> weeks (C21).
+                Across <strong>{{C25_SIM_RUNS}}</strong> simulated zero-effect trials (<var class="stat-sym">n</var> = <span class="num-tabular">{{C25_SIM_N_ARM}}</span>/arm), stopping the moment an interim look hits <button type="button" class="glossary-term" data-term="p-value" aria-expanded="false">p-value</button> &lt; 0.05 inflates false alarms from <strong>{{C25_FIXED_RATE}}</strong> {{C25_FIXED_CI}} to <strong class="txt-sulfur">{{C25_PEEK_RATE}}</strong> {{C25_PEEK_CI}} — <strong>{{C25_PEEK_RATIO}}</strong> <button type="button" class="cite-badge" data-claim="C25" aria-expanded="false">src</button>.
               </p>
-              <span class="scroll-cue-press">Five-percent significance limit breached under repeated looks</span>
+              <span class="scroll-cue-press">Five-percent false-alarm limit breached under peeking</span>
             </div>
           </div>
 
           <div class="peeking-stage">
             <div class="peeking-giant-wrap">
-              <span class="peeking-sub-lbl-press">Simulation cumulative false-positive rate</span>
+              <span class="peeking-sub-lbl-press">Cumulative false-alarm rate (simulated no-effect trials)</span>
               <div class="peeking-giant-num" id="peeking-counter">{{C25_PEEK_RATE}}</div>
               <p class="peeking-compare-note">
-                Single fixed final look: <strong>{{C25_FIXED_RATE}}</strong> ({{C25_FIXED_CI}}) vs. sequential 10 looks: <strong class="txt-sulfur">{{C25_PEEK_RATE}}</strong>.
+                Waiting for 1 final look: <strong>{{C25_FIXED_RATE}}</strong> vs. checking 10 times: <strong class="txt-sulfur">{{C25_PEEK_RATE}}</strong>.
               </p>
+
+              <div class="peek-slider-box">
+                <label for="peeking-look-slider" id="peeking-look-label">Stopping &amp; checking up to Look {{C25_SIM_LOOKS}} ({{C25_SIM_N_ARM}} visitors/arm): {{C25_PEEK_RATE}} false alarms</label>
+                <input id="peeking-look-slider" type="range" min="1" max="10" step="1" value="10" />
+              </div>
+
+              <div class="instead-box">
+                <strong>What to do instead</strong>
+                <p>Lock sample size and end date before launching — wait for the planned sample or use pre-scheduled stopping rules instead of stopping on an exciting Tuesday spike.</p>
+              </div>
             </div>
 
             <div class="ladder-wrap-press has-crops-press" id="peeking-ladder">
@@ -356,22 +538,86 @@
               <i class="crop c-tr" aria-hidden="true"></i>
               <i class="crop c-bl" aria-hidden="true"></i>
               <i class="crop c-br" aria-hidden="true"></i>
-              <p class="ladder-title-press">Ten interim looks · Cumulative Type-I error (0%–25% axis)</p>
+              <p class="ladder-title-press">False-alarm rate after 1 to 10 early checks (0%–25% axis)</p>
               {{PEEKING_CHART_SVG}}
+            </div>
+          </div>
+
+          <!-- Interactive In-Browser Seeded Null Runner + Power Explorer -->
+          <div class="peeking-tools-grid">
+            <div class="press-tool-card">
+              <div class="clue-head-row">
+                <h3 class="press-tool-title">Try peeking yourself: run a zero-difference trial</h3>
+              </div>
+              <p class="press-tool-desc">
+                Both arms have the exact same conversion rate. Click below to simulate {{C25_SIM_LOOKS}} sequential looks at {{C25_STEP_N}} new visitors per look and see how often random noise crosses the 5% line early.
+              </p>
+              <div class="press-btn-row">
+                <button type="button" class="press-btn-primary" id="sim-run-1-btn">Run one no-effect experiment</button>
+                <button type="button" class="press-btn-sec" id="sim-run-100-btn">Run 100</button>
+                <button type="button" class="press-btn-ghost" id="sim-reset-btn">Reset</button>
+              </div>
+              <svg id="sim-null-svg" class="sim-null-svg" viewBox="0 0 520 158" role="img" aria-label="In-browser simulated sequential p-value trajectory"></svg>
+              <p id="sim-live-tally" class="press-tally"></p>
+              <p class="press-disclaimer">
+                Fresh simulation run in your browser with simulated random outcomes — separate from the saved {{C25_SIM_RUNS}}-trial study above.
+              </p>
+            </div>
+
+            <div class="press-tool-card">
+              <div class="clue-head-row">
+                <h3 class="press-tool-title">How long would an Olist test take?</h3>
+                <button type="button" class="cite-badge" data-claim="C21" aria-expanded="false">src</button>
+              </div>
+              <p class="press-tool-desc">
+                At Olist traffic ({{C21_WEEKLY_TRAFFIC}} eligible buyers/week) and a {{C05_REPEAT_RATE}} baseline, pick a <button type="button" class="glossary-term" data-term="power" aria-expanded="false">statistical power</button> target and minimum lift to detect:
+              </p>
+              <div class="power-controls">
+                <div class="pwr-group" role="group" aria-label="Statistical power">
+                  <span class="pwr-lbl">Power:</span>
+                  <button type="button" class="pwr-btn is-active" data-power-choice="80" aria-pressed="true">80%</button>
+                  <button type="button" class="pwr-btn" data-power-choice="90" aria-pressed="false">90%</button>
+                </div>
+                <div class="pwr-group" role="group" aria-label="Minimum lift in percentage points">
+                  <span class="pwr-lbl">Lift:</span>
+                  <button type="button" class="pwr-btn" data-mde-choice="0.3" aria-pressed="false">+0.3 pp</button>
+                  <button type="button" class="pwr-btn is-active" data-mde-choice="0.5" aria-pressed="true">+0.5 pp</button>
+                  <button type="button" class="pwr-btn" data-mde-choice="1.0" aria-pressed="false">+1.0 pp</button>
+                </div>
+              </div>
+              <div class="power-readout-grid">
+                <div class="pwr-stat">
+                  <span>Per group needed</span>
+                  <strong id="pwr-arm-n" class="num-tabular">—</strong>
+                </div>
+                <div class="pwr-stat">
+                  <span>Total buyers (both arms)</span>
+                  <strong id="pwr-total-n" class="num-tabular">{{C21_TOTAL_N}}</strong>
+                </div>
+                <div class="pwr-stat">
+                  <span>Signup time</span>
+                  <strong id="pwr-enroll-wks" class="num-tabular">{{C21_ENROLL_WEEKS}} weeks</strong>
+                </div>
+                <div class="pwr-stat is-accent">
+                  <span>Total runtime (+90d wait)</span>
+                  <strong id="pwr-total-wks" class="num-tabular txt-sulfur">{{C21_TOTAL_WEEKS}} weeks</strong>
+                </div>
+              </div>
+              <p class="press-disclaimer" id="pwr-rel-lift"></p>
             </div>
           </div>
         </div>
       </section>
 
       <!-- =================================================================
-           CHAPTER 6 / ASK THE DATA (STOCK A: Uncoated Bone #F5F1E8)
+           CHAPTER 7 / ASK THE DATA (Phase 4 DuckDB-WASM + Live Groq host)
            ================================================================= -->
       <section id="ask-the-data" class="section-band stock-bone">
         <div class="container">
-          <p class="eyebrow mono">ASK THE DATA · C26</p>
+          <p class="eyebrow mono">ASK THE DATA</p>
           <h2 class="section-heading">
-            <span class="split-wrap"><span class="split-line">Ask questions over aggregated views,</span></span>
-            <span class="split-wrap"><span class="split-line">behind read-only SQL guards.</span></span>
+            <span class="split-wrap"><span class="split-line">Ask questions over aggregated tables,</span></span>
+            <span class="split-wrap"><span class="split-line">verified directly inside your browser.</span></span>
           </h2>
 
           <div class="ask-grid">
@@ -387,103 +633,104 @@
                 </div>
               </div>
 
-              <p class="term-lbl">Natural-language question</p>
+              <p class="term-lbl">Question</p>
               <p class="term-question"><span id="ask-q-typed">{{ASK_DEFAULT_Q}}</span><span class="blink-cursor" aria-hidden="true">|</span></p>
 
-              <p class="term-lbl">Generated read-only DuckDB SQL</p>
+              <p class="term-lbl">Read-only DuckDB SQL</p>
               <pre class="term-sql mono"><code id="ask-sql-typed">{{ASK_DEFAULT_SQL}}</code><span class="blink-cursor mono" aria-hidden="true">_</span></pre>
 
               <p class="table-footnote">
-                Offline eval (C26): schema-only {{C26_AI_A_PCT}} ({{C26_AI_A_CNT}}) vs. schema + <code>metrics.yml</code> {{C26_AI_B_PCT}} ({{C26_AI_B_CNT}}), McNemar <var class="stat-sym">p</var> = {{C26_MCNEMAR_P}}.
-                Separate HTTP route <code>api/ask.py</code> is not part of this bundle; the guarded Python engine lives in <code>ai/ask.py</code> and the Streamlit demo in <code>app/streamlit_app.py</code>. No keys in frontend code.
+                Offline evaluation <button type="button" class="cite-badge" data-claim="C26" aria-expanded="false">src</button>: on 30 benchmark questions, schema + metric rules scored {{C26_AI_B_PCT}} ({{C26_AI_B_CNT}}) vs. {{C26_AI_A_PCT}} ({{C26_AI_A_CNT}}) schema-only — an encouraging gap that is not yet statistically conclusive (<var class="stat-sym">p</var> = {{C26_MCNEMAR_P}}, McNemar exact). No keys in frontend code.
               </p>
             </div>
 
-            <div class="ask-side-cta">
-              <a
-                class="rect-cta"
-                href="https://github.com/dummycodertech/marketplace-retention-experiment-design/blob/main/app/streamlit_app.py"
-                rel="noopener noreferrer"
-                target="_blank"
-                data-cursor-label="DEMO"
-                data-magnetic="10"
-              >
-                Open live demo app
-                <svg class="ico-inline" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6h8M6.5 2.5L10 6l-3.5 3.5" stroke="currentColor" stroke-width="1.4" fill="none" /></svg>
-              </a>
-              <a
-                class="btn-link"
-                href="https://github.com/dummycodertech/marketplace-retention-experiment-design/blob/main/ai/ask.py"
-                rel="noopener noreferrer"
-                target="_blank"
-              >
-                Inspect <code>ai/ask.py</code>
-                <svg class="ico-inline" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6h8M6.5 2.5L10 6l-3.5 3.5" stroke="currentColor" stroke-width="1.4" fill="none" /></svg>
-              </a>
+            <div class="ask-side-card panel">
+              <h3 class="panel-title">In-browser query workbench</h3>
+              <p class="ask-side-copy">
+                The pre-computed queries run locally without making an API call. Live natural-language DuckDB-WASM execution connects in the next build milestone.
+              </p>
+              <a class="btn-link" href="#methods">Inspect verified SQL governance rules</a>
             </div>
           </div>
         </div>
       </section>
 
       <!-- =================================================================
-           CHAPTER 7 / METHODS & LEDGER (STOCK A: Uncoated Bone #F5F1E8)
+           CHAPTER 8 / METHODS, LIMITATIONS, CHECKS & FULL LEDGER
            ================================================================= -->
       <section id="methods" class="section-band stock-bone">
         <div class="container">
-          <p class="eyebrow mono">METHODS · C01–C18</p>
+          <p class="eyebrow mono">METHODS &amp; CHECKS</p>
           <h2 class="section-heading">
-            <span class="split-wrap"><span class="split-line">Ledger verification and analytical boundaries</span></span>
+            <span class="split-wrap"><span class="split-line">How the data was cleaned, what it cannot</span></span>
+            <span class="split-wrap"><span class="split-line">prove, and every verification check</span></span>
           </h2>
 
-          <div class="panel has-crops">
-            <i class="crop c-tl" aria-hidden="true"></i>
-            <i class="crop c-tr" aria-hidden="true"></i>
-            <i class="crop c-bl" aria-hidden="true"></i>
-            <i class="crop c-br" aria-hidden="true"></i>
-            <div class="table-scroll">
-              <table class="archival-table">
-                <thead>
-                  <tr>
-                    <th>Claim</th>
-                    <th>Decision / finding</th>
-                    <th class="num">Measured value</th>
-                    <th>Source artifact</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td>C01 / C02</td>
-                    <td>Order scope (raw vs. confirmed delivered)</td>
-                    <td class="num">{{C01_RAW_ORDERS}} raw · {{C02_DELIVERED_ORDERS}} delivered</td>
-                    <td>Profile &amp; data decisions ledger</td>
-                  </tr>
-                  <tr>
-                    <td>C04 / C05</td>
-                    <td>90-day right-censored cohort and primary repeat</td>
-                    <td class="num">{{C04_ELIGIBLE}} eligible · {{C05_REPEATERS}} ({{C05_REPEAT_RATE}})</td>
-                    <td>Repeat rates ledger &amp; SQL</td>
-                  </tr>
-                  <tr>
-                    <td>C18</td>
-                    <td>Midnight delivery estimate boundary (same-day fractional delay &gt; 0)</td>
-                    <td class="num">{{C18_MIDNIGHT_ORDERS}} orders</td>
-                    <td>Data decisions impact ledger</td>
-                  </tr>
-                  <tr>
-                    <td>C13</td>
-                    <td>Category range sensitivity (example low category: cool stuff)</td>
-                    <td class="num">{{C13_COOL_STUFF_PCT}}</td>
-                    <td>Category repeat ledger &amp; SQL</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-            <p class="table-footnote">
-              Sources: <code>results/00_profile_tables.csv</code>, <code>results/01_data_decisions_impact.csv</code>, <code>results/02_q1_repeat_rates.csv</code>, <code>results/02_q8_category_repeat.csv</code>.
-              All Olist figures are observational associations (repeat orders made under separate customer accounts are unobserved).
-              Hillstrom benchmark: <strong>a randomized email test from a different retailer; it demonstrates the method, not an Olist hypothesis.</strong>
-            </p>
+          <div class="methods-trio">
+            <article class="panel method-col has-crops">
+              <i class="crop c-tl" aria-hidden="true"></i>
+              <i class="crop c-tr" aria-hidden="true"></i>
+              <i class="crop c-bl" aria-hidden="true"></i>
+              <i class="crop c-br" aria-hidden="true"></i>
+              <h3 class="panel-title">1 · How the data was prepared</h3>
+              <ul class="method-list">
+                <li><strong>Strict delivery scope:</strong> Excluded {{C02_EXCLUDED}} non-delivered orders from {{C01_RAW_ORDERS}} raw rows, then deduplicated follow-up orders into {{C03_UNIQUE_BUYERS}} unique customer accounts.</li>
+                <li><strong>Right-censoring cutoffs:</strong> Removed {{C04_EXCLUDED}} recent buyers lacking a full 90-day post-delivery window so incomplete follow-up never drags down repeat rates.</li>
+                <li><strong>Timestamp boundary (<button type="button" class="cite-badge" data-claim="C18" aria-expanded="false">src</button>):</strong> Kept {{C18_MIDNIGHT_ORDERS}} orders where actual delivery occurred earlier on the same calendar day as the midnight estimate.</li>
+              </ul>
+            </article>
+
+            <article class="panel method-col method-ochre has-crops">
+              <i class="crop c-tl" aria-hidden="true"></i>
+              <i class="crop c-tr" aria-hidden="true"></i>
+              <i class="crop c-bl" aria-hidden="true"></i>
+              <i class="crop c-br" aria-hidden="true"></i>
+              <h3 class="panel-title">2 · What the numbers can't tell you</h3>
+              <ul class="method-list">
+                <li><strong>Observational associations only:</strong> Olist contains zero randomized experiments; links between late shipping and low stars never prove causation by themselves.</li>
+                <li><strong>Unlinked repeat accounts:</strong> Repeat purchases placed under a different email address or buyer login cannot be linked in public Olist records.</li>
+                <li><strong>External A/B &amp; AI eval limits:</strong> Hillstrom is a randomized email test from a different retailer; it demonstrates the method, not an Olist hypothesis. AI eval ({{C26_AI_B_CNT}} vs {{C26_AI_A_CNT}}, <var class="stat-sym">p</var> = {{C26_MCNEMAR_P}}) is too small (<var class="stat-sym">n</var> = 30) for conclusive certainty.</li>
+              </ul>
+            </article>
+
+            <article class="panel method-col method-verdigris has-crops">
+              <i class="crop c-tl" aria-hidden="true"></i>
+              <i class="crop c-tr" aria-hidden="true"></i>
+              <i class="crop c-bl" aria-hidden="true"></i>
+              <i class="crop c-br" aria-hidden="true"></i>
+              <h3 class="panel-title">3 · How I checked my work</h3>
+              <ul class="method-list">
+                <li><strong>Automated test suite:</strong> <strong class="num-tabular">{{VERIF_PYTEST}}</strong> unit tests passing in {{VERIF_RUNTIME}}s covering cohort grain, Wilson CIs, SRM, balance, and SQL guards.</li>
+                <li><strong>SQL data-quality gates:</strong> <strong class="num-tabular">{{VERIF_SQL_PASS}}</strong> of {{VERIF_SQL_TOTAL}} checks pass cleanly (documented exception: {{VERIF_SQL_FAIL}} unshipped raw rows lack item rows, zero delivered orders affected).</li>
+                <li><strong>Independent recomputation:</strong> <strong class="num-tabular">{{VERIF_RECOMP}}</strong> ledger claims independently verified against raw exports.</li>
+              </ul>
+            </article>
           </div>
+
+          <details class="ledger-accordion">
+            <summary>Full verified claims ledger (C01–C26)</summary>
+            <div class="ledger-panel">
+              <div class="ledger-filter-row">
+                <label for="ledger-search-input">Search claims, values, or source files:</label>
+                <input id="ledger-search-input" type="search" placeholder="Filter by keyword (e.g. 90d, Hillstrom, Wilson, review)..." />
+                <span id="ledger-match-count" class="ledger-count num-tabular"></span>
+              </div>
+              <div class="table-scroll">
+                <table class="archival-table">
+                  <thead>
+                    <tr>
+                      <th>Claim</th>
+                      <th>Definition / finding</th>
+                      <th class="num">Measured value</th>
+                      <th>Source artifact</th>
+                      <th>Verification</th>
+                    </tr>
+                  </thead>
+                  <tbody id="full-ledger-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </details>
         </div>
       </section>
     </main>
@@ -491,17 +738,18 @@
     <footer id="site-footer" class="site-footer stock-bone">
       <div class="container footer-inner">
         <div class="footer-copy">
+          <p class="footer-author">
+            Built by <strong>{{AUTHOR_NAME}}</strong> · Verified against <code>docs/CLAIMS_LEDGER.md</code>.
+          </p>
           <p>
-            Data: Olist Brazilian E-Commerce (CC BY-NC-SA 4.0), non-commercial. Observational data; results are associations. Hillstrom email test: Kevin Hillstrom, MineThatData.
+            Data: Olist Brazilian E-Commerce (CC BY-NC-SA 4.0), non-commercial. Observational records; results are associations. External benchmark: Kevin Hillstrom MineThatData email dataset.
           </p>
           <p class="footer-sub">
-            Hillstrom is a randomized email test from a different retailer; it demonstrates the method, not an Olist hypothesis. Verified against <code>docs/CLAIMS_LEDGER.md</code>.
+            Hillstrom is a randomized email test from a different retailer; it demonstrates the method, not an Olist hypothesis.
           </p>
         </div>
         <div class="footer-links">
-          <a href="https://github.com/dummycodertech/marketplace-retention-experiment-design" rel="noopener noreferrer" target="_blank" data-cursor-label="REPO">GitHub Repository</a>
-          <a href="https://github.com/dummycodertech/marketplace-retention-experiment-design/blob/main/docs/MEMO.md" rel="noopener noreferrer" target="_blank" data-cursor-label="MEMO">Executive Memo (MEMO.md)</a>
-          <a href="https://github.com/dummycodertech/marketplace-retention-experiment-design/blob/main/docs/CLAIMS_LEDGER.md" rel="noopener noreferrer" target="_blank">Claims Ledger</a>
+          {{FOOTER_LINKS_HTML}}
         </div>
       </div>
     </footer>

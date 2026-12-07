@@ -19,8 +19,9 @@ vec3 oklab2srgb(vec3 c) {
 const BEAD_VERT = /* glsl */ `
 attribute vec3 position;
 attribute vec3 normal;
-attribute vec3 aHeroPos;    // normalized [-1..1] inside #hero-bead-stage
-attribute vec4 aFunnelAttr; // normalized [-1..1] inside #funnel-bead-stage, w = order [0..1]
+attribute vec3 aHeroPos;    // normalized [-1..1]
+attribute vec4 aFunnelAttr; // xyz normalized funnel cone, w = roleBucket (0=vermilion, 1=retained, 2=censored, 3=dupMerge, 4=undelivered)
+attribute vec3 aMergeTarget; // destination cluster position when duplicate orders merge
 attribute vec3 aOffset;
 attribute vec4 aSeed;       // hueMix, scale, phase, isVermilion
 
@@ -29,29 +30,54 @@ uniform mat4 projectionMatrix;
 uniform mat3 normalMatrix;
 uniform float uTime;
 uniform float uFunnelMix;
-uniform float uFunnelKeep;
-uniform vec4 uHeroBox;   // worldCenterX, worldCenterY, halfW, halfH at z=0
-uniform vec4 uFunnelBox; // worldCenterX, worldCenterY, halfW, halfH at z=0
+uniform float uFunnelProg; // continuous [0..1] across 5 funnel stages
+uniform vec4 uHeroBox;
+uniform vec4 uFunnelBox;
 
 varying vec3 vNormal;
 varying vec3 vViewDir;
 varying vec4 vSeed;
 varying float vFade;
+varying float vCensorDim;
 
 void main() {
-  float order = aFunnelAttr.w;
-  float activeFunnel = smoothstep(uFunnelKeep + 0.04, uFunnelKeep - 0.06, order);
-  float survival = mix(1.0, activeFunnel, 1.0);
-  vFade = survival;
+  float bucket = aFunnelAttr.w;
+  float survival = 1.0;
+  float censorDim = 0.0;
+  vec3 coneNorm = aFunnelAttr.xyz;
 
-  vec3 funnelPos = vec3(
-    uFunnelBox.x + aFunnelAttr.x * uFunnelBox.z,
-    uFunnelBox.y + aFunnelAttr.y * uFunnelBox.w,
-    aFunnelAttr.z * 0.42
+  // Stage 1 -> 2 (0.12 .. 0.32): undelivered orders drop away
+  if (bucket > 3.5) {
+    survival = 1.0 - smoothstep(0.12, 0.30, uFunnelProg);
+    coneNorm.y -= smoothstep(0.12, 0.30, uFunnelProg) * 0.28;
+  }
+  // Stage 2 -> 3 (0.34 .. 0.56): duplicate follow-up orders coalesce/merge into buyer beads
+  else if (bucket > 2.5) {
+    float mergeT = smoothstep(0.34, 0.54, uFunnelProg);
+    coneNorm = mix(coneNorm, aMergeTarget, mergeT);
+    survival = 1.0 - smoothstep(0.46, 0.57, uFunnelProg);
+  }
+  // Stage 3 -> 4 (0.56 .. 0.78): right-censored recent buyers dim into muted stone/hatch, then leave
+  else if (bucket > 1.5) {
+    censorDim = smoothstep(0.54, 0.68, uFunnelProg);
+    survival = 1.0 - smoothstep(0.76, 0.86, uFunnelProg) * 0.92;
+  }
+  // Stage 4 -> 5 (0.78 .. 0.96): non-returning eligible buyers clear to reveal 11 repeaters
+  else if (bucket > 0.5) {
+    float exitBias = aSeed.x * 0.08;
+    survival = 1.0 - smoothstep(0.76 + exitBias, 0.90 + exitBias, uFunnelProg);
+  }
+
+  vFade = survival;
+  vCensorDim = censorDim;
+
+  vec3 basePos = vec3(
+    uFunnelBox.x + coneNorm.x * uFunnelBox.z,
+    uFunnelBox.y + coneNorm.y * uFunnelBox.w,
+    coneNorm.z * 0.44
   );
 
-  vec3 basePos = funnelPos;
-  float waveAmp = 0.012;
+  float waveAmp = 0.011;
   float waveX = sin(uTime * 0.85 + aSeed.z * 6.283) * waveAmp;
   float waveY = cos(uTime * 0.70 + aSeed.z * 4.712 + basePos.x) * waveAmp;
   float waveZ = sin(uTime * 0.65 + aSeed.z * 3.141 + basePos.y) * waveAmp;
@@ -59,10 +85,11 @@ void main() {
   vec3 posCenter = basePos + vec3(waveX, waveY, waveZ);
 
   float stageHalf = min(uFunnelBox.z, uFunnelBox.w);
-  float beadUnit = clamp(stageHalf * 0.056, 0.024, 0.064);
+  float beadUnit = clamp(stageHalf * 0.056, 0.025, 0.066);
   float radScale = beadUnit * aSeed.y * (0.28 + 0.72 * survival);
   if (aSeed.w > 0.5) {
-    radScale *= 1.56;
+    float focusBoost = mix(1.45, 1.85, smoothstep(0.78, 0.95, uFunnelProg));
+    radScale *= focusBoost;
   }
 
   vec3 worldPos = posCenter + position * radScale;
@@ -81,38 +108,49 @@ uniform vec3 uInkBlack;
 uniform vec3 uCobalt;
 uniform vec3 uStone;
 uniform vec3 uVermilion;
+uniform vec3 uCream;
+uniform vec3 uMuted;
 uniform float uMasterAlpha;
 
 varying vec3 vNormal;
 varying vec3 vViewDir;
 varying vec4 vSeed;
 varying float vFade;
+varying float vCensorDim;
 
 ${GLSL_OKLAB_OUT}
 
 void main() {
-  if (vFade < 0.02 || uMasterAlpha < 0.01) discard;
+  if (vFade < 0.03 || uMasterAlpha < 0.01) discard;
   vec3 N = normalize(vNormal);
   vec3 V = normalize(vViewDir);
-  vec3 L = normalize(vec3(-0.35, 0.65, 0.92));
+  vec3 L = normalize(vec3(-0.42, 0.68, 0.88));
 
   float ndv = clamp(dot(N, V), 0.0, 1.0);
   float diff = clamp(dot(N, L) * 0.5 + 0.5, 0.0, 1.0);
 
-  // Matte Risograph ink pigment (zero specular plastic highlight)
   vec3 fillLab;
   if (vSeed.w > 0.5) {
     fillLab = uVermilion;
   } else {
-    fillLab = vSeed.x < 0.52 ? uCobalt : uStone;
+    fillLab = vSeed.x < 0.54 ? uCobalt : uStone;
   }
 
-  // Ultra-matte tactile paper grain & subtle shadow only (max 8% ink weight), plus 1px dark silhouette ring
-  vec3 matteLab = mix(fillLab, uInkBlack, (1.0 - diff) * 0.08);
-  float inkStroke = smoothstep(0.46, 0.34, ndv);
-  vec3 finalLab = mix(matteLab, uInkBlack, inkStroke);
+  // Right-censored Stage 4 buyers shift cleanly into hatched muted stone
+  if (vCensorDim > 0.05) {
+    float hatch = step(0.15, sin((gl_FragCoord.x + gl_FragCoord.y) * 1.15));
+    vec3 censoredLab = mix(uMuted, uStone, hatch * 0.55);
+    fillLab = mix(fillLab, censoredLab, vCensorDim);
+  }
 
-  gl_FragColor = vec4(oklab2srgb(finalLab), clamp(vFade * uMasterAlpha, 0.0, 1.0));
+  // Soft tactile matte clay/paper shading: warm cream rim key + soft shadowed edge to separate overlapping beads
+  vec3 litLab = mix(fillLab, uCream, pow(diff, 2.4) * 0.18);
+  vec3 matteLab = mix(litLab, uInkBlack, (1.0 - diff) * 0.16);
+  float rimShadow = smoothstep(0.50, 0.22, ndv) * 0.34;
+  vec3 finalLab = mix(matteLab, uInkBlack, rimShadow);
+
+  float alpha = vFade * uMasterAlpha * mix(1.0, 0.42, vCensorDim);
+  gl_FragColor = vec4(oklab2srgb(finalLab), clamp(alpha, 0.0, 1.0));
 }
 `;
 
@@ -217,6 +255,8 @@ export class SceneManager {
       uCobalt: { value: hexToOklabVec3(PALETTE.risoCobalt) },
       uStone: { value: hexToOklabVec3(PALETTE.paperStone) },
       uVermilion: { value: hexToOklabVec3(PALETTE.risoVermilion) },
+      uCream: { value: hexToOklabVec3(PALETTE.highlightCream) },
+      uMuted: { value: hexToOklabVec3(PALETTE.mutedStone) },
     };
   }
 
@@ -256,45 +296,68 @@ export class SceneManager {
 
     const pal = this._paletteUniforms();
 
-    // 1. Matte Risograph Instanced Bead Cluster / Funnel (1,000 desktop, 400 mobile)
+    // 1. Matte Risograph Instanced Bead Funnel (5 calibrated attrition buckets)
     const rand = mulberry32(this.claims.olist.c05_repeat_90d.repeaters);
     const total = this.maxPool;
     const heroArr = new Float32Array(total * 3);
     const funnelArr = new Float32Array(total * 4);
+    const mergeArr = new Float32Array(total * 3);
     const seedArr = new Float32Array(total * 4);
     this.offsetArr = new Float32Array(total * 3);
     this.velArr = new Float32Array(total * 3);
     this.heroNorm = heroArr;
 
-    const highlightCount = this.claims.olist.c05_repeat_90d.dots_in_thousand;
+    const highlightCount = Math.max(4, Math.round((this.claims.olist.c05_repeat_90d.dots_in_thousand / 1000) * total));
+    const undeliveredCount = Math.round((2971 / 99441) * total);
+    const dupMergeCount = Math.round((3120 / 99441) * total);
+    const censoredCount = Math.round((10848 / 99441) * total);
+
+    const bucket1Start = total - undeliveredCount; // bucket 4 = undelivered
+    const bucket2Start = bucket1Start - dupMergeCount; // bucket 3 = duplicate orders merged
+    const bucket3Start = bucket2Start - censoredCount; // bucket 2 = right-censored recent buyers
+
     for (let i = 0; i < total; i += 1) {
       const isV = i < highlightCount ? 1.0 : 0.0;
+      let roleBucket = 1.0; // retained eligible non-repeater
+      if (isV > 0.5) roleBucket = 0.0;
+      else if (i >= bucket1Start) roleBucket = 4.0;
+      else if (i >= bucket2Start) roleBucket = 3.0;
+      else if (i >= bucket3Start) roleBucket = 2.0;
 
-      // Normalized [-0.88..0.88] stage-box cluster; keep 11 vermilion repeaters toward front plane
       const a = i * 2.39996323;
       const r = isV ? 0.16 + Math.sqrt((i + 0.5) / highlightCount) * 0.42 : Math.sqrt((i + 0.5) / total) * 0.88;
       heroArr[i * 3] = Math.cos(a) * r + (rand() - 0.5) * 0.10;
       heroArr[i * 3 + 1] = Math.sin(a) * r + (rand() - 0.5) * 0.10;
       heroArr[i * 3 + 2] = isV ? 0.65 + rand() * 0.25 : (rand() - 0.5) * 0.7;
 
-      // Normalized [-0.88..0.88] inverted cone inside #funnel-bead-stage (11 vermilion at bottom tip)
-      const order = isV ? (i / highlightCount) * 0.011 : 0.012 + (i / total) * 0.988;
-      const coneW = 0.07 + Math.pow(order, 0.72) * 0.84;
+      // Distribute across subtle trapezoid funnel bands: repeaters at bottom apex, drops in upper/middle bands
+      const bandT = isV ? 0.02 + (i / highlightCount) * 0.07 : Math.min(0.98, 0.12 + ((i - highlightCount) / Math.max(1, total - highlightCount)) * 0.86);
+      const coneW = 0.09 + Math.pow(bandT, 0.76) * 0.82;
       const fAngle = rand() * Math.PI * 2;
-      funnelArr[i * 4] = Math.cos(fAngle) * coneW * (0.45 + 0.55 * rand());
-      funnelArr[i * 4 + 1] = (order - 0.5) * 1.66; // +0.83 top down to -0.83 tip
-      funnelArr[i * 4 + 2] = isV ? 0.65 : Math.sin(fAngle) * coneW * 0.55;
-      funnelArr[i * 4 + 3] = order;
+      const fx = Math.cos(fAngle) * coneW * (0.42 + 0.58 * rand());
+      const fy = (bandT - 0.5) * 1.66;
+      const fz = isV ? 0.65 : Math.sin(fAngle) * coneW * 0.52;
 
-      seedArr[i * 4] = rand(); // cobalt vs paper-stone split
-      seedArr[i * 4 + 1] = isV ? 1.15 + rand() * 0.22 : 0.78 + rand() * 0.45;
+      funnelArr[i * 4] = fx;
+      funnelArr[i * 4 + 1] = fy;
+      funnelArr[i * 4 + 2] = fz;
+      funnelArr[i * 4 + 3] = roleBucket;
+
+      // Duplicate order merge destination pulls gently inward/downward toward surviving buyer cluster
+      mergeArr[i * 3] = fx * 0.58;
+      mergeArr[i * 3 + 1] = Math.max(-0.55, fy - 0.22);
+      mergeArr[i * 3 + 2] = fz * 0.55;
+
+      seedArr[i * 4] = rand();
+      seedArr[i * 4 + 1] = isV ? 1.18 + rand() * 0.2 : 0.78 + rand() * 0.42;
       seedArr[i * 4 + 2] = rand();
       seedArr[i * 4 + 3] = isV;
     }
 
-    const sphereGeo = new Sphere(gl, { radius: 1.0, widthSegments: 8, heightSegments: 6 });
+    const sphereGeo = new Sphere(gl, { radius: 1.0, widthSegments: 10, heightSegments: 8 });
     sphereGeo.addAttribute('aHeroPos', { instanced: 1, size: 3, data: heroArr });
     sphereGeo.addAttribute('aFunnelAttr', { instanced: 1, size: 4, data: funnelArr });
+    sphereGeo.addAttribute('aMergeTarget', { instanced: 1, size: 3, data: mergeArr });
     sphereGeo.addAttribute('aOffset', { instanced: 1, size: 3, data: this.offsetArr });
     sphereGeo.addAttribute('aSeed', { instanced: 1, size: 4, data: seedArr });
     this.sphereGeo = sphereGeo;
@@ -308,7 +371,7 @@ export class SceneManager {
         ...pal,
         uTime: { value: 0 },
         uFunnelMix: { value: 0 },
-        uFunnelKeep: { value: 1.0 },
+        uFunnelProg: { value: 0.0 },
         uHeroBox: { value: this.heroWorldBox },
         uFunnelBox: { value: [0, 0, 1.8, 0.75] },
         uMasterAlpha: { value: 1.0 },
@@ -467,14 +530,7 @@ export class SceneManager {
     this.state.time += dt;
 
     const funnelProg = this.state.funnelProgress;
-    let keep = 1.0;
-    if (funnelProg < 0.33) {
-      keep = 1.0 - (funnelProg / 0.33) * 0.03;
-    } else if (funnelProg < 0.66) {
-      keep = 0.97 - ((funnelProg - 0.33) / 0.33) * 0.14;
-    } else {
-      keep = Math.max(0.011, 0.83 - ((funnelProg - 0.66) / 0.34) * 0.819);
-    }
+    const endFade = funnelProg > 0.96 ? Math.max(0.12, 1 - (funnelProg - 0.96) / 0.06) : 1.0;
 
     const camZ = 7.2 - this.state.funnelMix * 0.45 - funnelProg * this.state.funnelMix * 0.35;
     this.camera.position.set(0, 0, camZ);
@@ -495,11 +551,11 @@ export class SceneManager {
       this.renderer.render({ scene: this.ribbonMesh });
     }
 
-    const beadAlpha = Math.max(this.state.heroMix, this.state.funnelMix);
+    const beadAlpha = Math.max(this.state.heroMix, this.state.funnelMix) * endFade;
     if (beadAlpha > 0.02) {
       this.beadProgram.uniforms.uTime.value = this.state.time;
       this.beadProgram.uniforms.uFunnelMix.value = this.state.funnelMix;
-      this.beadProgram.uniforms.uFunnelKeep.value = keep;
+      this.beadProgram.uniforms.uFunnelProg.value = funnelProg;
       this.beadProgram.uniforms.uHeroBox.value = this.heroWorldBox;
       this.beadProgram.uniforms.uFunnelBox.value = funnelWorldBox;
       this.beadProgram.uniforms.uMasterAlpha.value = beadAlpha;

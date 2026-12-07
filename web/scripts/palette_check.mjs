@@ -98,6 +98,7 @@ function walkSourceFiles() {
   const candidates = [
     path.join(WEB_DIR, 'index.html'),
     path.join(WEB_DIR, 'vite.config.js'),
+    path.join(WEB_DIR, 'scripts', 'html_builders.mjs'),
   ];
   for (const c of candidates) {
     if (fs.existsSync(c)) files.push(c);

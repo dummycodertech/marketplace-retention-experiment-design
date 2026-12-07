@@ -6,6 +6,9 @@ import derived from './data/derived.json';
 import examplesData from './data/examples.json';
 import { HeroRibbonCanvas } from './canvas/HeroRibbonCanvas.js';
 import { SceneManager } from './webgl/SceneManager.js';
+import { initGlossaryAndSourcePopovers, initSectionIndexRail } from './components/editorialUi.js';
+import { initPeekingAndPowerExplorer } from './components/peekingSim.js';
+import { initFullLedgerSearch } from './components/methodsLedger.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -56,7 +59,7 @@ function initMenuDrawer() {
   });
 }
 
-// 2. Custom Cursor (14px ink ring -> 56px w/ mono label over CTAs, <=12px magnetic pull, disabled touch/reduced)
+// 2. Custom Cursor (desktop hover pointer only)
 function initCustomCursor() {
   const cursor = document.getElementById('custom-cursor');
   const label = document.getElementById('custom-cursor-label');
@@ -133,6 +136,7 @@ function initHeroInstrument() {
   const teleCensored = document.getElementById('tele-censored');
   const heroNum = document.getElementById('hero-num');
   const heroRateVal = document.getElementById('hero-rate-val');
+  const heroPer1kCap = document.getElementById('hero-per1k-cap');
   const wordmarkEl = document.getElementById('hero-wordmark');
 
   let currentDays = 90;
@@ -156,16 +160,20 @@ function initHeroInstrument() {
     }
 
     const datum = isPurch ? purch : winByDays.get(days) || winByDays.get(90);
+    const p1kKey = isPurch ? '90d_purchase' : `${days}d`;
+    const per1k = derived.per_1k_rates[p1kKey] || derived.per_1k_rates['90d'];
+
     if (leadEl) {
       leadEl.textContent = isPurch
-        ? `Under a purchase-date anchor, ${datum.repeaters_display} of ${datum.n_display} eligible buyers placed a second order within ninety days of purchase.`
-        : `Only ${datum.repeaters_display} of ${datum.n_display} eligible buyers placed a second order within ${dayWords[days] || days} days of delivery.`;
+        ? `Under a purchase-date anchor, ${datum.repeaters_display} of ${datum.n_display} eligible buyers placed a second order within ninety days of purchase (${per1k.phrase}).`
+        : `Olist is a Brazilian e-commerce dataset with ${claims.olist.c01_raw_orders.display} orders from 2016 to 2018. Out of ${datum.n_display} eligible buyers tracked for ${dayWords[days] || days} days after delivery, only ${datum.repeaters_display} placed a second order — ${per1k.phrase}.`;
     }
     if (teleEligible) teleEligible.textContent = datum.n_display;
     if (teleRepeaters) teleRepeaters.textContent = datum.repeaters_display;
     if (teleCensored) teleCensored.textContent = datum.censored_display;
     if (heroNum) heroNum.textContent = String(datum.dots_in_thousand);
     if (heroRateVal) heroRateVal.textContent = datum.rate_display;
+    if (heroPer1kCap) heroPer1kCap.textContent = per1k.phrase;
     if (wordmarkEl) wordmarkEl.setAttribute('aria-label', `${datum.dots_in_thousand} out of 1,000 repeat buyers`);
 
     heroCanvas.setTarget({
@@ -192,7 +200,7 @@ function initHeroInstrument() {
   return heroCanvas;
 }
 
-// 4. WebGL SceneManager for Chapters 2 & 3 (Funnel + Repeat Ribbon) synced with Lenis + GSAP ScrollTrigger
+// 4. WebGL SceneManager + ScrollTrigger Scenes
 function initWebGLAndScrollScenes(heroCanvas) {
   const canvas = document.getElementById('gl-canvas');
   const hero = document.getElementById('hero');
@@ -220,7 +228,7 @@ function initWebGLAndScrollScenes(heroCanvas) {
     });
   }
 
-  let funnelScrollProgress = REDUCED_MOTION ? 1 : 0;
+  let funnelScrollProgress = REDUCED_MOTION ? 0.94 : 0.04;
   let ribbonMorphVal = REDUCED_MOTION ? 1 : 0;
 
   function updateSceneLayout() {
@@ -236,8 +244,8 @@ function initWebGLAndScrollScenes(heroCanvas) {
     if (funnel && funnelStage) {
       const fr = funnel.getBoundingClientRect();
       const visibleH = Math.min(fr.bottom, vh) - Math.max(fr.top, 0);
-      funnelMix = clamp01(visibleH / (vh * 0.45));
-      if (fr.bottom < vh * 0.1 || fr.top > vh * 0.9) funnelMix = 0;
+      funnelMix = clamp01(visibleH / (vh * 0.42));
+      if (fr.bottom < vh * 0.08 || fr.top > vh * 0.92) funnelMix = 0;
       funnelRect = ndcRectForEl(funnelStage);
     }
 
@@ -261,35 +269,84 @@ function initWebGLAndScrollScenes(heroCanvas) {
     });
   }
 
-  // Pinned ScrollTrigger for Chapter 2 (Funnel)
-  if (funnel && !REDUCED_MOTION) {
+  // Chapter 2: 5-Stage Scrubbed Filter Funnel + Clickable Stage Cards + Tweened Counters
+  if (funnel) {
     const funnelHeading = document.getElementById('funnel-stage-heading');
-    const stageChips = Array.from(document.querySelectorAll('[data-funnel-stage]'));
+    const funnelCap = document.getElementById('funnel-stage-caption');
+    const funnelScale = document.getElementById('funnel-scale-note');
+    const funnelLive = document.getElementById('funnel-live-readout');
+    const stageBtns = Array.from(document.querySelectorAll('[data-funnel-stage]'));
     const stages = derived.funnel_stages;
-    const titles = stages.map((st) => `${st.count_display} ${st.short_title}`);
+    const STAGE_PROGS = [0.04, 0.25, 0.48, 0.70, 0.94];
+    const countProxy = { val: stages[0].count };
+    let activeStageIdx = -1;
 
-    const applyFunnelStage = (prog) => {
+    const applyFunnelStage = (prog, explicitIdx = null) => {
       funnelScrollProgress = prog;
-      const idx = Math.min(stages.length - 1, Math.floor(prog * stages.length));
-      if (funnelHeading && funnelHeading.textContent !== titles[idx]) {
-        funnelHeading.textContent = titles[idx];
+      const idx = explicitIdx !== null ? explicitIdx : Math.min(stages.length - 1, Math.floor(prog * stages.length));
+      const st = stages[idx];
+
+      if (idx !== activeStageIdx) {
+        activeStageIdx = idx;
+        if (funnelCap) funnelCap.textContent = st.caption;
+        if (funnelScale) funnelScale.textContent = st.scale_note;
+        if (funnelLive) {
+          const dropNote = st.drop_from_prev > 0 ? `(-${st.drop_display} narrowed)` : '(Baseline)';
+          funnelLive.textContent = `${st.count_display} ${st.unit} ${dropNote}`;
+        }
+
+        if (funnelHeading) {
+          if (REDUCED_MOTION) {
+            funnelHeading.textContent = `${st.count_display} ${st.short_title}`;
+          } else {
+            gsap.killTweensOf(countProxy);
+            gsap.to(countProxy, {
+              val: st.count,
+              duration: 0.35,
+              ease: 'power2.out',
+              onUpdate: () => {
+                funnelHeading.textContent = `${Math.round(countProxy.val).toLocaleString('en-US')} ${st.short_title}`;
+              },
+              onComplete: () => {
+                funnelHeading.textContent = `${st.count_display} ${st.short_title}`;
+              },
+            });
+          }
+        }
+
+        stageBtns.forEach((b, i) => {
+          const on = i === idx;
+          b.setAttribute('aria-pressed', on ? 'true' : 'false');
+          b.closest('.funnel-chip')?.classList.toggle('is-active', on);
+        });
       }
-      stageChips.forEach((c, i) => c.classList.toggle('is-active', i === idx));
+
       updateSceneLayout();
     };
 
-    applyFunnelStage(0);
-    ScrollTrigger.create({
-      trigger: funnel,
-      start: 'top top',
-      end: '+=1500',
-      pin: true,
-      scrub: 0.35,
-      onUpdate: (self) => applyFunnelStage(self.progress),
+    stageBtns.forEach((btn, i) => {
+      btn.addEventListener('click', () => {
+        const p = STAGE_PROGS[i] ?? 0.94;
+        applyFunnelStage(p, i);
+        sceneMgr.renderSingleFrame(0.016);
+      });
     });
+
+    applyFunnelStage(REDUCED_MOTION ? 0.94 : 0.04, REDUCED_MOTION ? 4 : 0);
+
+    if (!REDUCED_MOTION) {
+      ScrollTrigger.create({
+        trigger: funnel,
+        start: 'top 10%',
+        end: IS_TOUCH ? '+=820' : '+=1550',
+        pin: true,
+        scrub: 0.35,
+        onUpdate: (self) => applyFunnelStage(self.progress),
+      });
+    }
   }
 
-  // Chapter 3 (Repeat windows wave-ribbon -> trajectory)
+  // Chapter 3: Repeat windows wave-ribbon -> trajectory
   const repeatSec = document.getElementById('repeat-windows');
   if (repeatSec && !REDUCED_MOTION) {
     const axes = repeatSec.querySelector('.win-axes');
@@ -316,7 +373,7 @@ function initWebGLAndScrollScenes(heroCanvas) {
       .to(pts, { opacity: 1, duration: 0.4, stagger: 0.14 }, '-=0.2');
   }
 
-  // Chapter 4 (Hillstrom A/B bars + CIs + Holm p-values in Banknote Sage)
+  // Chapter 5: Hillstrom A/B bars + CIs (kept intact)
   const abPanel = document.getElementById('ab-chart-panel');
   if (abPanel && !REDUCED_MOTION) {
     const bars = abPanel.querySelectorAll('.ab-bar');
@@ -337,7 +394,7 @@ function initWebGLAndScrollScenes(heroCanvas) {
       .to(holms, { opacity: 1, y: 0, duration: 0.25, stagger: 0.06 }, '+=0.08');
   }
 
-  // Chapter 5 (Peeking simulation counter + proportional L1..L10 bar ramp in Inverted Press Black)
+  // Chapter 6: Peeking ladder animation
   const peekingEl = document.getElementById('peeking');
   if (peekingEl && !REDUCED_MOTION) {
     const counterEl = document.getElementById('peeking-counter');
@@ -374,7 +431,7 @@ function initWebGLAndScrollScenes(heroCanvas) {
       );
   }
 
-  // Chapter 6 (Ask the data cached typed prompt & SQL)
+  // Chapter 7: Ask the data cached example tabs
   const askSec = document.getElementById('ask-the-data');
   const qEl = document.getElementById('ask-q-typed');
   const sqlEl = document.getElementById('ask-sql-typed');
@@ -468,9 +525,9 @@ function initWebGLAndScrollScenes(heroCanvas) {
 
 initMenuDrawer();
 initCustomCursor();
-const demoLink = document.querySelector('#ask-the-data .rect-cta');
-if (demoLink && (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost')) {
-  demoLink.href = `http://${window.location.hostname}:8501`;
-}
+initGlossaryAndSourcePopovers(claims);
+initSectionIndexRail();
+initPeekingAndPowerExplorer(claims);
+initFullLedgerSearch(claims);
 const heroCanvas = initHeroInstrument();
 initWebGLAndScrollScenes(heroCanvas);
