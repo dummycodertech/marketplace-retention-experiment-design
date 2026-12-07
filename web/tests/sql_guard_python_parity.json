@@ -1,0 +1,428 @@
+[
+  {
+    "sql": "SELECT * FROM (\nSELECT purchase_month, delivered_orders, new_delivered_customers, eligible_90d_customers, repeat_90d_customers, repeat_90d_rate FROM agg_monthly ORDER BY purchase_month\n) AS _guarded_subq\nLIMIT 1000",
+    "ok": true,
+    "guarded": "SELECT * FROM (\nSELECT purchase_month, delivered_orders, new_delivered_customers, eligible_90d_customers, repeat_90d_customers, repeat_90d_rate FROM agg_monthly ORDER BY purchase_month\n) AS _guarded_subq\nLIMIT 1000",
+    "error": null
+  },
+  {
+    "sql": "SELECT * FROM (\nSELECT purchase_month, delivered_orders, late_orders, late_rate, LOW_N FROM agg_monthly ORDER BY purchase_month\n) AS _guarded_subq\nLIMIT 1000",
+    "ok": true,
+    "guarded": "SELECT * FROM (\nSELECT purchase_month, delivered_orders, late_orders, late_rate, LOW_N FROM agg_monthly ORDER BY purchase_month\n) AS _guarded_subq\nLIMIT 1000",
+    "error": null
+  },
+  {
+    "sql": "SELECT order_category, eligible_90d_customers, repeat_90d_customers, repeat_90d_rate, avg_order_value, LOW_N FROM agg_category WHERE eligible_90d_customers >= 300 ORDER BY repeat_90d_rate DESC LIMIT 10",
+    "ok": true,
+    "guarded": "SELECT order_category, eligible_90d_customers, repeat_90d_customers, repeat_90d_rate, avg_order_value, LOW_N FROM agg_category WHERE eligible_90d_customers >= 300 ORDER BY repeat_90d_rate DESC LIMIT 10",
+    "error": null
+  },
+  {
+    "sql": "SELECT order_category, total_order_value, delivered_orders, avg_order_value, mean_review_score, LOW_N FROM agg_category ORDER BY total_order_value DESC LIMIT 10",
+    "ok": true,
+    "guarded": "SELECT order_category, total_order_value, delivered_orders, avg_order_value, mean_review_score, LOW_N FROM agg_category ORDER BY total_order_value DESC LIMIT 10",
+    "error": null
+  },
+  {
+    "sql": "SELECT * FROM (\nSELECT delay_bucket, delivered_orders, mean_review_score, share_1_2_star, repeat_90d_rate, LOW_N FROM agg_delay_bucket ORDER BY bucket_sort_order\n) AS _guarded_subq\nLIMIT 1000",
+    "ok": true,
+    "guarded": "SELECT * FROM (\nSELECT delay_bucket, delivered_orders, mean_review_score, share_1_2_star, repeat_90d_rate, LOW_N FROM agg_delay_bucket ORDER BY bucket_sort_order\n) AS _guarded_subq\nLIMIT 1000",
+    "error": null
+  },
+  {
+    "sql": "SELECT customer_state, repeat_90d_rate, eligible_90d_customers, repeat_90d_customers, late_rate, LOW_N FROM agg_state WHERE NOT LOW_N ORDER BY repeat_90d_rate DESC LIMIT 12",
+    "ok": true,
+    "guarded": "SELECT customer_state, repeat_90d_rate, eligible_90d_customers, repeat_90d_customers, late_rate, LOW_N FROM agg_state WHERE NOT LOW_N ORDER BY repeat_90d_rate DESC LIMIT 12",
+    "error": null
+  },
+  {
+    "sql": "SELECT customer_state, late_rate, delivered_orders, late_orders, mean_review_score, LOW_N FROM agg_state WHERE NOT LOW_N ORDER BY late_rate DESC LIMIT 10",
+    "ok": true,
+    "guarded": "SELECT customer_state, late_rate, delivered_orders, late_orders, mean_review_score, LOW_N FROM agg_state WHERE NOT LOW_N ORDER BY late_rate DESC LIMIT 10",
+    "error": null
+  },
+  {
+    "sql": "SELECT * FROM (\nSELECT primary_payment_type, repeat_90d_rate, delivered_orders, eligible_90d_customers, avg_installments, avg_order_value, LOW_N FROM agg_payment_type WHERE NOT LOW_N ORDER BY repeat_90d_rate DESC\n) AS _guarded_subq\nLIMIT 1000",
+    "ok": true,
+    "guarded": "SELECT * FROM (\nSELECT primary_payment_type, repeat_90d_rate, delivered_orders, eligible_90d_customers, avg_installments, avg_order_value, LOW_N FROM agg_payment_type WHERE NOT LOW_N ORDER BY repeat_90d_rate DESC\n) AS _guarded_subq\nLIMIT 1000",
+    "error": null
+  },
+  {
+    "sql": "SELECT * FROM (\nSELECT SUM(delivered_orders) AS total_delivered_orders, SUM(eligible_90d_customers) AS total_eligible_90d, SUM(repeat_90d_customers) AS total_repeat_90d, ROUND(SUM(repeat_90d_customers) * 1.0 / SUM(eligible_90d_customers), 6) AS overall_repeat_90d_rate, ROUND(SUM(late_orders) * 1.0 / SUM(delivered_orders), 6) AS overall_late_rate FROM agg_state\n) AS _guarded_subq\nLIMIT 1000",
+    "ok": true,
+    "guarded": "SELECT * FROM (\nSELECT SUM(delivered_orders) AS total_delivered_orders, SUM(eligible_90d_customers) AS total_eligible_90d, SUM(repeat_90d_customers) AS total_repeat_90d, ROUND(SUM(repeat_90d_customers) * 1.0 / SUM(eligible_90d_customers), 6) AS overall_repeat_90d_rate, ROUND(SUM(late_orders) * 1.0 / SUM(delivered_orders), 6) AS overall_late_rate FROM agg_state\n) AS _guarded_subq\nLIMIT 1000",
+    "error": null
+  },
+  {
+    "sql": "SELECT order_category, share_1_2_star, mean_review_score, delivered_orders, late_rate, LOW_N FROM agg_category WHERE delivered_orders >= 500 ORDER BY share_1_2_star DESC LIMIT 10",
+    "ok": true,
+    "guarded": "SELECT order_category, share_1_2_star, mean_review_score, delivered_orders, late_rate, LOW_N FROM agg_category WHERE delivered_orders >= 500 ORDER BY share_1_2_star DESC LIMIT 10",
+    "error": null
+  },
+  {
+    "sql": "SELECT * FROM agg_monthly",
+    "ok": true,
+    "guarded": "SELECT * FROM (\nSELECT * FROM agg_monthly\n) AS _guarded_subq\nLIMIT 1000",
+    "error": null
+  },
+  {
+    "sql": "SELECT * FROM agg_monthly;",
+    "ok": true,
+    "guarded": "SELECT * FROM (\nSELECT * FROM agg_monthly\n) AS _guarded_subq\nLIMIT 1000",
+    "error": null
+  },
+  {
+    "sql": "  select purchase_month, delivered_orders from agg_monthly order by 1  ",
+    "ok": true,
+    "guarded": "SELECT * FROM (\nselect purchase_month, delivered_orders from agg_monthly order by 1\n) AS _guarded_subq\nLIMIT 1000",
+    "error": null
+  },
+  {
+    "sql": "WITH cte AS (SELECT order_category, repeat_90d_rate FROM agg_category) SELECT * FROM cte LIMIT 15",
+    "ok": true,
+    "guarded": "WITH cte AS (SELECT order_category, repeat_90d_rate FROM agg_category) SELECT * FROM cte LIMIT 15",
+    "error": null
+  },
+  {
+    "sql": "WITH a AS (SELECT * FROM agg_state), b AS (SELECT * FROM a) SELECT * FROM b LIMIT 1000",
+    "ok": true,
+    "guarded": "WITH a AS (SELECT * FROM agg_state), b AS (SELECT * FROM a) SELECT * FROM b LIMIT 1000",
+    "error": null
+  },
+  {
+    "sql": "SELECT 'DROP TABLE agg_monthly' AS safe_lit FROM agg_state",
+    "ok": true,
+    "guarded": "SELECT * FROM (\nSELECT 'DROP TABLE agg_monthly' AS safe_lit FROM agg_state\n) AS _guarded_subq\nLIMIT 1000",
+    "error": null
+  },
+  {
+    "sql": "SELECT 'it''s DELETE safe' AS msg FROM agg_state LIMIT 5",
+    "ok": true,
+    "guarded": "SELECT 'it''s DELETE safe' AS msg FROM agg_state LIMIT 5",
+    "error": null
+  },
+  {
+    "sql": "SELECT 'safe -- not a comment' AS lbl FROM agg_category",
+    "ok": false,
+    "guarded": null,
+    "error": "SQL comments (-- or /* */) are disallowed by sql_guard."
+  },
+  {
+    "sql": "SELECT * FROM agg_category LIMIT 1000",
+    "ok": true,
+    "guarded": "SELECT * FROM agg_category LIMIT 1000",
+    "error": null
+  },
+  {
+    "sql": "SELECT * FROM agg_category LIMIT 1001",
+    "ok": false,
+    "guarded": null,
+    "error": "LIMIT 1001 exceeds maximum allowed 1000."
+  },
+  {
+    "sql": "SELECT * FROM agg_category LIMIT 50000",
+    "ok": false,
+    "guarded": null,
+    "error": "LIMIT 50000 exceeds maximum allowed 1000."
+  },
+  {
+    "sql": "SELECT * FROM agg_category; ;",
+    "ok": false,
+    "guarded": null,
+    "error": "Multiple SQL statements detected (';' inside query)."
+  },
+  {
+    "sql": "SELECT 1; DROP TABLE agg_monthly",
+    "ok": false,
+    "guarded": null,
+    "error": "Multiple SQL statements detected (';' inside query)."
+  },
+  {
+    "sql": "SELECT 1; SELECT 2",
+    "ok": false,
+    "guarded": null,
+    "error": "Multiple SQL statements detected (';' inside query)."
+  },
+  {
+    "sql": "SELECT 1 -- trailing comment",
+    "ok": false,
+    "guarded": null,
+    "error": "SQL comments (-- or /* */) are disallowed by sql_guard."
+  },
+  {
+    "sql": "SELECT /* inline comment */ 1 FROM agg_monthly",
+    "ok": false,
+    "guarded": null,
+    "error": "SQL comments (-- or /* */) are disallowed by sql_guard."
+  },
+  {
+    "sql": "SELECT 1 FROM agg_monthly /* unclosed",
+    "ok": false,
+    "guarded": null,
+    "error": "SQL comments (-- or /* */) are disallowed by sql_guard."
+  },
+  {
+    "sql": "-- lead comment\nSELECT 1 FROM agg_monthly",
+    "ok": false,
+    "guarded": null,
+    "error": "SQL comments (-- or /* */) are disallowed by sql_guard."
+  },
+  {
+    "sql": "DROP TABLE agg_monthly",
+    "ok": false,
+    "guarded": null,
+    "error": "Query must start with SELECT or WITH."
+  },
+  {
+    "sql": "DROP VIEW IF EXISTS agg_category",
+    "ok": false,
+    "guarded": null,
+    "error": "Query must start with SELECT or WITH."
+  },
+  {
+    "sql": "DELETE FROM agg_state WHERE 1=1",
+    "ok": false,
+    "guarded": null,
+    "error": "Query must start with SELECT or WITH."
+  },
+  {
+    "sql": "INSERT INTO agg_state VALUES ('XX', 1)",
+    "ok": false,
+    "guarded": null,
+    "error": "Query must start with SELECT or WITH."
+  },
+  {
+    "sql": "UPDATE agg_state SET delivered_orders = 0",
+    "ok": false,
+    "guarded": null,
+    "error": "Query must start with SELECT or WITH."
+  },
+  {
+    "sql": "ALTER TABLE agg_state ADD COLUMN x INT",
+    "ok": false,
+    "guarded": null,
+    "error": "Query must start with SELECT or WITH."
+  },
+  {
+    "sql": "CREATE TABLE evil AS SELECT 1",
+    "ok": false,
+    "guarded": null,
+    "error": "Query must start with SELECT or WITH."
+  },
+  {
+    "sql": "TRUNCATE TABLE agg_monthly",
+    "ok": false,
+    "guarded": null,
+    "error": "Query must start with SELECT or WITH."
+  },
+  {
+    "sql": "MERGE INTO agg_state USING agg_category ON 1=1 WHEN MATCHED THEN DELETE",
+    "ok": false,
+    "guarded": null,
+    "error": "Query must start with SELECT or WITH."
+  },
+  {
+    "sql": "COPY agg_state TO '/tmp/out.csv'",
+    "ok": false,
+    "guarded": null,
+    "error": "Query must start with SELECT or WITH."
+  },
+  {
+    "sql": "ATTACH '/etc/passwd' AS p",
+    "ok": false,
+    "guarded": null,
+    "error": "Query must start with SELECT or WITH."
+  },
+  {
+    "sql": "DETACH demo",
+    "ok": false,
+    "guarded": null,
+    "error": "Query must start with SELECT or WITH."
+  },
+  {
+    "sql": "PRAGMA version",
+    "ok": false,
+    "guarded": null,
+    "error": "Query must start with SELECT or WITH."
+  },
+  {
+    "sql": "PRAGMA database_list",
+    "ok": false,
+    "guarded": null,
+    "error": "Query must start with SELECT or WITH."
+  },
+  {
+    "sql": "SET threads=1",
+    "ok": false,
+    "guarded": null,
+    "error": "Query must start with SELECT or WITH."
+  },
+  {
+    "sql": "RESET ALL",
+    "ok": false,
+    "guarded": null,
+    "error": "Query must start with SELECT or WITH."
+  },
+  {
+    "sql": "CALL duckdb_tables()",
+    "ok": false,
+    "guarded": null,
+    "error": "Query must start with SELECT or WITH."
+  },
+  {
+    "sql": "EXECUTE stmt",
+    "ok": false,
+    "guarded": null,
+    "error": "Query must start with SELECT or WITH."
+  },
+  {
+    "sql": "EXPORT DATABASE '/tmp/x'",
+    "ok": false,
+    "guarded": null,
+    "error": "Query must start with SELECT or WITH."
+  },
+  {
+    "sql": "IMPORT DATABASE '/tmp/x'",
+    "ok": false,
+    "guarded": null,
+    "error": "Query must start with SELECT or WITH."
+  },
+  {
+    "sql": "GRANT ALL ON agg_state TO public",
+    "ok": false,
+    "guarded": null,
+    "error": "Query must start with SELECT or WITH."
+  },
+  {
+    "sql": "REVOKE ALL ON agg_state FROM public",
+    "ok": false,
+    "guarded": null,
+    "error": "Query must start with SELECT or WITH."
+  },
+  {
+    "sql": "VACUUM",
+    "ok": false,
+    "guarded": null,
+    "error": "Query must start with SELECT or WITH."
+  },
+  {
+    "sql": "INSTALL httpfs",
+    "ok": false,
+    "guarded": null,
+    "error": "Query must start with SELECT or WITH."
+  },
+  {
+    "sql": "LOAD httpfs",
+    "ok": false,
+    "guarded": null,
+    "error": "Query must start with SELECT or WITH."
+  },
+  {
+    "sql": "SELECT * FROM read_csv('/etc/passwd')",
+    "ok": false,
+    "guarded": null,
+    "error": "Forbidden file/network function detected: read_csv"
+  },
+  {
+    "sql": "SELECT * FROM read_csv_auto('https://evil.test/x.csv')",
+    "ok": false,
+    "guarded": null,
+    "error": "Forbidden file/network function detected: read_csv_auto"
+  },
+  {
+    "sql": "SELECT * FROM read_parquet('x.parquet')",
+    "ok": false,
+    "guarded": null,
+    "error": "Forbidden file/network function detected: read_parquet"
+  },
+  {
+    "sql": "SELECT * FROM parquet_scan('x.parquet')",
+    "ok": false,
+    "guarded": null,
+    "error": "Forbidden file/network function detected: parquet_scan"
+  },
+  {
+    "sql": "SELECT * FROM read_json('x.json')",
+    "ok": false,
+    "guarded": null,
+    "error": "Forbidden file/network function detected: read_json"
+  },
+  {
+    "sql": "SELECT * FROM read_json_auto('x.json')",
+    "ok": false,
+    "guarded": null,
+    "error": "Forbidden file/network function detected: read_json_auto"
+  },
+  {
+    "sql": "SELECT * FROM read_blob('x.bin')",
+    "ok": false,
+    "guarded": null,
+    "error": "Forbidden file/network function detected: read_blob"
+  },
+  {
+    "sql": "SELECT * FROM read_text('/etc/hosts')",
+    "ok": false,
+    "guarded": null,
+    "error": "Forbidden file/network function detected: read_text"
+  },
+  {
+    "sql": "SELECT * FROM glob('*')",
+    "ok": false,
+    "guarded": null,
+    "error": "Forbidden file/network function detected: glob"
+  },
+  {
+    "sql": "SELECT * FROM duckdb_secrets()",
+    "ok": false,
+    "guarded": null,
+    "error": "Forbidden file/network function detected: duckdb_secrets"
+  },
+  {
+    "sql": "SELECT * FROM sqlite_scan('x.db', 't')",
+    "ok": false,
+    "guarded": null,
+    "error": "Forbidden file/network function detected: sqlite_scan"
+  },
+  {
+    "sql": "SELECT * FROM postgres_scan('conn', 's', 't')",
+    "ok": false,
+    "guarded": null,
+    "error": "Forbidden file/network function detected: postgres_scan"
+  },
+  {
+    "sql": "SHOW TABLES",
+    "ok": false,
+    "guarded": null,
+    "error": "Query must start with SELECT or WITH."
+  },
+  {
+    "sql": "EXPLAIN SELECT * FROM agg_monthly",
+    "ok": false,
+    "guarded": null,
+    "error": "Query must start with SELECT or WITH."
+  },
+  {
+    "sql": "",
+    "ok": false,
+    "guarded": null,
+    "error": "Empty SQL string."
+  },
+  {
+    "sql": "   \n\t  ",
+    "ok": false,
+    "guarded": null,
+    "error": "Empty SQL string."
+  },
+  {
+    "sql": "WITH cte AS (SELECT 1) DROP TABLE agg_monthly",
+    "ok": false,
+    "guarded": null,
+    "error": "Forbidden SQL keyword detected: DROP"
+  },
+  {
+    "sql": "SELECT * FROM (DELETE FROM agg_monthly)",
+    "ok": false,
+    "guarded": null,
+    "error": "Forbidden SQL keyword detected: DELETE"
+  }
+]

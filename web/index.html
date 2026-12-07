@@ -610,47 +610,76 @@
       </section>
 
       <!-- =================================================================
-           CHAPTER 7 / ASK THE DATA (Phase 4 DuckDB-WASM + Live Groq host)
+           CHAPTER 7 / ASK THE DATA (In-Browser DuckDB-WASM + Live Groq /api/llm)
            ================================================================= -->
       <section id="ask-the-data" class="section-band stock-bone">
         <div class="container">
           <p class="eyebrow mono">ASK THE DATA</p>
           <h2 class="section-heading">
-            <span class="split-wrap"><span class="split-line">Ask questions over aggregated tables,</span></span>
-            <span class="split-wrap"><span class="split-line">verified directly inside your browser.</span></span>
+            <span class="split-wrap"><span class="split-line">Ask questions over the aggregated views —</span></span>
+            <span class="split-wrap"><span class="split-line">guarded and executed right in your browser.</span></span>
           </h2>
 
-          <div class="ask-grid">
-            <div class="panel ask-terminal has-crops">
-              <i class="crop c-tl" aria-hidden="true"></i>
-              <i class="crop c-tr" aria-hidden="true"></i>
-              <i class="crop c-bl" aria-hidden="true"></i>
-              <i class="crop c-br" aria-hidden="true"></i>
-              <div class="ask-term-top">
-                <span class="badge-vermilion-outline">{{ASK_DEFAULT_BADGE}}</span>
-                <div class="ask-tabs" role="tablist" aria-label="Cached SQL examples">
-                  {{ASK_TABS_HTML}}
-                </div>
+          <div class="panel ask-terminal has-crops">
+            <i class="crop c-tl" aria-hidden="true"></i>
+            <i class="crop c-tr" aria-hidden="true"></i>
+            <i class="crop c-bl" aria-hidden="true"></i>
+            <i class="crop c-br" aria-hidden="true"></i>
+
+            <div class="ask-term-top">
+              <span class="badge-vermilion-outline" id="ask-mode-badge">{{ASK_DEFAULT_BADGE}}</span>
+              <span class="ask-session-note" id="ask-session-note">Pre-computed examples execute offline inside browser DuckDB-WASM.</span>
+            </div>
+
+            <form id="ask-live-form" class="ask-form" novalidate>
+              <label for="ask-question-input" class="term-lbl">Ask a plain-English question (runs SQL in browser DuckDB against 5 aggregated views):</label>
+              <div class="ask-form-row">
+                <input
+                  id="ask-question-input"
+                  type="text"
+                  maxlength="300"
+                  placeholder="e.g. Which states have the highest late delivery rate?"
+                  autocomplete="off"
+                />
+                <button type="submit" id="ask-submit-btn" class="ask-submit-btn" data-cursor-label="RUN">Ask</button>
+              </div>
+              <div class="ask-form-meta">
+                <span>Allowed views: <code>agg_monthly</code>, <code>agg_category</code>, <code>agg_state</code>, <code>agg_payment_type</code>, <code>agg_delay_bucket</code></span>
+                <span id="ask-char-count" class="num-tabular">0 / 300</span>
+              </div>
+            </form>
+
+            <div class="ask-examples-wrap">
+              <span class="term-lbl">Pre-computed verified examples (0 API calls, instant local DuckDB execution)</span>
+              <div class="ask-tabs" role="tablist" aria-label="Cached SQL examples">
+                {{ASK_TABS_HTML}}
+              </div>
+            </div>
+
+            <div id="ask-status-banner" class="ask-status-banner" role="status" aria-live="polite" hidden></div>
+
+            <div class="ask-split-io">
+              <div class="ask-code-col">
+                <p class="term-lbl">Question</p>
+                <p class="term-question" id="ask-q-typed">{{ASK_DEFAULT_Q}}</p>
+
+                <p class="term-lbl">Guarded read-only DuckDB SQL</p>
+                <pre class="term-sql mono"><code id="ask-sql-typed">{{ASK_DEFAULT_SQL}}</code></pre>
               </div>
 
-              <p class="term-lbl">Question</p>
-              <p class="term-question"><span id="ask-q-typed">{{ASK_DEFAULT_Q}}</span><span class="blink-cursor" aria-hidden="true">|</span></p>
-
-              <p class="term-lbl">Read-only DuckDB SQL</p>
-              <pre class="term-sql mono"><code id="ask-sql-typed">{{ASK_DEFAULT_SQL}}</code><span class="blink-cursor mono" aria-hidden="true">_</span></pre>
-
-              <p class="table-footnote">
-                Offline evaluation <button type="button" class="cite-badge" data-claim="C26" aria-expanded="false">src</button>: on 30 benchmark questions, schema + metric rules scored {{C26_AI_B_PCT}} ({{C26_AI_B_CNT}}) vs. {{C26_AI_A_PCT}} ({{C26_AI_A_CNT}}) schema-only — an encouraging gap that is not yet statistically conclusive (<var class="stat-sym">p</var> = {{C26_MCNEMAR_P}}, McNemar exact). No keys in frontend code.
-              </p>
+              <div class="ask-result-col">
+                <p class="term-lbl">Executed query result</p>
+                <svg id="ask-result-svg" class="archival-svg ask-result-svg" role="img" aria-label="Chart of returned query rows" hidden></svg>
+                <div id="ask-result-table-wrap" class="ask-result-table-wrap"></div>
+              </div>
             </div>
 
-            <div class="ask-side-card panel">
-              <h3 class="panel-title">In-browser query workbench</h3>
-              <p class="ask-side-copy">
-                The pre-computed queries run locally without making an API call. Live natural-language DuckDB-WASM execution connects in the next build milestone.
-              </p>
-              <a class="btn-link" href="#methods">Inspect verified SQL governance rules</a>
-            </div>
+            <p class="table-footnote">
+              Offline evaluation <button type="button" class="cite-badge" data-claim="C26" aria-expanded="false">src</button>: on 30 test questions, schema + metric rules scored {{C26_AI_B_PCT}} ({{C26_AI_B_CNT}}) vs. {{C26_AI_A_PCT}} ({{C26_AI_A_CNT}}) schema-only — encouraging, though too small for statistical certainty (<var class="stat-sym">p</var> = {{C26_MCNEMAR_P}}, McNemar exact).
+            </p>
+            <p class="ask-privacy-note">
+              No database credentials exist in your browser: the 5 summary tables execute locally in DuckDB-WASM. When you submit a custom question, only your text prompt and server schema rules are sent to Groq via the stateless <code>/api/llm</code> proxy (Groq free tier may briefly log prompts under its terms; avoid entering sensitive info).
+            </p>
           </div>
         </div>
       </section>

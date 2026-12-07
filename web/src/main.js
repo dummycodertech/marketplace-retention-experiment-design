@@ -9,6 +9,7 @@ import { SceneManager } from './webgl/SceneManager.js';
 import { initGlossaryAndSourcePopovers, initSectionIndexRail } from './components/editorialUi.js';
 import { initPeekingAndPowerExplorer } from './components/peekingSim.js';
 import { initFullLedgerSearch } from './components/methodsLedger.js';
+import { initAskWorkbench } from './components/askWorkbench.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -431,62 +432,8 @@ function initWebGLAndScrollScenes(heroCanvas) {
       );
   }
 
-  // Chapter 7: Ask the data cached example tabs
-  const askSec = document.getElementById('ask-the-data');
-  const qEl = document.getElementById('ask-q-typed');
-  const sqlEl = document.getElementById('ask-sql-typed');
-  const tabs = Array.from(document.querySelectorAll('.ex-tab'));
-  if (askSec && qEl && sqlEl && tabs.length) {
-    const examples = examplesData.examples.filter((e) => ['EX03', 'EX05', 'EX08'].includes(e.id));
-    let timers = [];
-    const clearT = () => {
-      timers.forEach((id) => clearTimeout(id));
-      timers = [];
-    };
-    const showEx = (idx, animate) => {
-      clearT();
-      tabs.forEach((b, i) => {
-        b.classList.toggle('is-active', i === idx);
-        b.setAttribute('aria-selected', i === idx ? 'true' : 'false');
-      });
-      const ex = examples[idx];
-      const fullQ = ex.question;
-      const fullSql = ex.sql
-        .replace(/^SELECT \* FROM \(\n/, '')
-        .replace(/\n\) AS _guarded_subq\nLIMIT \d+$/, '')
-        .replace(/\s+(FROM|WHERE|ORDER BY|LIMIT)\s+/g, '\n$1 ');
-      if (!animate || REDUCED_MOTION) {
-        qEl.textContent = fullQ;
-        sqlEl.textContent = fullSql;
-        return;
-      }
-      qEl.textContent = '';
-      sqlEl.textContent = '';
-      let qi = 0;
-      const typeQ = () => {
-        qi += 2;
-        qEl.textContent = fullQ.slice(0, qi);
-        if (qi < fullQ.length) timers.push(setTimeout(typeQ, 16));
-        else typeSql();
-      };
-      let si = 0;
-      const typeSql = () => {
-        si += 4;
-        sqlEl.textContent = fullSql.slice(0, si);
-        if (si < fullSql.length) timers.push(setTimeout(typeSql, 12));
-      };
-      typeQ();
-    };
-    tabs.forEach((b, i) => b.addEventListener('click', () => showEx(i, !REDUCED_MOTION)));
-    if (!REDUCED_MOTION) {
-      ScrollTrigger.create({
-        trigger: askSec,
-        start: 'top 76%',
-        once: true,
-        onEnter: () => showEx(0, true),
-      });
-    }
-  }
+  // Chapter 7: Ask the data initialized via askWorkbench.js (lazy DuckDB-WASM + Live /api/llm)
+  initAskWorkbench(examplesData);
 
   // Section headings line-split rise on enter
   if (!REDUCED_MOTION) {

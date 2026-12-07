@@ -37,7 +37,7 @@ function injectClaimsHtmlPlugin() {
       const examplesData = JSON.parse(fs.readFileSync(EXAMPLES_PATH, 'utf8'));
       const config = JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf8'));
 
-      const askPreview = examplesData.examples.filter((e) => ['EX03', 'EX05', 'EX08'].includes(e.id));
+      const askPreview = examplesData.examples;
       const firstEx = askPreview[0];
       const earlyBucket = claims.olist.c11_delay_buckets.find((b) => b.bucket === 'early');
       const d8Bucket = claims.olist.c11_delay_buckets.find((b) => b.bucket === '8+ days late');
@@ -211,8 +211,37 @@ function preloadAboveFoldFontsPlugin() {
   };
 }
 
+function localDevApiMiddlewarePlugin() {
+  return {
+    name: 'local-dev-api-llm',
+    apply: 'serve',
+    configureServer(server) {
+      server.middlewares.use('/api/llm', async (req, res, next) => {
+        try {
+          // Load repo-root .env only inside local dev Node process (never bundled into client)
+          const envPath = path.resolve(__dirname, '..', '.env');
+          if (fs.existsSync(envPath)) {
+            for (const line of fs.readFileSync(envPath, 'utf8').split(/\r?\n/)) {
+              const idx = line.indexOf('=');
+              if (idx > 0 && !line.trimStart().startsWith('#')) {
+                const k = line.slice(0, idx).trim();
+                const v = line.slice(idx + 1).trim().replace(/^["']|["']$/g, '');
+                if (!process.env[k]) process.env[k] = v;
+              }
+            }
+          }
+          const mod = await import('../api/llm.js');
+          await mod.default(req, res);
+        } catch (err) {
+          next(err);
+        }
+      });
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [injectClaimsHtmlPlugin(), preloadAboveFoldFontsPlugin()],
+  plugins: [injectClaimsHtmlPlugin(), preloadAboveFoldFontsPlugin(), localDevApiMiddlewarePlugin()],
   build: {
     target: 'es2022',
     cssMinify: true,
