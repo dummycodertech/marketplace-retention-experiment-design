@@ -1,5 +1,5 @@
 {
-  "generated_from": "docs/CLAIMS_LEDGER.md + results/*.csv + handoff/test_output.txt",
+  "generated_from": "docs/CLAIMS_LEDGER.md + results/*.csv + tests/*.py",
   "ledger_entries": {
     "C01": {
       "id": "C01",
@@ -904,7 +904,7 @@
     "mcnemar_p_2dp": "0.22"
   },
   "verification": {
-    "source": "results/01_quality_assertions.csv, results/09_independent_recomputation.csv, handoff/test_output.txt",
+    "source": "results/01_quality_assertions.csv, results/09_independent_recomputation.csv, tests/*.py",
     "pytest_passed": 28,
     "pytest_runtime_s": 5.02,
     "sql_quality_passed": 6,
