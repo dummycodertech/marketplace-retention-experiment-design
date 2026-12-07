@@ -4,14 +4,18 @@ import Lenis from 'lenis';
 import claims from './data/claims.json';
 import derived from './data/derived.json';
 import examplesData from './data/examples.json';
+import siteConfig from './config.json';
 import { HeroRibbonCanvas } from './canvas/HeroRibbonCanvas.js';
 import { SceneManager } from './webgl/SceneManager.js';
+import { buildPrecomputedFunnelEnsemble, TRANSITION_SPAN } from './funnel/funnelModel.js';
+import { createFunnelOverlayController, getStageAriaLabel, sentenceCaseStageTitle } from './funnel/funnelView.js';
 import { initGlossaryAndSourcePopovers, initSectionIndexRail } from './components/editorialUi.js';
 import { initPeekingAndPowerExplorer } from './components/peekingSim.js';
 import { initFullLedgerSearch } from './components/methodsLedger.js';
 import { initAskWorkbench } from './components/askWorkbench.js';
 
 gsap.registerPlugin(ScrollTrigger);
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const IS_TOUCH = window.matchMedia('(pointer: coarse)').matches;
@@ -207,14 +211,26 @@ function initWebGLAndScrollScenes(heroCanvas) {
   const canvas = document.getElementById('gl-canvas');
   const hero = document.getElementById('hero');
   const funnel = document.getElementById('funnel');
+  const funnelPinArea = document.getElementById('funnel-pin-area');
   const funnelStage = document.getElementById('funnel-bead-stage');
   const ribbonPanel = document.querySelector('#repeat-windows .ribbon-stage');
   const progressBar = document.querySelector('.scroll-progress-bar');
 
-  const sceneMgr = new SceneManager(canvas, claims, {
+  const isShortViewport = () => window.innerHeight < 640;
+  let webglAvailable = false;
+
+  const sceneMgr = new SceneManager(canvas, claims, derived, {
     reducedMotion: REDUCED_MOTION,
-    onReady: () => document.documentElement.classList.add('has-webgl'),
-    onFail: () => document.documentElement.classList.add('no-webgl'),
+    desktopMaxBeads: siteConfig.funnel?.desktopMaxBeads || 1000,
+    mobileMaxBeads: siteConfig.funnel?.desktopMaxBeads || 1000,
+    onReady: () => {
+      webglAvailable = true;
+      document.documentElement.classList.add('has-webgl');
+    },
+    onFail: () => {
+      webglAvailable = false;
+      document.documentElement.classList.add('no-webgl');
+    },
   });
 
   if (progressBar) {
@@ -230,8 +246,16 @@ function initWebGLAndScrollScenes(heroCanvas) {
     });
   }
 
-  let funnelScrollProgress = REDUCED_MOTION ? 0.94 : 0.04;
+  let funnelScrollProgress = REDUCED_MOTION ? 1.0 : 0.0;
   let ribbonMorphVal = REDUCED_MOTION ? 1 : 0;
+  let funnelOverlay = null;
+  let funnelTrigger = null;
+
+  function syncShortViewportState() {
+    const unpinned = REDUCED_MOTION || isShortViewport();
+    document.documentElement.classList.toggle('funnel-unpinned-mode', unpinned);
+    return unpinned;
+  }
 
   function updateSceneLayout() {
     const vh = Math.max(1, window.innerHeight);
@@ -241,14 +265,18 @@ function initWebGLAndScrollScenes(heroCanvas) {
       heroCanvas.setOffscreen(hr.bottom < 0);
     }
 
+    const unpinned = syncShortViewportState();
+
     let funnelMix = 0;
-    let funnelRect = [-0.85, -0.45, 1.7, 0.7];
-    if (funnel && funnelStage) {
-      const fr = funnel.getBoundingClientRect();
-      const visibleH = Math.min(fr.bottom, vh) - Math.max(fr.top, 0);
-      funnelMix = clamp01(visibleH / (vh * 0.42));
-      if (fr.bottom < vh * 0.08 || fr.top > vh * 0.92) funnelMix = 0;
-      funnelRect = ndcRectForEl(funnelStage);
+    let funnelDomRect = [0, 0, 800, 440];
+    if (funnelStage) {
+      const fr = funnelStage.getBoundingClientRect();
+      funnelDomRect = [fr.left, fr.top, fr.width, fr.height];
+      if (webglAvailable && !unpinned && fr.width > 40 && fr.height > 40) {
+        const visibleH = Math.min(fr.bottom, vh) - Math.max(fr.top, 0);
+        funnelMix = clamp01(visibleH / Math.min(fr.height * 0.45, vh * 0.24));
+        if (fr.bottom < 16 || fr.top > vh - 16) funnelMix = 0;
+      }
     }
 
     let ribbonAlpha = 0;
@@ -261,56 +289,98 @@ function initWebGLAndScrollScenes(heroCanvas) {
     }
 
     sceneMgr.setSceneParams({
-      heroMix: 0,
       funnelMix,
       funnelProgress: funnelScrollProgress,
-      funnelRect,
+      funnelDomRect,
       ribbonAlpha,
       ribbonMorph: ribbonMorphVal,
       ribbonRect,
     });
   }
 
-  // Chapter 2: 5-Stage Scrubbed Filter Funnel + Clickable Stage Cards + Tweened Counters
-  if (funnel) {
+  // Chapter 2: 5-Stage Scrubbed Filter Funnel + Aligned Markers + Compact Stage Rail
+  if (funnel && funnelPinArea && funnelStage) {
     const funnelHeading = document.getElementById('funnel-stage-heading');
     const funnelCap = document.getElementById('funnel-stage-caption');
-    const funnelScale = document.getElementById('funnel-scale-note');
-    const funnelLive = document.getElementById('funnel-live-readout');
+    const funnelRail = document.getElementById('funnel-rail');
+    const funnelHeadEl = funnelPinArea.querySelector('.funnel-pin-head');
     const stageBtns = Array.from(document.querySelectorAll('[data-funnel-stage]'));
     const stages = derived.funnel_stages;
-    const STAGE_PROGS = [0.04, 0.25, 0.48, 0.70, 0.94];
+    const STAGE_PROGS = [0.0, 0.25, 0.5, 0.75, 1.0];
+    const ensemble =
+      sceneMgr.ensemble ||
+      buildPrecomputedFunnelEnsemble(
+        claims,
+        derived,
+        siteConfig.funnel?.desktopMaxBeads || 1000,
+        claims.olist.c05_repeat_90d.repeaters,
+      );
+
+    funnelOverlay = createFunnelOverlayController({
+      stageEl: funnelStage,
+      claims,
+      derived,
+      ensemble,
+      useSvgBeadFallback: true,
+    });
+
+    const syncChromeVars = () => {
+      const topPad = window.innerWidth <= 1380 ? 54 : 16;
+      const headH = funnelHeadEl ? Math.ceil(funnelHeadEl.getBoundingClientRect().height) : 64;
+      const capH = funnelCap ? Math.ceil(funnelCap.getBoundingClientRect().height) : 24;
+      const railH = funnelRail ? Math.ceil(funnelRail.getBoundingClientRect().height) : 72;
+      funnelPinArea.style.setProperty('--funnel-top-pad', `${topPad}px`);
+      funnelPinArea.style.setProperty('--funnel-head-h', `${headH}px`);
+      funnelPinArea.style.setProperty('--funnel-cap-h', `${capH}px`);
+      funnelPinArea.style.setProperty('--funnel-rail-h', `${railH}px`);
+    };
+
     const countProxy = { val: stages[0].count };
     let activeStageIdx = -1;
 
+    const getTransitionCaption = (prog, stIdx) => {
+      const seg = Math.min(3, Math.floor(prog / TRANSITION_SPAN));
+      const localT = clamp01((prog - seg * TRANSITION_SPAN) / TRANSITION_SPAN);
+      if (localT > 0.14 && localT < 0.86) {
+        return stages[seg + 1].caption;
+      }
+      return stages[stIdx].caption;
+    };
+
     const applyFunnelStage = (prog, explicitIdx = null) => {
-      funnelScrollProgress = prog;
-      const idx = explicitIdx !== null ? explicitIdx : Math.min(stages.length - 1, Math.floor(prog * stages.length));
+      funnelScrollProgress = clamp01(prog);
+      const nearestIdx = Math.min(stages.length - 1, Math.max(0, Math.round(funnelScrollProgress * 4)));
+      const idx = explicitIdx !== null ? explicitIdx : nearestIdx;
       const st = stages[idx];
+      const useSvgBeads = !webglAvailable || syncShortViewportState();
+
+      funnelOverlay.updateProgress(funnelScrollProgress, idx, !useSvgBeads);
+
+      if (funnelCap) {
+        funnelCap.textContent = explicitIdx !== null ? st.caption : getTransitionCaption(funnelScrollProgress, idx);
+      }
 
       if (idx !== activeStageIdx) {
         activeStageIdx = idx;
-        if (funnelCap) funnelCap.textContent = st.caption;
-        if (funnelScale) funnelScale.textContent = st.scale_note;
-        if (funnelLive) {
-          const dropNote = st.drop_from_prev > 0 ? `(-${st.drop_display} narrowed)` : '(Baseline)';
-          funnelLive.textContent = `${st.count_display} ${st.unit} ${dropNote}`;
-        }
+        const lowerTitle = sentenceCaseStageTitle(st.short_title);
+        funnelStage.setAttribute('aria-label', getStageAriaLabel(st, ensemble.plan));
 
         if (funnelHeading) {
-          if (REDUCED_MOTION) {
-            funnelHeading.textContent = `${st.count_display} ${st.short_title}`;
+          if (REDUCED_MOTION || explicitIdx !== null) {
+            gsap.killTweensOf(countProxy);
+            countProxy.val = st.count;
+            funnelHeading.textContent = `${st.count_display} ${lowerTitle}`;
           } else {
             gsap.killTweensOf(countProxy);
             gsap.to(countProxy, {
               val: st.count,
-              duration: 0.35,
+              duration: 0.25,
               ease: 'power2.out',
               onUpdate: () => {
-                funnelHeading.textContent = `${Math.round(countProxy.val).toLocaleString('en-US')} ${st.short_title}`;
+                funnelHeading.textContent = `${Math.round(countProxy.val).toLocaleString('en-US')} ${lowerTitle}`;
               },
               onComplete: () => {
-                funnelHeading.textContent = `${st.count_display} ${st.short_title}`;
+                funnelHeading.textContent = `${st.count_display} ${lowerTitle}`;
               },
             });
           }
@@ -319,33 +389,105 @@ function initWebGLAndScrollScenes(heroCanvas) {
         stageBtns.forEach((b, i) => {
           const on = i === idx;
           b.setAttribute('aria-pressed', on ? 'true' : 'false');
-          b.closest('.funnel-chip')?.classList.toggle('is-active', on);
+          b.classList.toggle('is-active', on);
         });
       }
+
+      window.__FUNNEL_DEBUG__ = {
+        progress: Number(funnelScrollProgress.toFixed(4)),
+        activeStage: idx + 1,
+        pinned: Boolean(funnelTrigger),
+        pinStart: funnelTrigger ? funnelTrigger.start : 0,
+        pinEnd: funnelTrigger ? funnelTrigger.end : 0,
+        refreshScroll: () => ScrollTrigger.update(),
+        useSvgBeads,
+        allocations: ensemble.plan.counts,
+        stageCounts: ensemble.plan.stageCounts,
+        layout: funnelOverlay.getLayout(),
+      };
 
       updateSceneLayout();
     };
 
+    const mountOrDestroyPin = () => {
+      const unpinned = syncShortViewportState();
+      syncChromeVars();
+      funnelOverlay.rebuildGeometryDom();
+      if (unpinned) {
+        if (funnelTrigger) {
+          funnelTrigger.kill();
+          funnelTrigger = null;
+        }
+        applyFunnelStage(activeStageIdx >= 0 ? STAGE_PROGS[activeStageIdx] : REDUCED_MOTION ? 1.0 : 0.0, activeStageIdx >= 0 ? activeStageIdx : REDUCED_MOTION ? 4 : 0);
+        return;
+      }
+      if (!funnelTrigger) {
+        const snapEnabled = siteConfig.funnel?.snapEnabled !== false;
+        funnelTrigger = ScrollTrigger.create({
+          trigger: funnelPinArea,
+          start: 'top top',
+          end: () => `+=${Math.round(window.innerHeight * 2.8)}`, // 4 transitions * 70vh = 280vh
+          pin: true,
+          anticipatePin: 1,
+          invalidateOnRefresh: true,
+          scrub: 0.25,
+          snap: snapEnabled
+            ? {
+                snapTo: STAGE_PROGS,
+                duration: { min: 0.16, max: 0.34 },
+                delay: 0.55,
+                ease: 'power2.inOut',
+              }
+            : false,
+          onUpdate: (self) => applyFunnelStage(self.progress),
+          onRefresh: () => {
+            syncChromeVars();
+            funnelOverlay.rebuildGeometryDom();
+            updateSceneLayout();
+          },
+        });
+      }
+    };
+
     stageBtns.forEach((btn, i) => {
       btn.addEventListener('click', () => {
-        const p = STAGE_PROGS[i] ?? 0.94;
+        const p = STAGE_PROGS[i] ?? 1.0;
+        const unpinned = syncShortViewportState();
+        if (!unpinned && funnelTrigger) {
+          const targetY = funnelTrigger.start + (funnelTrigger.end - funnelTrigger.start) * p;
+          if (window.__LENIS__) {
+            window.__LENIS__.scrollTo(targetY, { immediate: true });
+          } else {
+            window.scrollTo({ top: targetY, behavior: 'auto' });
+          }
+          ScrollTrigger.update();
+        }
         applyFunnelStage(p, i);
         sceneMgr.renderSingleFrame(0.016);
       });
     });
 
-    applyFunnelStage(REDUCED_MOTION ? 0.94 : 0.04, REDUCED_MOTION ? 4 : 0);
-
-    if (!REDUCED_MOTION) {
-      ScrollTrigger.create({
-        trigger: funnel,
-        start: 'top 10%',
-        end: IS_TOUCH ? '+=820' : '+=1550',
-        pin: true,
-        scrub: 0.35,
-        onUpdate: (self) => applyFunnelStage(self.progress),
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(() => {
+        syncChromeVars();
+        funnelOverlay.rebuildGeometryDom();
+        applyFunnelStage(funnelScrollProgress, activeStageIdx >= 0 ? activeStageIdx : 0);
+        sceneMgr.renderSingleFrame(0);
       });
+      ro.observe(funnelStage);
     }
+
+    syncChromeVars();
+    mountOrDestroyPin();
+    applyFunnelStage(REDUCED_MOTION ? 1.0 : 0.0, REDUCED_MOTION ? 4 : 0);
+
+    window.addEventListener('resize', () => {
+      const hadPin = Boolean(funnelTrigger);
+      mountOrDestroyPin();
+      if (hadPin !== Boolean(funnelTrigger)) {
+        ScrollTrigger.refresh();
+      }
+    });
   }
 
   // Chapter 3: Repeat windows wave-ribbon -> trajectory

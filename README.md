@@ -84,8 +84,18 @@ Across `82,502` right-censored eligible Olist first-time buyers (`2016–2018`),
 
 ### Interactive Editorial Web Workbench & Vercel App (`web/`, `api/`)
 
-- **Zero-Build-Backend Visual Study (`web/`):** Self-hosted Vite static site presenting the full retention monograph (`11/1,000` hero horizon instrument, 5-stage WebGL attrition funnel, `19.60%` peeking & Olist sample-size/power simulator, Hillstrom randomized email benchmark, and searchable 26-claim ledger) using local `Newsreader`, `IBM Plex Sans`, and `JetBrains Mono` `.woff2` fonts (`74` Vitest SQL-guard/parity tests).
+- **Zero-Build-Backend Visual Study (`web/`):** Self-hosted Vite static site presenting the full retention monograph (`11/1,000` hero horizon instrument, 5-stage deterministic WebGL attrition funnel with viewport-fitted SVG coordinate plate & unpinned mobile/reduced-motion fallbacks, `19.60%` peeking & Olist sample-size/power simulator, Hillstrom randomized email benchmark, and searchable 26-claim ledger) using local `Newsreader`, `IBM Plex Sans`, and `JetBrains Mono` `.woff2` fonts (`77` Vitest tests across SQL guard/parity and funnel allocation/geometry).
 - **In-Browser DuckDB-WASM & Stateless LLM Proxy (`api/llm.js`):** Interactive **Ask the data** workbench lazy-loads `@duckdb/duckdb-wasm` and hydrates the `5` zero-PII summary views (`agg_monthly`, `agg_category`, `agg_state`, `agg_payment_type`, `agg_delay_bucket`) from [web/public/data/agg_tables.json](web/public/data/agg_tables.json) (`~61 KB`, with `10` pre-computed local examples running at `0` API calls). Live natural-language queries route through [api/llm.js](api/llm.js) (`openai/gpt-oss-120b` via Groq), enforcing `sqlGuard.js` read-only validation, `300`-char cap, `10`/session browser limit, `20`/IP/day & `100` global/day quotas, and `24h` response caching (configured for Vercel in [vercel.json](vercel.json) and [web/DEPLOY.md](web/DEPLOY.md)).
+
+| Hero (`11/1,000` Horizon Instrument) | 5-Stage Scrubbed Funnel Plate |
+| :---: | :---: |
+| ![Web Hero Screenshot](web/screenshots/hero-1440.png) | ![Web Funnel Desktop Screenshot](web/screenshots/funnel-1440.png) |
+
+| Hillstrom Email Benchmark & Peeking Simulator | Ask the Data & Mobile Funnel (`390px`) |
+| :---: | :---: |
+| ![Hillstrom A/B Benchmark Screenshot](web/screenshots/ab-1440.png) | ![Ask the Data DuckDB-WASM Screenshot](web/screenshots/ask-1440.png) |
+| ![Peeking Simulator Screenshot](web/screenshots/peeking-1440.png) | ![Web Funnel Mobile 390px Screenshot](web/screenshots/funnel-390.png) |
+
 - **Run Locally (`web/`):**
   ```powershell
   npm --prefix web install

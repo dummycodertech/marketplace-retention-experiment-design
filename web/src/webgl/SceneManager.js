@@ -1,5 +1,12 @@
 import { Camera, Mesh, Program, Renderer, Sphere, Transform } from 'ogl';
 import { PALETTE, hexToOklabVec3 } from '../palette.js';
+import {
+  FUNNEL_FATES,
+  buildPrecomputedFunnelEnsemble,
+  computeBandRadii,
+  computePlateGeometry,
+  bandLocalToPlate,
+} from '../funnel/funnelModel.js';
 
 const GLSL_OKLAB_OUT = `
 vec3 oklab2srgb(vec3 c) {
@@ -16,150 +23,258 @@ vec3 oklab2srgb(vec3 c) {
 }
 `;
 
-const BEAD_VERT = /* glsl */ `
+// Pixel-exact orthographic DOM-aligned 3D sphere beads for the Funnel Plate
+const FUNNEL_BEAD_VERT = /* glsl */ `
 attribute vec3 position;
 attribute vec3 normal;
-attribute vec3 aHeroPos;    // normalized [-1..1]
-attribute vec4 aFunnelAttr; // xyz normalized funnel cone, w = roleBucket (0=vermilion, 1=retained, 2=censored, 3=dupMerge, 4=undelivered)
-attribute vec3 aMergeTarget; // destination cluster position when duplicate orders merge
-attribute vec3 aOffset;
-attribute vec4 aSeed;       // hueMix, scale, phase, isVermilion
+attribute vec4 aPos12;   // s1x, s1y, s2x, s2y (plate px)
+attribute vec4 aPos34;   // s3x, s3y, s4x, s4y (plate px)
+attribute vec4 aPos5T;   // s5x, s5y, trayX, trayY (plate px)
+attribute vec4 aRadii;   // r0, r1, r2, r3 (px)
+attribute vec4 aMeta;    // role (0..4), r4, stagger, sizeJitter
+attribute vec4 aExitSeed;// ghost1X, ghost1Y, hueMix, mergedGhostMode
 
-uniform mat4 modelViewMatrix;
-uniform mat4 projectionMatrix;
-uniform mat3 normalMatrix;
+uniform vec4 uFunnelDomRect; // leftPx, topPx, widthPx, heightPx
+uniform vec2 uViewport;      // innerWidth, innerHeight
+uniform vec4 uRadiiScale;    // optional responsive multiplier
+uniform float uFunnelProg;   // [0..1]
 uniform float uTime;
-uniform float uFunnelMix;
-uniform float uFunnelProg; // continuous [0..1] across 5 funnel stages
-uniform vec4 uHeroBox;
-uniform vec4 uFunnelBox;
 
 varying vec3 vNormal;
 varying vec3 vViewDir;
-varying vec4 vSeed;
-varying float vFade;
-varying float vCensorDim;
+varying float vRole;
+varying float vHueMix;
+varying float vAlpha;
+varying float vHatch;
+varying float vRecede;
+varying float vGhostTone; // 0 = normal, 1 = ochre ghost, 2 = prussian ghost
+
+float beadEase(float tSeg, float stagger) {
+  float s = stagger * 0.12;
+  float raw = clamp((tSeg - (0.12 + s)) / 0.64, 0.0, 1.0);
+  return raw * raw * (3.0 - 2.0 * raw);
+}
 
 void main() {
-  float bucket = aFunnelAttr.w;
-  float survival = 1.0;
-  float censorDim = 0.0;
-  vec3 coneNorm = aFunnelAttr.xyz;
+  float role = aMeta.x;
+  float r4 = aMeta.y;
+  float stagger = aMeta.z;
+  float jitter = aMeta.w;
+  float prog = clamp(uFunnelProg, 0.0, 1.0);
 
-  // Stage 1 -> 2 (0.12 .. 0.32): undelivered orders drop away
-  if (bucket > 3.5) {
-    survival = 1.0 - smoothstep(0.12, 0.30, uFunnelProg);
-    coneNorm.y -= smoothstep(0.12, 0.30, uFunnelProg) * 0.28;
+  vec2 pxPos = aPos12.xy;
+  float rPx = aRadii.x;
+  float alpha = 1.0;
+  float hatch = 0.0;
+  float recede = 0.0;
+  float ghostTone = 0.0;
+
+  // Stage 1 -> 2 (0.00 .. 0.25): undelivered slide sideways + become Band 1 ochre ghost beads
+  if (prog <= 0.25) {
+    float t = beadEase(prog / 0.25, stagger);
+    if (role > 3.5) {
+      pxPos = mix(aPos12.xy, aExitSeed.xy, t);
+      rPx = mix(aRadii.x, aRadii.x * 0.82, t);
+      alpha = mix(1.0, 0.28, t);
+      ghostTone = t;
+    } else {
+      pxPos = mix(aPos12.xy, aPos12.zw, t);
+      rPx = mix(aRadii.x, aRadii.y, t);
+    }
   }
-  // Stage 2 -> 3 (0.34 .. 0.56): duplicate follow-up orders coalesce/merge into buyer beads
-  else if (bucket > 2.5) {
-    float mergeT = smoothstep(0.34, 0.54, uFunnelProg);
-    coneNorm = mix(coneNorm, aMergeTarget, mergeT);
-    survival = 1.0 - smoothstep(0.46, 0.57, uFunnelProg);
+  // Stage 2 -> 3 (0.25 .. 0.50): duplicate pairs coalesce into partners, leave Band 2 Prussian ghost echoes
+  else if (prog <= 0.50) {
+    float t = beadEase((prog - 0.25) / 0.25, stagger);
+    if (role > 3.5) {
+      pxPos = aExitSeed.xy;
+      rPx = aRadii.x * 0.82;
+      alpha = 0.28;
+      ghostTone = 1.0;
+    } else if (role > 2.5) {
+      if (t < 0.72) {
+        float mt = t / 0.72;
+        pxPos = mix(aPos12.zw, aPos34.xy, mt);
+        rPx = mix(aRadii.y, aRadii.y * 0.78, mt);
+        alpha = mix(1.0, 0.30, mt);
+      } else {
+        float gt = (t - 0.72) / 0.28;
+        pxPos = mix(aPos34.xy, aPos12.zw, gt);
+        rPx = aRadii.y * 0.82;
+        alpha = 0.30;
+        ghostTone = 2.0;
+      }
+    } else {
+      pxPos = mix(aPos12.zw, aPos34.xy, t);
+      rPx = mix(aRadii.y, aRadii.z, t);
+    }
   }
-  // Stage 3 -> 4 (0.56 .. 0.78): right-censored recent buyers dim into muted stone/hatch, then leave
-  else if (bucket > 1.5) {
-    censorDim = smoothstep(0.54, 0.68, uFunnelProg);
-    survival = 1.0 - smoothstep(0.76, 0.86, uFunnelProg) * 0.92;
+  // Stage 3 -> 4 (0.50 .. 0.75): right-censored beads dim, hatch, move to "Can't judge yet" tray
+  else if (prog <= 0.75) {
+    float t = beadEase((prog - 0.50) / 0.25, stagger);
+    if (role > 3.5) {
+      pxPos = aExitSeed.xy;
+      rPx = aRadii.x * 0.82;
+      alpha = 0.28;
+      ghostTone = 1.0;
+    } else if (role > 2.5) {
+      pxPos = aPos12.zw;
+      rPx = aRadii.y * 0.82;
+      alpha = 0.30;
+      ghostTone = 2.0;
+    } else if (role > 1.5) {
+      pxPos = mix(aPos34.xy, aPos5T.zw, t);
+      rPx = mix(aRadii.z, aRadii.z * 0.90, t);
+      alpha = mix(1.0, 0.58, t);
+      hatch = t;
+    } else {
+      pxPos = mix(aPos34.xy, aPos34.zw, t);
+      rPx = mix(aRadii.z, aRadii.w, t);
+    }
   }
-  // Stage 4 -> 5 (0.78 .. 0.96): non-returning eligible buyers clear to reveal 11 repeaters
-  else if (bucket > 0.5) {
-    float exitBias = aSeed.x * 0.08;
-    survival = 1.0 - smoothstep(0.76 + exitBias, 0.90 + exitBias, uFunnelProg);
+  // Stage 4 -> 5 (0.75 .. 1.00): non-returners recede in Band 4 (cool grey-blue), returners move to Band 5 & grow
+  else {
+    float t = beadEase((prog - 0.75) / 0.25, stagger);
+    if (role > 3.5) {
+      pxPos = aExitSeed.xy;
+      rPx = aRadii.x * 0.82;
+      alpha = 0.28;
+      ghostTone = 1.0;
+    } else if (role > 2.5) {
+      pxPos = aPos12.zw;
+      rPx = aRadii.y * 0.82;
+      alpha = 0.30;
+      ghostTone = 2.0;
+    } else if (role > 1.5) {
+      pxPos = aPos5T.zw;
+      rPx = aRadii.z * 0.90;
+      alpha = 0.58;
+      hatch = 1.0;
+    } else if (role > 0.5) {
+      pxPos = aPos34.zw;
+      rPx = mix(aRadii.w, aRadii.w * 0.86, t);
+      alpha = mix(1.0, 0.26, t);
+      recede = t;
+    } else {
+      pxPos = mix(aPos34.zw, aPos5T.xy, t);
+      rPx = mix(aRadii.w, r4, t);
+      alpha = 1.0;
+    }
   }
 
-  vFade = survival;
-  vCensorDim = censorDim;
+  rPx *= jitter;
 
-  vec3 basePos = vec3(
-    uFunnelBox.x + coneNorm.x * uFunnelBox.z,
-    uFunnelBox.y + coneNorm.y * uFunnelBox.w,
-    coneNorm.z * 0.44
+  // Very subtle ambient micro-float (<= 1.1px) only when alive so spheres breathe softly without escaping bands
+  float driftAmp = alpha > 0.5 ? 0.95 : 0.2;
+  pxPos.x += sin(uTime * 0.9 + stagger * 6.283) * driftAmp;
+  pxPos.y += cos(uTime * 0.75 + aExitSeed.z * 6.283) * driftAmp;
+
+  // Convert plate px -> viewport px -> NDC [-1..1]
+  float viewX = uFunnelDomRect.x + pxPos.x;
+  float viewY = uFunnelDomRect.y + pxPos.y;
+  float ndcX = (viewX / max(1.0, uViewport.x)) * 2.0 - 1.0;
+  float ndcY = 1.0 - (viewY / max(1.0, uViewport.y)) * 2.0;
+
+  float rxNdc = (rPx / max(1.0, uViewport.x)) * 2.0;
+  float ryNdc = (rPx / max(1.0, uViewport.y)) * 2.0;
+
+  // Map sphere radius offset cleanly in orthographic viewport coords (front z keeps depth sorting crisp per band)
+  float zOrder = role < 0.5 ? -0.30 : (hatch > 0.1 ? -0.15 : (alpha < 0.4 ? 0.15 : 0.0));
+  vec3 clipPos = vec3(
+    ndcX + position.x * rxNdc,
+    ndcY + position.y * ryNdc,
+    zOrder - position.z * 0.08
   );
 
-  float waveAmp = 0.011;
-  float waveX = sin(uTime * 0.85 + aSeed.z * 6.283) * waveAmp;
-  float waveY = cos(uTime * 0.70 + aSeed.z * 4.712 + basePos.x) * waveAmp;
-  float waveZ = sin(uTime * 0.65 + aSeed.z * 3.141 + basePos.y) * waveAmp;
-
-  vec3 posCenter = basePos + vec3(waveX, waveY, waveZ);
-
-  float stageHalf = min(uFunnelBox.z, uFunnelBox.w);
-  float beadUnit = clamp(stageHalf * 0.056, 0.025, 0.066);
-  float radScale = beadUnit * aSeed.y * (0.28 + 0.72 * survival);
-  if (aSeed.w > 0.5) {
-    float focusBoost = mix(1.45, 1.85, smoothstep(0.78, 0.95, uFunnelProg));
-    radScale *= focusBoost;
-  }
-
-  vec3 worldPos = posCenter + position * radScale;
-  vec4 mvPos = modelViewMatrix * vec4(worldPos, 1.0);
-  vNormal = normalize(normalMatrix * normal);
-  vViewDir = normalize(-mvPos.xyz);
-  vSeed = aSeed;
-  gl_Position = projectionMatrix * mvPos;
+  vNormal = normalize(normal);
+  vViewDir = vec3(0.0, 0.0, 1.0);
+  vRole = role;
+  vHueMix = aExitSeed.z;
+  vAlpha = alpha;
+  vHatch = hatch;
+  vRecede = recede;
+  vGhostTone = ghostTone;
+  gl_Position = vec4(clipPos, 1.0);
 }
 `;
 
-const BEAD_FRAG = /* glsl */ `
+const FUNNEL_BEAD_FRAG = /* glsl */ `
 precision highp float;
 
-uniform vec3 uInkBlack;
-uniform vec3 uCobalt;
-uniform vec3 uStone;
+uniform vec3 uInk;
+uniform vec3 uPrussian;
+uniform vec3 uRule;
+uniform vec3 uRuleMuted;
 uniform vec3 uVermilion;
-uniform vec3 uCream;
+uniform vec3 uHighlight;
 uniform vec3 uMuted;
+uniform vec3 uOchre;
 uniform float uMasterAlpha;
 
 varying vec3 vNormal;
 varying vec3 vViewDir;
-varying vec4 vSeed;
-varying float vFade;
-varying float vCensorDim;
+varying float vRole;
+varying float vHueMix;
+varying float vAlpha;
+varying float vHatch;
+varying float vRecede;
+varying float vGhostTone;
 
 ${GLSL_OKLAB_OUT}
 
 void main() {
-  if (vFade < 0.03 || uMasterAlpha < 0.01) discard;
+  if (vAlpha < 0.03 || uMasterAlpha < 0.01) discard;
   vec3 N = normalize(vNormal);
   vec3 V = normalize(vViewDir);
-  vec3 L = normalize(vec3(-0.42, 0.68, 0.88));
+  vec3 L = normalize(vec3(-0.42, 0.65, 0.90));
 
   float ndv = clamp(dot(N, V), 0.0, 1.0);
   float diff = clamp(dot(N, L) * 0.5 + 0.5, 0.0, 1.0);
 
   vec3 fillLab;
-  if (vSeed.w > 0.5) {
+  if (vRole < 0.5) {
     fillLab = uVermilion;
   } else {
-    fillLab = vSeed.x < 0.54 ? uCobalt : uStone;
+    fillLab = vHueMix < 0.56 ? uPrussian : uRuleMuted;
   }
 
-  // Right-censored Stage 4 buyers shift cleanly into hatched muted stone
-  if (vCensorDim > 0.05) {
-    float hatch = step(0.15, sin((gl_FragCoord.x + gl_FragCoord.y) * 1.15));
-    vec3 censoredLab = mix(uMuted, uStone, hatch * 0.55);
-    fillLab = mix(fillLab, censoredLab, vCensorDim);
+  // Stage 4 -> 5 non-returners cool toward muted Prussian grey-blue
+  if (vRecede > 0.02) {
+    vec3 coolRecedeLab = mix(uPrussian, uRule, 0.42);
+    fillLab = mix(fillLab, coolRecedeLab, vRecede);
   }
 
-  // Soft tactile matte clay/paper shading: warm cream rim key + soft shadowed edge to separate overlapping beads
-  vec3 litLab = mix(fillLab, uCream, pow(diff, 2.4) * 0.18);
-  vec3 matteLab = mix(litLab, uInkBlack, (1.0 - diff) * 0.16);
-  float rimShadow = smoothstep(0.50, 0.22, ndv) * 0.34;
-  vec3 finalLab = mix(matteLab, uInkBlack, rimShadow);
+  // Ghost categories
+  if (vGhostTone > 0.05) {
+    vec3 gLab = vGhostTone > 1.5 ? mix(uPrussian, uMuted, 0.5) : mix(uOchre, uMuted, 0.4);
+    fillLab = mix(fillLab, gLab, clamp(vGhostTone, 0.0, 1.0));
+  }
 
-  float alpha = vFade * uMasterAlpha * mix(1.0, 0.42, vCensorDim);
-  gl_FragColor = vec4(oklab2srgb(finalLab), clamp(alpha, 0.0, 1.0));
+  // Stage 3 -> 4 right-censored beads get soft muted fill + crisp hatched rim/stripe pattern
+  if (vHatch > 0.05) {
+    float stripe = step(0.10, sin((gl_FragCoord.x + gl_FragCoord.y) * 1.1));
+    float rimMask = smoothstep(0.62, 0.25, ndv);
+    vec3 hatchBase = mix(uMuted, uRule, stripe * 0.65);
+    vec3 hatchCol = mix(hatchBase, uInk, rimMask * 0.30);
+    fillLab = mix(fillLab, hatchCol, vHatch);
+  }
+
+  // Existing tactile soft matte shading (no hard black outlines)
+  vec3 litLab = mix(fillLab, uHighlight, pow(diff, 2.4) * 0.20);
+  vec3 matteLab = mix(litLab, uInk, (1.0 - diff) * 0.14);
+  float rimShadow = smoothstep(0.48, 0.20, ndv) * 0.28;
+  vec3 finalLab = mix(matteLab, uInk, rimShadow);
+
+  float alpha = clamp(vAlpha * uMasterAlpha, 0.0, 1.0);
+  gl_FragColor = vec4(oklab2srgb(finalLab), alpha);
 }
 `;
 
 const RIBBON_VERT = /* glsl */ `
 attribute vec3 position;
-attribute vec3 aRibbonPos; // x_norm, y_curve_norm, idx_norm
+attribute vec3 aRibbonPos;
 uniform float uTime;
 uniform float uMorph;
-uniform vec4 uRect; // x0, y0, w, h in NDC [-1..1]
+uniform vec4 uRect;
 
 varying float vT;
 
@@ -195,41 +310,24 @@ void main() {
 }
 `;
 
-function mulberry32(seed) {
-  let a = seed;
-  return () => {
-    a |= 0;
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
 export class SceneManager {
-  constructor(canvas, claims, opts = {}) {
+  constructor(canvas, claims, derived, opts = {}) {
     this.canvas = canvas;
     this.claims = claims;
+    this.derived = derived;
     this.reducedMotion = Boolean(opts.reducedMotion);
     this.isMobile = window.innerWidth < 600 || window.matchMedia('(pointer: coarse)').matches;
-    this.maxPool = this.isMobile ? 400 : 1000;
+    this.maxPool = Number(opts.desktopMaxBeads || opts.mobileMaxBeads || 1000);
     this.activeCount = this.maxPool;
 
     this.state = {
       time: 0,
-      heroMix: 1.0,
       funnelMix: 0.0,
       funnelProgress: 0.0,
-      heroRect: [0.0, -0.45, 0.85, 0.9], // NDC [x0, y0, w, h]
-      funnelRect: [-0.85, -0.45, 1.7, 0.7], // NDC [x0, y0, w, h]
+      funnelDomRect: [0, 0, 800, 500],
       ribbonAlpha: 0.0,
       ribbonMorph: 0.0,
       ribbonRect: [-0.8, -0.4, 1.6, 0.5],
-      cursorNdcX: 99,
-      cursorNdcY: 99,
-      cursorVelX: 0,
-      cursorVelY: 0,
-      pointerActive: false,
     };
 
     this.paused = false;
@@ -237,7 +335,7 @@ export class SceneManager {
     this.rafId = 0;
     this.frameTimes = [];
     this.highFrameCount = 0;
-    this.heroWorldBox = [0.6, 0, 1.4, 0.9];
+    this.lastPlateKey = '';
     this.onReady = opts.onReady || (() => {});
     this.onFail = opts.onFail || (() => {});
 
@@ -249,29 +347,125 @@ export class SceneManager {
     }
   }
 
-  _paletteUniforms() {
+  _funnelPaletteUniforms() {
     return {
-      uInkBlack: { value: hexToOklabVec3(PALETTE.inkBlack) },
-      uCobalt: { value: hexToOklabVec3(PALETTE.risoCobalt) },
-      uStone: { value: hexToOklabVec3(PALETTE.paperStone) },
-      uVermilion: { value: hexToOklabVec3(PALETTE.risoVermilion) },
-      uCream: { value: hexToOklabVec3(PALETTE.highlightCream) },
-      uMuted: { value: hexToOklabVec3(PALETTE.mutedStone) },
+      uInk: { value: hexToOklabVec3(PALETTE.mInk) },
+      uPrussian: { value: hexToOklabVec3(PALETTE.mPrussian) },
+      uRule: { value: hexToOklabVec3(PALETTE.mRule) },
+      uRuleMuted: { value: hexToOklabVec3(PALETTE.mRuleMuted) },
+      uVermilion: { value: hexToOklabVec3(PALETTE.mVermilion) },
+      uHighlight: { value: hexToOklabVec3(PALETTE.mHighlight) },
+      uMuted: { value: hexToOklabVec3(PALETTE.mMuted) },
+      uOchre: { value: hexToOklabVec3(PALETTE.mOchre) },
     };
   }
 
-  _rectToWorldBox(ndcRect, camZ, padX = 0.88, padY = 0.84) {
-    const [x0, y0, w, h] = ndcRect;
-    const worldHalfH = Math.tan((38 * Math.PI) / 360) * camZ;
-    const worldHalfW = worldHalfH * (window.innerWidth / Math.max(1, window.innerHeight));
-    const cxNdc = x0 + w * 0.5;
-    const cyNdc = y0 + h * 0.5;
-    return [
-      cxNdc * worldHalfW,
-      cyNdc * worldHalfH,
-      Math.max(0.15, w * 0.5 * worldHalfW * padX),
-      Math.max(0.15, h * 0.5 * worldHalfH * padY),
-    ];
+  _ribbonPaletteUniforms() {
+    return {
+      uInkBlack: { value: hexToOklabVec3(PALETTE.inkBlack) },
+      uCobalt: { value: hexToOklabVec3(PALETTE.risoCobalt) },
+      uVermilion: { value: hexToOklabVec3(PALETTE.risoVermilion) },
+    };
+  }
+
+  _buildOrUpdateFunnelBuffers(poolCount, plateW, plateH) {
+    const key = `${poolCount}|${Math.round(plateW)}x${Math.round(plateH)}`;
+    if (key === this.lastPlateKey) return;
+    this.lastPlateKey = key;
+
+    if (!this.ensemble || this.ensemble.plan.targetTotal !== poolCount) {
+      this.ensemble = buildPrecomputedFunnelEnsemble(
+        this.claims,
+        this.derived,
+        poolCount,
+        this.claims.olist.c05_repeat_90d.repeaters,
+      );
+    }
+
+    const layout = computePlateGeometry(plateW, plateH, this.derived);
+    this.lastLayout = layout;
+    const radii = computeBandRadii(layout, this.ensemble.plan.stageCounts);
+    const beads = this.ensemble.beads;
+    const total = beads.length;
+
+    const aPos12 = new Float32Array(total * 4);
+    const aPos34 = new Float32Array(total * 4);
+    const aPos5T = new Float32Array(total * 4);
+    const aRadii = new Float32Array(total * 4);
+    const aMeta = new Float32Array(total * 4);
+    const aExitSeed = new Float32Array(total * 4);
+
+    for (let i = 0; i < total; i += 1) {
+      const b = beads[i];
+      const p1 = bandLocalToPlate(layout.bands[0], b.s1.u, b.s1.v, radii[0]);
+      const p2 = b.s2 ? bandLocalToPlate(layout.bands[1], b.s2.u, b.s2.v, radii[1]) : p1;
+      const p3 = b.s3 ? bandLocalToPlate(layout.bands[2], b.s3.u, b.s3.v, radii[2]) : p2;
+      const p4 = b.s4 ? bandLocalToPlate(layout.bands[3], b.s4.u, b.s4.v, radii[3]) : p3;
+      const p5 = b.s5 ? bandLocalToPlate(layout.bands[4], b.s5.u, b.s5.v, radii[4]) : p4;
+
+      const trayX = b.traySlot
+        ? layout.tray.x + 8 + b.traySlot.u * Math.max(14, layout.tray.w - 16)
+        : p3.x;
+      const trayY = b.traySlot
+        ? layout.tray.y + 18 + b.traySlot.v * Math.max(14, layout.tray.h - 24)
+        : p3.y;
+
+      const ghost1X =
+        layout.bands[0].midRight - 14 - (1 - b.undeliveredExit.uSide) * (layout.bands[0].topW * 0.34);
+      const ghost1Y = layout.bands[0].y0 + b.undeliveredExit.vBand * layout.bands[0].h;
+
+      aPos12[i * 4] = p1.x;
+      aPos12[i * 4 + 1] = p1.y;
+      aPos12[i * 4 + 2] = p2.x;
+      aPos12[i * 4 + 3] = p2.y;
+
+      aPos34[i * 4] = p3.x;
+      aPos34[i * 4 + 1] = p3.y;
+      aPos34[i * 4 + 2] = p4.x;
+      aPos34[i * 4 + 3] = p4.y;
+
+      aPos5T[i * 4] = p5.x;
+      aPos5T[i * 4 + 1] = p5.y;
+      aPos5T[i * 4 + 2] = trayX;
+      aPos5T[i * 4 + 3] = trayY;
+
+      aRadii[i * 4] = radii[0];
+      aRadii[i * 4 + 1] = radii[1];
+      aRadii[i * 4 + 2] = radii[2];
+      aRadii[i * 4 + 3] = radii[3];
+
+      aMeta[i * 4] = b.role;
+      aMeta[i * 4 + 1] = radii[4];
+      aMeta[i * 4 + 2] = b.stagger;
+      aMeta[i * 4 + 3] = b.sizeJitter;
+
+      aExitSeed[i * 4] = ghost1X;
+      aExitSeed[i * 4 + 1] = ghost1Y;
+      aExitSeed[i * 4 + 2] = b.hueMix;
+      aExitSeed[i * 4 + 3] = 0;
+    }
+
+    if (!this.funnelGeo) {
+      this.funnelGeo = new Sphere(this.gl, { radius: 1.0, widthSegments: 10, heightSegments: 8 });
+      this.funnelGeo.addAttribute('aPos12', { instanced: 1, size: 4, data: aPos12 });
+      this.funnelGeo.addAttribute('aPos34', { instanced: 1, size: 4, data: aPos34 });
+      this.funnelGeo.addAttribute('aPos5T', { instanced: 1, size: 4, data: aPos5T });
+      this.funnelGeo.addAttribute('aRadii', { instanced: 1, size: 4, data: aRadii });
+      this.funnelGeo.addAttribute('aMeta', { instanced: 1, size: 4, data: aMeta });
+      this.funnelGeo.addAttribute('aExitSeed', { instanced: 1, size: 4, data: aExitSeed });
+    } else {
+      const updateAttr = (attrName, arr) => {
+        this.funnelGeo.attributes[attrName].data = arr;
+        this.funnelGeo.attributes[attrName].needsUpdate = true;
+      };
+      updateAttr('aPos12', aPos12);
+      updateAttr('aPos34', aPos34);
+      updateAttr('aPos5T', aPos5T);
+      updateAttr('aRadii', aRadii);
+      updateAttr('aMeta', aMeta);
+      updateAttr('aExitSeed', aExitSeed);
+    }
+    this.funnelGeo.instancedCount = total;
   }
 
   _initGL() {
@@ -294,93 +488,26 @@ export class SceneManager {
     this.camera = new Camera(gl, { fov: 38 });
     this.camera.position.set(0, 0, 7.2);
 
-    const pal = this._paletteUniforms();
+    this._buildOrUpdateFunnelBuffers(this.activeCount, 960, 480);
 
-    // 1. Matte Risograph Instanced Bead Funnel (5 calibrated attrition buckets)
-    const rand = mulberry32(this.claims.olist.c05_repeat_90d.repeaters);
-    const total = this.maxPool;
-    const heroArr = new Float32Array(total * 3);
-    const funnelArr = new Float32Array(total * 4);
-    const mergeArr = new Float32Array(total * 3);
-    const seedArr = new Float32Array(total * 4);
-    this.offsetArr = new Float32Array(total * 3);
-    this.velArr = new Float32Array(total * 3);
-    this.heroNorm = heroArr;
-
-    const highlightCount = Math.max(4, Math.round((this.claims.olist.c05_repeat_90d.dots_in_thousand / 1000) * total));
-    const undeliveredCount = Math.round((2971 / 99441) * total);
-    const dupMergeCount = Math.round((3120 / 99441) * total);
-    const censoredCount = Math.round((10848 / 99441) * total);
-
-    const bucket1Start = total - undeliveredCount; // bucket 4 = undelivered
-    const bucket2Start = bucket1Start - dupMergeCount; // bucket 3 = duplicate orders merged
-    const bucket3Start = bucket2Start - censoredCount; // bucket 2 = right-censored recent buyers
-
-    for (let i = 0; i < total; i += 1) {
-      const isV = i < highlightCount ? 1.0 : 0.0;
-      let roleBucket = 1.0; // retained eligible non-repeater
-      if (isV > 0.5) roleBucket = 0.0;
-      else if (i >= bucket1Start) roleBucket = 4.0;
-      else if (i >= bucket2Start) roleBucket = 3.0;
-      else if (i >= bucket3Start) roleBucket = 2.0;
-
-      const a = i * 2.39996323;
-      const r = isV ? 0.16 + Math.sqrt((i + 0.5) / highlightCount) * 0.42 : Math.sqrt((i + 0.5) / total) * 0.88;
-      heroArr[i * 3] = Math.cos(a) * r + (rand() - 0.5) * 0.10;
-      heroArr[i * 3 + 1] = Math.sin(a) * r + (rand() - 0.5) * 0.10;
-      heroArr[i * 3 + 2] = isV ? 0.65 + rand() * 0.25 : (rand() - 0.5) * 0.7;
-
-      // Distribute across subtle trapezoid funnel bands: repeaters at bottom apex, drops in upper/middle bands
-      const bandT = isV ? 0.02 + (i / highlightCount) * 0.07 : Math.min(0.98, 0.12 + ((i - highlightCount) / Math.max(1, total - highlightCount)) * 0.86);
-      const coneW = 0.09 + Math.pow(bandT, 0.76) * 0.82;
-      const fAngle = rand() * Math.PI * 2;
-      const fx = Math.cos(fAngle) * coneW * (0.42 + 0.58 * rand());
-      const fy = (bandT - 0.5) * 1.66;
-      const fz = isV ? 0.65 : Math.sin(fAngle) * coneW * 0.52;
-
-      funnelArr[i * 4] = fx;
-      funnelArr[i * 4 + 1] = fy;
-      funnelArr[i * 4 + 2] = fz;
-      funnelArr[i * 4 + 3] = roleBucket;
-
-      // Duplicate order merge destination pulls gently inward/downward toward surviving buyer cluster
-      mergeArr[i * 3] = fx * 0.58;
-      mergeArr[i * 3 + 1] = Math.max(-0.55, fy - 0.22);
-      mergeArr[i * 3 + 2] = fz * 0.55;
-
-      seedArr[i * 4] = rand();
-      seedArr[i * 4 + 1] = isV ? 1.18 + rand() * 0.2 : 0.78 + rand() * 0.42;
-      seedArr[i * 4 + 2] = rand();
-      seedArr[i * 4 + 3] = isV;
-    }
-
-    const sphereGeo = new Sphere(gl, { radius: 1.0, widthSegments: 10, heightSegments: 8 });
-    sphereGeo.addAttribute('aHeroPos', { instanced: 1, size: 3, data: heroArr });
-    sphereGeo.addAttribute('aFunnelAttr', { instanced: 1, size: 4, data: funnelArr });
-    sphereGeo.addAttribute('aMergeTarget', { instanced: 1, size: 3, data: mergeArr });
-    sphereGeo.addAttribute('aOffset', { instanced: 1, size: 3, data: this.offsetArr });
-    sphereGeo.addAttribute('aSeed', { instanced: 1, size: 4, data: seedArr });
-    this.sphereGeo = sphereGeo;
-
-    this.beadProgram = new Program(gl, {
-      vertex: BEAD_VERT,
-      fragment: BEAD_FRAG,
+    this.funnelProgram = new Program(gl, {
+      vertex: FUNNEL_BEAD_VERT,
+      fragment: FUNNEL_BEAD_FRAG,
       transparent: true,
       depthTest: true,
       uniforms: {
-        ...pal,
-        uTime: { value: 0 },
-        uFunnelMix: { value: 0 },
+        ...this._funnelPaletteUniforms(),
+        uFunnelDomRect: { value: [0, 0, 960, 480] },
+        uViewport: { value: [window.innerWidth, window.innerHeight] },
+        uRadiiScale: { value: [1, 1, 1, 1] },
         uFunnelProg: { value: 0.0 },
-        uHeroBox: { value: this.heroWorldBox },
-        uFunnelBox: { value: [0, 0, 1.8, 0.75] },
+        uTime: { value: 0.0 },
         uMasterAlpha: { value: 1.0 },
       },
     });
-    this.beadsMesh = new Mesh(gl, { geometry: sphereGeo, program: this.beadProgram });
-    this.beadsMesh.setParent(this.scene);
+    this.funnelMesh = new Mesh(gl, { geometry: this.funnelGeo, program: this.funnelProgram });
 
-    // 2. Repeat-Windows Wave-Ribbon into 4-point trajectory
+    // Chapter 3 wave-ribbon
     const winPts = this.claims.olist.c06_windows;
     const ribCount = 160;
     const ribArr = new Float32Array(ribCount * 3);
@@ -408,7 +535,7 @@ export class SceneManager {
       depthTest: false,
       depthWrite: false,
       uniforms: {
-        ...pal,
+        ...this._ribbonPaletteUniforms(),
         uTime: { value: 0 },
         uMorph: { value: 0 },
         uRect: { value: [-0.8, -0.4, 1.6, 0.5] },
@@ -423,18 +550,6 @@ export class SceneManager {
       this.paused = document.hidden;
       if (!this.paused && !this.rafId && !this.reducedMotion) this._tick();
     });
-
-    if (!this.isMobile && !this.reducedMotion) {
-      window.addEventListener('pointermove', (ev) => {
-        const nx = (ev.clientX / window.innerWidth) * 2 - 1;
-        const ny = -((ev.clientY / window.innerHeight) * 2 - 1);
-        this.state.cursorVelX = nx - this.state.cursorNdcX;
-        this.state.cursorVelY = ny - this.state.cursorNdcY;
-        this.state.cursorNdcX = nx;
-        this.state.cursorNdcY = ny;
-        this.state.pointerActive = true;
-      });
-    }
   }
 
   resize() {
@@ -447,10 +562,13 @@ export class SceneManager {
 
   setSceneParams(patch) {
     Object.assign(this.state, patch);
-    const anyActive =
-      this.state.heroMix > 0.02 ||
-      this.state.funnelMix > 0.02 ||
-      this.state.ribbonAlpha > 0.02;
+    if (patch.funnelDomRect) {
+      const [, , pw, ph] = patch.funnelDomRect;
+      if (pw > 100 && ph > 100) {
+        this._buildOrUpdateFunnelBuffers(this.activeCount, pw, ph);
+      }
+    }
+    const anyActive = this.state.funnelMix > 0.02 || this.state.ribbonAlpha > 0.02;
     if (anyActive && this.offscreen) {
       this.offscreen = false;
       if (!this.paused && !this.rafId && !this.reducedMotion) {
@@ -463,83 +581,10 @@ export class SceneManager {
     }
   }
 
-  _updateCursorPhysics(dt, camZ) {
-    if (this.isMobile || this.reducedMotion || this.state.funnelMix > 0.45) {
-      let changed = false;
-      for (let i = 0; i < this.activeCount * 3; i += 1) {
-        if (Math.abs(this.offsetArr[i]) > 0.001) {
-          this.offsetArr[i] *= 0.84;
-          this.velArr[i] *= 0.75;
-          changed = true;
-        }
-      }
-      if (changed) this.sphereGeo.attributes.aOffset.needsUpdate = true;
-      return;
-    }
-
-    const [hx, hy, hw, hh] = this.heroWorldBox;
-    const worldHalfH = Math.tan((38 * Math.PI) / 360) * camZ;
-    const worldHalfW = worldHalfH * (window.innerWidth / Math.max(1, window.innerHeight));
-    const cx = this.state.cursorNdcX * worldHalfW;
-    const cy = this.state.cursorNdcY * worldHalfH;
-
-    const radius = Math.min(hw, hh) * 0.65;
-    const radiusSq = radius * radius;
-    const maxOffX = hw * 0.14;
-    const maxOffY = hh * 0.14;
-    const kSpring = 38.0;
-    const damping = 0.84;
-
-    for (let i = 0; i < this.activeCount; i += 1) {
-      const ix = i * 3;
-      const bx = hx + this.heroNorm[ix] * hw + this.offsetArr[ix];
-      const by = hy + this.heroNorm[ix + 1] * hh + this.offsetArr[ix + 1];
-      const dx = bx - cx;
-      const dy = by - cy;
-      const dSq = dx * dx + dy * dy;
-
-      let fx = -kSpring * this.offsetArr[ix];
-      let fy = -kSpring * this.offsetArr[ix + 1];
-      let fz = -kSpring * this.offsetArr[ix + 2];
-
-      if (this.state.pointerActive && dSq < radiusSq && dSq > 1e-5) {
-        const d = Math.sqrt(dSq);
-        const push = (1 - d / radius) * 20.0;
-        fx += (dx / d) * push + this.state.cursorVelX * 9.0;
-        fy += (dy / d) * push + this.state.cursorVelY * 9.0;
-        fz += (1 - d / radius) * 4.0;
-      }
-
-      this.velArr[ix] = (this.velArr[ix] + fx * dt) * damping;
-      this.velArr[ix + 1] = (this.velArr[ix + 1] + fy * dt) * damping;
-      this.velArr[ix + 2] = (this.velArr[ix + 2] + fz * dt) * damping;
-
-      this.offsetArr[ix] = Math.max(-maxOffX, Math.min(maxOffX, this.offsetArr[ix] + this.velArr[ix] * dt));
-      this.offsetArr[ix + 1] = Math.max(-maxOffY, Math.min(maxOffY, this.offsetArr[ix + 1] + this.velArr[ix + 1] * dt));
-      this.offsetArr[ix + 2] = Math.max(-0.2, Math.min(0.2, this.offsetArr[ix + 2] + this.velArr[ix + 2] * dt));
-    }
-
-    this.state.cursorVelX *= 0.85;
-    this.state.cursorVelY *= 0.85;
-    this.sphereGeo.attributes.aOffset.needsUpdate = true;
-  }
-
   renderSingleFrame(dt = 0.016) {
     if (!this.renderer) return;
     const gl = this.gl;
     this.state.time += dt;
-
-    const funnelProg = this.state.funnelProgress;
-    const endFade = funnelProg > 0.96 ? Math.max(0.12, 1 - (funnelProg - 0.96) / 0.06) : 1.0;
-
-    const camZ = 7.2 - this.state.funnelMix * 0.45 - funnelProg * this.state.funnelMix * 0.35;
-    this.camera.position.set(0, 0, camZ);
-
-    this.heroWorldBox = this._rectToWorldBox(this.state.heroRect, camZ, 0.88, 0.84);
-    const funnelWorldBox = this._rectToWorldBox(this.state.funnelRect, camZ, 0.90, 0.82);
-
-    this._updateCursorPhysics(Math.min(dt, 0.033), camZ);
-    this.sphereGeo.instancedCount = this.activeCount;
 
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
@@ -551,15 +596,17 @@ export class SceneManager {
       this.renderer.render({ scene: this.ribbonMesh });
     }
 
-    const beadAlpha = Math.max(this.state.heroMix, this.state.funnelMix) * endFade;
-    if (beadAlpha > 0.02) {
-      this.beadProgram.uniforms.uTime.value = this.state.time;
-      this.beadProgram.uniforms.uFunnelMix.value = this.state.funnelMix;
-      this.beadProgram.uniforms.uFunnelProg.value = funnelProg;
-      this.beadProgram.uniforms.uHeroBox.value = this.heroWorldBox;
-      this.beadProgram.uniforms.uFunnelBox.value = funnelWorldBox;
-      this.beadProgram.uniforms.uMasterAlpha.value = beadAlpha;
-      this.renderer.render({ scene: this.scene, camera: this.camera, clear: false });
+    if (this.state.funnelMix > 0.02) {
+      const [, , pw, ph] = this.state.funnelDomRect;
+      if (pw > 100 && ph > 100) {
+        this._buildOrUpdateFunnelBuffers(this.activeCount, pw, ph);
+      }
+      this.funnelProgram.uniforms.uFunnelDomRect.value = this.state.funnelDomRect;
+      this.funnelProgram.uniforms.uViewport.value = [window.innerWidth, window.innerHeight];
+      this.funnelProgram.uniforms.uFunnelProg.value = this.state.funnelProgress;
+      this.funnelProgram.uniforms.uTime.value = this.state.time;
+      this.funnelProgram.uniforms.uMasterAlpha.value = this.state.funnelMix;
+      this.renderer.render({ scene: this.funnelMesh, clear: false });
     }
   }
 
@@ -585,12 +632,28 @@ export class SceneManager {
       this.frameTimes.push(dtMs);
       if (this.frameTimes.length > 180) this.frameTimes.shift();
 
+      // Adaptive bead cap if sustained frame time > 20ms
       if (dtMs > 20) {
         this.highFrameCount += 1;
-        if (this.highFrameCount >= 8) {
+        if (this.highFrameCount >= 4) {
           this.highFrameCount = 0;
-          if (this.activeCount > 600) this.activeCount = 600;
-          else if (this.activeCount > 400) this.activeCount = 400;
+          if (this.activeCount > 650) {
+            this.activeCount = 650;
+            this.lastPlateKey = '';
+          } else if (this.activeCount > 400) {
+            this.activeCount = 400;
+            this.lastPlateKey = '';
+          } else if (this.activeCount > 240) {
+            this.activeCount = 240;
+            this.lastPlateKey = '';
+          } else if (this.activeCount > 150) {
+            this.activeCount = 150;
+            this.lastPlateKey = '';
+          }
+          if (this.isMobile && this.renderer.dpr > 1) {
+            this.renderer.dpr = 1;
+            this.renderer.setSize(window.innerWidth, window.innerHeight);
+          }
         }
       } else {
         this.highFrameCount = Math.max(0, this.highFrameCount - 1);
@@ -602,6 +665,7 @@ export class SceneManager {
         medianMs: Number(sorted[Math.floor(sorted.length * 0.5)].toFixed(2)),
         p95Ms: Number(sorted[Math.floor(sorted.length * 0.95)].toFixed(2)),
         activeBeads: this.activeCount,
+        allocations: this.ensemble?.plan?.counts || null,
       };
     }
 

@@ -36,6 +36,21 @@ export const PALETTE = {
   heroCoreVermilion: '#FF7A59',
   heroSlateCobalt: '#426694',
   heroCanvasCobalt: '#4272B2',
+
+  // MASTER 13-COLOR ARCHIVAL PALETTE (Funnel & new UI)
+  mGround: '#F2EEE6',
+  mSurface: '#E8E2D6',
+  mHighlight: '#F7F4EE',
+  mRule: '#CFC7B8',
+  mRuleMuted: '#9E9687',
+  mInk: '#1A1917',
+  mMuted: '#666158',
+  mVermilion: '#C6492E',
+  mVermilionTxt: '#A83B24',
+  mPrussian: '#2B4C65',
+  mVerdigris: '#2D6A58',
+  mOxide: '#8F2D22',
+  mOchre: '#A66E22',
 };
 
 export function hexToVec3(hex) {

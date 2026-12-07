@@ -47,57 +47,199 @@ export function buildHeroFallbackSvg(rate = 0.010994) {
   return `<svg class="hero-fallback-svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true">${paths.join('')}</svg>`;
 }
 
+import {
+  bandLocalToPlate,
+  buildPrecomputedFunnelEnsemble,
+  computePlateGeometry,
+  evaluateFunnelAtProgress,
+} from '../src/funnel/funnelModel.js';
+
+function stageTitleLower(shortTitle) {
+  const s = String(shortTitle || '').trim();
+  return s ? s.charAt(0).toLowerCase() + s.slice(1) : '';
+}
+
+function stageChangeLabel(st) {
+  if (st.stage === 1) return 'Baseline';
+  if (st.stage === 2) return `${st.drop_display} not delivered`;
+  if (st.stage === 3) return `${st.drop_display} merged`;
+  if (st.stage === 4) return `${st.drop_display} censored`;
+  return `${st.drop_display} didn't return`;
+}
+
 export function buildFunnelRailHtml(stages) {
   return stages
     .map((st, idx) => {
-      const dropBadge =
-        st.drop_from_prev > 0
-          ? `<span class="chip-drop">-${esc(st.drop_display)}</span>`
-          : `<span class="chip-drop is-base">Baseline</span>`;
+      const chg = stageChangeLabel(st);
       return `
-      <div class="funnel-chip ${idx === 0 ? 'is-active' : ''} ${st.stage === 5 ? 'is-final' : ''}">
-        <button type="button" class="funnel-chip-btn" data-funnel-stage="${idx}" aria-pressed="${idx === 0 ? 'true' : 'false'}">
-          <span class="chip-top-row">
-            <span class="chip-stage-lbl">Stage ${esc(st.stage)}</span>
-            ${dropBadge}
-          </span>
+      <button type="button" class="funnel-chip-card ${idx === 0 ? 'is-active' : ''} ${st.stage === 5 ? 'is-final' : ''}" data-funnel-stage="${idx}" aria-pressed="${idx === 0 ? 'true' : 'false'}">
+        <span class="chip-top-row">
+          <span class="chip-stage-lbl">Stage ${esc(st.stage)}</span>
           <span class="chip-num ${st.stage === 5 ? 'txt-vermilion' : ''}">${esc(st.count_display)}</span>
-          <span class="chip-lbl">${esc(st.short_title)}</span>
-        </button>
-        <div class="chip-foot-row">
-          <span class="chip-scale">${esc(st.scale_note)}</span>
-          <button type="button" class="cite-badge" data-claim="${esc(st.claim_id)}" aria-expanded="false" aria-label="View source ledger for stage ${esc(st.stage)}">src</button>
-        </div>
-      </div>`;
+        </span>
+        <span class="chip-change">${esc(chg)}</span>
+      </button>`;
     })
     .join('\n');
 }
 
-export function buildFunnelOutlineSvg(stages) {
-  const bands = [
-    { label: '1 · All orders', count: stages[0].count_display, y: 24, w: 680, col: '#2B4C65' },
-    { label: '2 · Delivered orders', count: stages[1].count_display, y: 76, w: 640, col: '#2B4C65' },
-    { label: '3 · Unique buyers', count: stages[2].count_display, y: 128, w: 580, col: '#2B4C65' },
-    { label: '4 · Eligible 90d', count: stages[3].count_display, y: 180, w: 480, col: '#666158' },
-    { label: '5 · Returned', count: stages[4].count_display, y: 232, w: 220, col: '#A83B24' },
-  ];
-  const w = 800;
-  const h = 280;
-  const cx = w / 2;
-  const bandEls = bands
+export function buildFunnelPlateHtml(claims, derived) {
+  const stages = derived.funnel_stages;
+  const w = 1000;
+  const h = 440;
+  const L = computePlateGeometry(w, h, derived);
+  const ensemble = buildPrecomputedFunnelEnsemble(claims, derived, 1000, claims.olist.c05_repeat_90d.repeaters);
+  const finalState = evaluateFunnelAtProgress(ensemble, L, 1.0);
+
+  const sideLeftItems = L.bands
+    .map((b, i) => `<div class="funnel-band-name ${i === 0 ? 'is-active' : ''}" data-band="${i}" style="top:${b.yMid.toFixed(1)}px">${b.stageNum} · ${esc(b.label)}</div>`)
+    .join('');
+
+  const sideRightItems = L.bands
+    .map((b, i) => `<div class="funnel-band-count num-tabular ${i === 0 ? 'is-active' : ''} ${i === 4 ? 'is-final' : ''}" data-band="${i}" style="top:${b.yMid.toFixed(1)}px">${esc(stages[i].count_display)}</div>`)
+    .join('');
+
+  const bandPolys = L.bands
     .map((b, i) => {
-      const nextW = i < bands.length - 1 ? bands[i + 1].w : b.w * 0.72;
-      const x1 = cx - b.w / 2;
-      const x2 = cx + b.w / 2;
-      const nx1 = cx - nextW / 2;
-      const nx2 = cx + nextW / 2;
+      const pts = `${b.topX1.toFixed(1)},${b.y0.toFixed(1)} ${b.topX2.toFixed(1)},${b.y0.toFixed(1)} ${b.botX2.toFixed(1)},${b.y1.toFixed(1)} ${b.botX1.toFixed(1)},${b.y1.toFixed(1)}`;
+      return `<polygon points="${pts}" fill="${i === 4 ? '#E8E2D6' : '#F7F4EE'}" fill-opacity="${i === 4 ? '0.96' : '0.45'}" stroke="#9E9687" stroke-width="1" stroke-dasharray="3 3" />`;
+    })
+    .join('');
+
+  const leaders = L.bands
+    .map(
+      (b) =>
+        `<line x1="${(L.leftColX + L.leftColW + 6).toFixed(1)}" y1="${b.yMid.toFixed(1)}" x2="${(b.midLeft - 4).toFixed(1)}" y2="${b.yMid.toFixed(1)}" stroke="#CFC7B8" stroke-width="1" />` +
+        `<line x1="${(b.midRight + 4).toFixed(1)}" y1="${b.yMid.toFixed(1)}" x2="${(L.rightColX - 6).toFixed(1)}" y2="${b.yMid.toFixed(1)}" stroke="#CFC7B8" stroke-width="1" />`,
+    )
+    .join('');
+
+  // SSR / No-JS static Stage-5 beads inside SVG (replaced live when JS/WebGL mounts)
+  const nojsCircles = finalState.beads
+    .map((bd) => {
+      const col =
+        bd.tone === 'vermilion'
+          ? '#C6492E'
+          : bd.tone === 'ghost_ochre'
+            ? '#A66E22'
+            : bd.tone === 'censored_stone'
+              ? '#666158'
+              : '#2B4C65';
+      return `<circle cx="${bd.x.toFixed(1)}" cy="${bd.y.toFixed(1)}" r="${bd.r.toFixed(1)}" fill="${col}" fill-opacity="${bd.alpha.toFixed(2)}" />`;
+    })
+    .join('');
+
+  const svgMarkup = `<svg class="funnel-plate-svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+    <text x="${L.silLeftBound}" y="16" fill="#666158" font-size="12" font-family="var(--font-sans)">not to scale</text>
+    <text x="${L.silRightBound}" y="16" text-anchor="end" fill="#666158" font-size="12" font-family="var(--font-sans)" class="funnel-scale-svg-txt">1 bead is about ${esc(stages[0].units_per_bead)} orders/buyers; counts rounded</text>
+    ${bandPolys}
+    ${leaders}
+    <rect x="${L.tray.x.toFixed(1)}" y="${L.tray.y.toFixed(1)}" width="${L.tray.w.toFixed(1)}" height="${L.tray.h.toFixed(1)}" rx="2" fill="#F2EEE6" stroke="#9E9687" stroke-width="1" stroke-dasharray="3 3" />
+    <text x="${(L.tray.x + 6).toFixed(1)}" y="${(L.tray.y + 13).toFixed(1)}" fill="#666158" font-size="12" font-weight="600" font-family="var(--font-sans)">Can't judge yet</text>
+    <g class="funnel-nojs-beads">${nojsCircles}</g>
+  </svg>`;
+
+  return `
+    ${svgMarkup}
+    <div class="funnel-side-left" style="left:${L.leftColX}px;width:${L.leftColW}px" aria-hidden="true">${sideLeftItems}</div>
+    <div class="funnel-side-right" style="left:${L.rightColX}px;width:${L.rightColW}px" aria-hidden="true">${sideRightItems}</div>
+  `;
+}
+
+export function buildFunnelStaticPanelsHtml(claims, derived) {
+  const stages = derived.funnel_stages;
+  const w = 620;
+  const h = 230;
+  const L = computePlateGeometry(w, h, derived);
+  const ensemble = buildPrecomputedFunnelEnsemble(claims, derived, 500, claims.olist.c05_repeat_90d.repeaters);
+
+  return stages
+    .map((st, idx) => {
+      const u = idx * 0.25;
+      const evalState = evaluateFunnelAtProgress(ensemble, L, u);
+      const polys = L.bands
+        .map((b, bi) => {
+          const pts = `${b.topX1.toFixed(1)},${b.y0.toFixed(1)} ${b.topX2.toFixed(1)},${b.y0.toFixed(1)} ${b.botX2.toFixed(1)},${b.y1.toFixed(1)} ${b.botX1.toFixed(1)},${b.y1.toFixed(1)}`;
+          return `<polygon points="${pts}" fill="${bi === idx ? '#E8E2D6' : '#F7F4EE'}" fill-opacity="${bi === idx ? '0.96' : '0.35'}" stroke="#9E9687" stroke-width="1" stroke-dasharray="3 3" />`;
+        })
+        .join('');
+
+      const lattice = L.bands
+        .map((b, bi) => {
+          if (bi <= idx) return '';
+          return (ensemble.lattices[bi] || [])
+            .map((pt) => {
+              const p = bandLocalToPlate(b, pt.u, pt.v, 2);
+              return `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="1.4" fill="#9E9687" fill-opacity="0.48" />`;
+            })
+            .join('');
+        })
+        .join('');
+
+      const circles = evalState.beads
+        .map((bd) => {
+          const col =
+            bd.tone === 'vermilion'
+              ? '#C6492E'
+              : bd.tone === 'ghost_ochre'
+                ? '#A66E22'
+                : bd.tone === 'censored_stone'
+                  ? '#666158'
+                  : '#2B4C65';
+          return `<circle cx="${bd.x.toFixed(1)}" cy="${bd.y.toFixed(1)}" r="${Math.max(1.8, bd.r * 0.72).toFixed(1)}" fill="${col}" fill-opacity="${bd.alpha.toFixed(2)}" />`;
+        })
+        .join('');
+
+      const scaleLine =
+        idx === 4
+          ? `${ensemble.plan.counts.returner} beads is about ${claims.olist.c05_repeat_90d.repeaters_display} buyers (rounded)`
+          : `1 bead is about ${st.units_per_bead}; counts rounded`;
+
       return `
-      <polygon points="${x1},${b.y} ${x2},${b.y} ${nx2},${b.y + 44} ${nx1},${b.y + 44}" fill="${b.col}" fill-opacity="${i === 4 ? '0.07' : '0.03'}" stroke="#CFC7B8" stroke-width="1" stroke-dasharray="3 3" />
-      <text x="16" y="${b.y + 26}" class="svg-sans-muted" fill="#666158">${esc(b.label)}</text>
-      <text x="${w - 16}" y="${b.y + 26}" text-anchor="end" class="svg-sans-val" fill="${b.col}">${esc(b.count)}</text>`;
+      <article class="funnel-static-step">
+        <div class="funnel-static-head">
+          <span class="chip-stage-lbl">Stage ${esc(st.stage)} · ${esc(stageChangeLabel(st))}</span>
+          <strong class="num-tabular ${st.stage === 5 ? 'txt-vermilion' : ''}">${esc(st.count_display)} ${esc(stageTitleLower(st.short_title))}</strong>
+        </div>
+        <svg class="funnel-static-svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="Stage ${esc(st.stage)}: ${esc(st.count_display)} ${esc(stageTitleLower(st.short_title))}">
+          <text x="${L.silLeftBound}" y="14" fill="#666158" font-size="12">not to scale</text>
+          <text x="${L.silRightBound}" y="14" text-anchor="end" fill="#666158" font-size="12">${esc(scaleLine)}</text>
+          ${polys}
+          ${lattice}
+          ${circles}
+        </svg>
+        <p class="funnel-static-cap">${esc(st.caption)}</p>
+      </article>`;
     })
     .join('\n');
-  return `<svg class="funnel-outline-svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true">${bandEls}</svg>`;
+}
+
+export function buildFunnelNoJsTableHtml(derived) {
+  const rows = derived.funnel_stages
+    .map(
+      (st) => `
+      <tr>
+        <td>Stage ${esc(st.stage)}</td>
+        <td>${esc(st.short_title)}</td>
+        <td class="num">${esc(st.count_display)}</td>
+        <td class="num">${esc(stageChangeLabel(st))}</td>
+        <td>${esc(st.caption)}</td>
+      </tr>`,
+    )
+    .join('');
+  return `
+  <table class="ledger-table funnel-nojs-tbl">
+    <thead>
+      <tr>
+        <th>Stage</th>
+        <th>Group</th>
+        <th class="num">Count</th>
+        <th class="num">Change</th>
+        <th>Reason</th>
+      </tr>
+    </thead>
+    <tbody>${rows}</tbody>
+  </table>`;
 }
 
 export function buildRepeatWindowSvg(windows) {

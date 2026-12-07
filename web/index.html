@@ -156,24 +156,8 @@
       <!-- =================================================================
            CHAPTER 2 / 5-STAGE BUYER FILTER FUNNEL
            ================================================================= -->
-      <section id="funnel" class="section-funnel stock-bone">
-        <div class="container funnel-shell">
-          <div class="funnel-head-block">
-            <div class="funnel-top-meta">
-              <p class="eyebrow mono">BUYER ATTRITION · 5 STEPS</p>
-              <a href="#repeat-windows" class="skip-funnel-link">
-                Skip to results
-                <svg class="ico-inline" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6h8M6.5 2.5L10 6l-3.5 3.5" stroke="currentColor" stroke-width="1.4" fill="none" /></svg>
-              </a>
-            </div>
-            <h2 id="funnel-stage-heading" class="funnel-smallcaps">
-              {{C01_RAW_ORDERS}} All orders
-            </h2>
-            <p class="funnel-sub-caption" id="funnel-stage-caption">
-              {{STAGE1_CAPTION}}
-            </p>
-          </div>
-
+      <section id="funnel" class="section-funnel">
+        <div class="container funnel-intro">
           <div class="comp-trio">
             <div class="comp-card">
               <span class="comp-kicker mono">WHAT YOU'RE LOOKING AT</span>
@@ -181,31 +165,56 @@
             </div>
             <div class="comp-card">
               <span class="comp-kicker mono">HOW TO READ IT</span>
-              <p>Click any step card or scroll slowly: duplicate orders merge, <button type="button" class="glossary-term" data-term="right-censored" aria-expanded="false">right-censored</button> buyers dim out, leaving <strong id="funnel-scale-note">{{STAGE1_SCALE_NOTE}}</strong>.</p>
+              <p>Click any step card or scroll slowly: duplicate orders merge, <button type="button" class="glossary-term" data-term="right-censored" aria-expanded="false">right-censored</button> buyers dim out, leaving <strong>{{STAGE1_SCALE_NOTE}}</strong>.</p>
             </div>
             <div class="comp-card">
               <span class="comp-kicker mono">SO WHAT</span>
               <p>Switching from raw orders to eligible people prevents counting late-period signups or undelivered packages as failed retention.</p>
             </div>
           </div>
+        </div>
 
-          <div class="funnel-stage-frame has-crops">
-            <i class="crop c-tl" aria-hidden="true"></i>
-            <i class="crop c-tr" aria-hidden="true"></i>
-            <i class="crop c-bl" aria-hidden="true"></i>
-            <i class="crop c-br" aria-hidden="true"></i>
-            <div class="stage-bar">
-              <span class="mono">FIVE-STAGE FILTER</span>
-              <span id="funnel-live-readout" class="stage-live-num num-tabular">{{C01_RAW_ORDERS}} orders (Baseline)</span>
+        <div id="funnel-pin-area" class="funnel-pin-area">
+          <div class="container funnel-shell">
+            <header class="funnel-pin-head">
+              <div class="funnel-top-meta">
+                <p class="eyebrow mono">BUYER ATTRITION · 5 STEPS</p>
+                <a href="#repeat-windows" class="skip-funnel-link">
+                  Skip to results
+                  <svg class="ico-inline" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6h8M6.5 2.5L10 6l-3.5 3.5" stroke="currentColor" stroke-width="1.4" fill="none" /></svg>
+                </a>
+              </div>
+              <h2 id="funnel-stage-heading" class="funnel-stage-title">
+                {{STAGE1_HEADING}}
+              </h2>
+            </header>
+
+            <div class="funnel-stage-frame has-crops">
+              <i class="crop c-tl" aria-hidden="true"></i>
+              <i class="crop c-tr" aria-hidden="true"></i>
+              <i class="crop c-bl" aria-hidden="true"></i>
+              <i class="crop c-br" aria-hidden="true"></i>
+              <div id="funnel-bead-stage" class="funnel-open-stage" role="img" aria-label="{{STAGE1_ARIA}}">
+                {{FUNNEL_PLATE_HTML}}
+              </div>
             </div>
-            <div id="funnel-bead-stage" class="funnel-open-stage">
-              {{FUNNEL_OUTLINE_SVG}}
+
+            <p class="funnel-sub-caption" id="funnel-stage-caption">
+              {{STAGE1_CAPTION}}
+            </p>
+
+            <div class="funnel-rail" id="funnel-rail" role="group" aria-label="Funnel filter stages">
+              {{FUNNEL_RAIL_HTML}}
             </div>
           </div>
+        </div>
 
-          <div class="funnel-rail" aria-label="Funnel filter stages">
-            {{FUNNEL_RAIL_HTML}}
-          </div>
+        <div id="funnel-stacked-panels" class="container funnel-stacked-panels">
+          {{FUNNEL_STATIC_PANELS_HTML}}
+        </div>
+
+        <div class="container funnel-nojs-table">
+          {{FUNNEL_NOJS_TABLE_HTML}}
         </div>
       </section>
 

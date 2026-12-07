@@ -11,5 +11,10 @@
     "endpoint": "/api/llm",
     "max_question_chars": 300,
     "timeout_ms": 5000
+  },
+  "funnel": {
+    "snapEnabled": true,
+    "desktopMaxBeads": 1000,
+    "mobileMaxBeads": 500
   }
 }

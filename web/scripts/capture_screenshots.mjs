@@ -93,9 +93,20 @@ async function snap(cdp, name) {
   fs.writeFileSync(path.join(SHOTS_DIR, name), Buffer.from(shot.data, 'base64'));
 }
 
-async function scrollInto(cdp, selector, block = 'center') {
+async function scrollInto(cdp, selector, block = 'start') {
   await cdp.send('Runtime.evaluate', {
-    expression: `document.querySelector(${JSON.stringify(selector)})?.scrollIntoView({ behavior: 'instant', block: ${JSON.stringify(block)} })`,
+    expression: `(() => {
+      const el = document.querySelector(${JSON.stringify(selector)});
+      if (!el) return;
+      if (window.__LENIS__ && ${JSON.stringify(block)} === 'start') {
+        const y = el.getBoundingClientRect().top + window.scrollY - 16;
+        window.__LENIS__.scrollTo(y, { immediate: true });
+        window.scrollTo(0, y);
+      } else {
+        el.scrollIntoView({ behavior: 'instant', block: ${JSON.stringify(block)} });
+      }
+      window.__FUNNEL_DEBUG__?.refreshScroll?.();
+    })()`,
   });
 }
 
@@ -211,13 +222,13 @@ async function main() {
     }
     const desktopScrollPerf = await scrollPerfPromise;
 
-    // Funnel mid-pin (approx 60% into #funnel pin spacer)
+    // Funnel mid-pin (Stage 3: 93,350 unique buyers inside #funnel-pin-area pin spacer)
     await cdp.send('Runtime.evaluate', {
       expression: `(() => {
-        const el = document.getElementById('funnel');
+        const el = document.getElementById('funnel-pin-area') || document.getElementById('funnel');
         const pinParent = el.parentElement?.classList.contains('pin-spacer') ? el.parentElement : el;
         const top = pinParent.getBoundingClientRect().top + window.scrollY;
-        window.scrollTo(0, top + 900);
+        window.scrollTo(0, top + 1260);
       })()`,
     });
     await sleep(900);
@@ -236,17 +247,17 @@ async function main() {
     await snap(cdp, 'funnel-1440.png');
 
     // Repeat-windows wave ribbon
-    await scrollInto(cdp, '#repeat-windows', 'center');
+    await scrollInto(cdp, '#repeat-windows', 'start');
     await sleep(1400);
     await snap(cdp, 'ribbon-1440.png');
 
     // A/B Hillstrom
-    await scrollInto(cdp, '#ab-hillstrom', 'center');
+    await scrollInto(cdp, '#ab-hillstrom', 'start');
     await sleep(1800);
     await snap(cdp, 'ab-1440.png');
 
     // Peeking satin cloth + counter
-    await scrollInto(cdp, '#peeking', 'center');
+    await scrollInto(cdp, '#peeking', 'start');
     await sleep(1600);
     const { result: peekingCheck } = await cdp.send('Runtime.evaluate', {
       expression: `(() => {
@@ -261,6 +272,10 @@ async function main() {
     });
     const peekingVal = peekingCheck;
     await snap(cdp, 'peeking-1440.png');
+
+    await scrollInto(cdp, '#ask-the-data', 'start');
+    await sleep(1000);
+    await snap(cdp, 'ask-1440.png');
 
     // =========================================================================
     // 2. MOBILE 390x844 + 4x CPU THROTTLED PROFILE
@@ -310,24 +325,24 @@ async function main() {
     // Mobile scenes
     await cdp.send('Runtime.evaluate', {
       expression: `(() => {
-        const el = document.getElementById('funnel');
+        const el = document.getElementById('funnel-pin-area') || document.getElementById('funnel');
         const pinParent = el.parentElement?.classList.contains('pin-spacer') ? el.parentElement : el;
         const top = pinParent.getBoundingClientRect().top + window.scrollY;
-        window.scrollTo(0, top + 900);
+        window.scrollTo(0, top + 1180);
       })()`,
     });
     await sleep(700);
     await snap(cdp, 'funnel-390.png');
 
-    await scrollInto(cdp, '#repeat-windows', 'center');
+    await scrollInto(cdp, '#repeat-windows', 'start');
     await sleep(1300);
     await snap(cdp, 'ribbon-390.png');
 
-    await scrollInto(cdp, '#ab-hillstrom', 'center');
+    await scrollInto(cdp, '#ab-hillstrom', 'start');
     await sleep(1500);
     await snap(cdp, 'ab-390.png');
 
-    await scrollInto(cdp, '#peeking', 'center');
+    await scrollInto(cdp, '#peeking', 'start');
     await sleep(1500);
     await snap(cdp, 'peeking-390.png');
 
@@ -371,7 +386,7 @@ async function main() {
       expression: `({
         noWebglClass: document.documentElement.classList.contains('no-webgl'),
         heroCanvasDisplay: getComputedStyle(document.getElementById('hero-ribbon-canvas')).display,
-        funnelFrameDisplay: getComputedStyle(document.querySelector('.funnel-stage-frame')).display
+        funnelFrameDisplay: getComputedStyle(document.getElementById('funnel-bead-stage')).display
       })`,
       returnByValue: true,
     });
