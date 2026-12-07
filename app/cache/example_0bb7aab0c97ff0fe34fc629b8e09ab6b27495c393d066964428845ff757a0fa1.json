@@ -1,0 +1,11 @@
+{
+  "id": "EX08",
+  "title": "Payment type vs repeat_90d & order value",
+  "question": "How do 90-day repeat rate and average order value compare across primary payment types?",
+  "normalized_question": "how do 90-day repeat rate and average order value compare across primary payment types?",
+  "action": "answer",
+  "status": "ok",
+  "reason": "Payment type comparison from agg_payment_type (excluding LOW_N).",
+  "sql": "SELECT * FROM (\nSELECT primary_payment_type, repeat_90d_rate, delivered_orders, eligible_90d_customers, avg_installments, avg_order_value, LOW_N FROM agg_payment_type WHERE NOT LOW_N ORDER BY repeat_90d_rate DESC\n) AS _guarded_subq\nLIMIT 1000",
+  "row_count": 4
+}

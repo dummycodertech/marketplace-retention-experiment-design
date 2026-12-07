@@ -1,0 +1,11 @@
+{
+  "id": "EX06",
+  "title": "Top states by 90-day repeat rate",
+  "question": "Which non-LOW_N states have the highest 90-day repeat purchase rate?",
+  "normalized_question": "which non-low_n states have the highest 90-day repeat purchase rate?",
+  "action": "answer",
+  "status": "ok",
+  "reason": "Excludes LOW_N (n < 100) states before ranking repeat_90d_rate.",
+  "sql": "SELECT customer_state, repeat_90d_rate, eligible_90d_customers, repeat_90d_customers, late_rate, LOW_N FROM agg_state WHERE NOT LOW_N ORDER BY repeat_90d_rate DESC LIMIT 12",
+  "row_count": 12
+}

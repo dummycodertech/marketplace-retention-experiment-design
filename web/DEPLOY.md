@@ -66,3 +66,15 @@ npm --prefix web run preview
 ```
 
 For full Vercel serverless preview locally: install the Vercel CLI (`npm i -g vercel`) and run `vercel dev` from the repository root.
+
+---
+
+## 5. Step-by-Step Deployment on Vercel
+
+1. **Import Repository in Vercel:** Go to [vercel.com/new](https://vercel.com/new), import `dummycodertech/marketplace-retention-experiment-design`, and keep **Root Directory** as `.` (repo root, so Vercel picks up both `web/` and `api/llm.js`).
+2. **Build & Output Settings:** Keep the auto-read settings from `vercel.json` (`Framework Preset: Other`, `Install Command: npm --prefix web install`, `Build Command: npm --prefix web run build`, `Output Directory: web/dist`), and ensure **Node.js Version** is `20.x` or `22.x` under **Project Settings -> General**.
+3. **Add Environment Variables (`Project Settings -> Environment Variables`):**
+   - `LLM_API_KEY` = your Groq API key (`https://console.groq.com/keys`)
+   - `ALLOWED_ORIGIN` = your deployed production URL (e.g. `https://<your-project>.vercel.app`, comma-separated if adding a custom domain)
+   - Optional (recommended for persistent cross-instance quotas/24h cache): `KV_REST_API_URL` and `KV_REST_API_TOKEN` from Upstash Redis / Vercel Marketplace Redis
+4. **Deploy & Verify:** Click **Deploy**, then check `GET https://<your-project>.vercel.app/api/llm` returns `{"ok":true,"live_enabled":true,"model":"openai/gpt-oss-120b"}` and test an **Ask the data** example + a custom question in the browser.

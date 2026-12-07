@@ -1,0 +1,11 @@
+{
+  "id": "EX02",
+  "title": "Monthly late-delivery rate spikes",
+  "question": "Which months had the highest late delivery rate?",
+  "normalized_question": "which months had the highest late delivery rate?",
+  "action": "answer",
+  "status": "ok",
+  "reason": "Monthly late delivery rate trend from agg_monthly.",
+  "sql": "SELECT * FROM (\nSELECT purchase_month, delivered_orders, late_orders, late_rate, LOW_N FROM agg_monthly ORDER BY purchase_month\n) AS _guarded_subq\nLIMIT 1000",
+  "row_count": 23
+}

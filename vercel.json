@@ -1,10 +1,12 @@
 {
-  "version": 2,
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npm --prefix web install",
   "buildCommand": "npm --prefix web run build",
   "outputDirectory": "web/dist",
   "functions": {
     "api/llm.js": {
-      "runtime": "@vercel/node@3"
+      "maxDuration": 30
     }
   },
   "headers": [

@@ -1,0 +1,11 @@
+{
+  "id": "EX01",
+  "title": "Monthly order volume & repeat trend",
+  "question": "Show monthly delivered orders and 90-day repeat rate over time.",
+  "normalized_question": "show monthly delivered orders and 90-day repeat rate over time.",
+  "action": "answer",
+  "status": "ok",
+  "reason": "Monthly time series from agg_monthly.",
+  "sql": "SELECT * FROM (\nSELECT purchase_month, delivered_orders, new_delivered_customers, eligible_90d_customers, repeat_90d_customers, repeat_90d_rate FROM agg_monthly ORDER BY purchase_month\n) AS _guarded_subq\nLIMIT 1000",
+  "row_count": 23
+}

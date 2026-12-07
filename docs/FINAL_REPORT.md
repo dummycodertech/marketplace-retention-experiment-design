@@ -16,7 +16,7 @@
 7. **Hillstrom A/B Analysis & Simulations (Phase 6):** [src/hillstrom_ab.py](../src/hillstrom_ab.py) and executed [notebooks/04_ab_analysis.ipynb](../notebooks/04_ab_analysis.ipynb) — SRM & covariate SMD balance checks, Holm-corrected primary `conversion` tests, 10,000-resample spend bootstrap + break-even cost, 24 exploratory subgroup tests, and 1,000-run A/A & 10-look peeking `SIMULATION` experiments.
 8. **Visualization, Tableau & Executive Docs (Phase 7):** 8 matplotlib PNGs under `figures/`, 4 clean CSV extracts + [tableau/BUILD_GUIDE.md](../tableau/BUILD_GUIDE.md), [docs/MEMO.md](MEMO.md), and findings-first [README.md](../README.md).
 9. **Governed NL-to-SQL & Evaluation Harness (Phase 8):** `ai/` (`schema_context.py`, `metrics.yml`, `llm_client.py`, `sql_guard.py`, `ask.py`, `ai/eval/questions.jsonl`, `ai/eval/run_eval.py`, `ai/eval/GOLD_REVIEW.md`).
-10. **Verification, Reproducibility & Ledger (Phase 9):** `tests/` (`23` pytest cases), [run_all.py](../run_all.py), [results/run_metadata.json](../results/run_metadata.json), independent pure-pandas recomputation ([results/09_independent_recomputation.csv](../results/09_independent_recomputation.csv)), and [docs/CLAIMS_LEDGER.md](CLAIMS_LEDGER.md).
+10. **Verification, Reproducibility & Ledger (Phase 9):** `tests/` (`28` pytest cases) plus `app/tests/`, [run_all.py](../run_all.py), [results/run_metadata.json](../results/run_metadata.json), independent pure-pandas recomputation ([results/09_independent_recomputation.csv](../results/09_independent_recomputation.csv)), and [docs/CLAIMS_LEDGER.md](CLAIMS_LEDGER.md).
 
 ---
 
@@ -29,7 +29,7 @@
 
 ## 3. Checks That Failed or Were `NOT RUN`
 - **Quality Check `07_orders_have_items.sql` — `FAIL` (`775 / 99,441` raw orders):** Reported openly in [results/01_quality_assertions.csv](../results/01_quality_assertions.csv). Investigation confirmed `772` of the `775` are `canceled`, `unavailable`, or `created` orders, and `0` delivered orders lack items.
-- **Phase 8 Live NL-to-SQL Benchmark (`ollama:llama3:latest`, `n = 30`) — COMPLETED (`NOT SIGNIFICANT`):**
+- **Phase 8 Live NL-to-SQL Benchmark (`LIVE_EVAL`, `llama3:latest` via Ollama, `n = 30`) — COMPLETED (`NOT SIGNIFICANT`):**
   - Condition A (`schema_only`): **`36.67%`** (`11/30`, Wilson 95% CI `[21.87%, 54.49%]`).
   - Condition B (`schema_plus_metrics`): **`50.00%`** (`15/30`, Wilson 95% CI `[33.15%, 66.85%]`).
   - McNemar exact test: **`p = 0.21875`** (`5` B-only passes: `Q09`, `Q17`, `Q28`–`Q30`; `1` A-only pass: `Q16`).

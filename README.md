@@ -82,6 +82,24 @@ Across `82,502` right-censored eligible Olist first-time buyers (`2016–2018`),
   - **Paired Comparison (McNemar's exact test):** `+13.33 pp` (`5` solved by B only: `Q09`, `Q17`, `Q28`, `Q29`, `Q30` vs. `1` solved by A only: `Q16`), **`p = 0.21875`** (directional improvement, not statistically significant at $\alpha = 0.05$). See [08_ai_eval_summary.csv](results/08_ai_eval_summary.csv), [08_ai_eval_by_category.csv](results/08_ai_eval_by_category.csv), and [08_ai_eval_failure_examples.csv](results/08_ai_eval_failure_examples.csv).
 - **Methodological Limitations:** `n = 30` is small (`LOW_N = TRUE` across all categories) and the gold SQL was authored by the same system that built `ai/`; results are **indicative, not conclusive**. Note also that strict shape-matching scored `B` `Q14` as `wrong_filter_or_eligibility` because it omitted gold's `COUNT(*) AS n` column despite matching the grouped `repeat_90d` formula. Ten representative gold queries are listed in [ai/eval/GOLD_REVIEW.md](ai/eval/GOLD_REVIEW.md) for human verification.
 
+### Interactive Editorial Web Workbench & Vercel App (`web/`, `api/`)
+
+- **Zero-Build-Backend Visual Study (`web/`):** Self-hosted Vite static site presenting the full retention monograph (`11/1,000` hero horizon instrument, 5-stage WebGL attrition funnel, `19.60%` peeking & Olist sample-size/power simulator, Hillstrom randomized email benchmark, and searchable 26-claim ledger) using local `Newsreader`, `IBM Plex Sans`, and `JetBrains Mono` `.woff2` fonts (`74` Vitest SQL-guard/parity tests).
+- **In-Browser DuckDB-WASM & Stateless LLM Proxy (`api/llm.js`):** Interactive **Ask the data** workbench lazy-loads `@duckdb/duckdb-wasm` and hydrates the `5` zero-PII summary views (`agg_monthly`, `agg_category`, `agg_state`, `agg_payment_type`, `agg_delay_bucket`) from [web/public/data/agg_tables.json](web/public/data/agg_tables.json) (`~61 KB`, with `10` pre-computed local examples running at `0` API calls). Live natural-language queries route through [api/llm.js](api/llm.js) (`openai/gpt-oss-120b` via Groq), enforcing `sqlGuard.js` read-only validation, `300`-char cap, `10`/session browser limit, `20`/IP/day & `100` global/day quotas, and `24h` response caching (configured for Vercel in [vercel.json](vercel.json) and [web/DEPLOY.md](web/DEPLOY.md)).
+- **Run Locally (`web/`):**
+  ```powershell
+  npm --prefix web install
+  npm --prefix web run test
+  npm --prefix web run build
+  npm --prefix web run dev
+  ```
+
+### Public Streamlit Demo (`app/`)
+
+- **Zero-PII Public Prototype:** [app/streamlit_app.py](app/streamlit_app.py) wraps [ai/ask.py](ai/ask.py) and [ai/sql_guard.py](ai/sql_guard.py) over a locally generated read-only aggregated database (`app/data/demo.duckdb`, built via `app/build_demo_db.py`, `.duckdb` excluded from git) containing `5` summary tables (`agg_monthly`, `agg_category`, `agg_state`, `agg_payment_type`, `agg_delay_bucket`) with **zero** customer IDs, order IDs, order-level rows, or review text.
+- **Zero-Cost Safeguards:** Pre-cached `10` example questions in `app/cache/` execute at `0` API calls; custom uncached prompts are capped (`10`/session, `20`/IP/day, `100` global/day in `app/quota_state.json`), keyed by normalized question + model, rendered with deterministic shape-based charts (never running LLM code), and fall back cleanly when limits trigger.
+- **Run Offline Locally (Windows PowerShell):** `.venv\Scripts\python.exe -m streamlit run app/streamlit_app.py` (defaults to `LLM_PROVIDER=mock`; deployment steps and Streamlit Community Cloud TOML secrets setup are documented in [app/DEPLOY.md](app/DEPLOY.md)).
+
 ---
 
 ## Limitations
@@ -130,6 +148,8 @@ pytest -q
 
 ```text
 ├── ai/                   # Phase 8 governed NL-to-SQL engine & 30-question eval
+├── api/                  # Vercel serverless proxy (/api/llm.js) for live Groq NL-to-SQL
+├── app/                  # Public Streamlit NL-to-SQL demo (builds local app/data/demo.duckdb)
 ├── data/
 │   ├── MANIFEST.md       # Dataset provenance, SHA-256 hashes, schemas
 │   └── raw/              # Gitignored raw CSVs
@@ -141,8 +161,10 @@ pytest -q
 ├── src/                  # Modular Python pipeline scripts
 ├── tableau/              # 4 clean CSV extracts + BUILD_GUIDE.md
 ├── tests/                # Pytest verification suite
+├── web/                  # Interactive editorial monograph, WebGL funnel, DuckDB-WASM & Vite build
 ├── LICENSE
 ├── README.md
 ├── requirements.txt
-└── run_all.py
+├── run_all.py
+└── vercel.json
 ```

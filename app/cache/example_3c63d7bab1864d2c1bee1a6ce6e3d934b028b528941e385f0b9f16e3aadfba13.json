@@ -1,0 +1,11 @@
+{
+  "id": "EX03",
+  "title": "Top 10 categories by 90-day repeat rate",
+  "question": "Which top 10 product categories with at least 300 eligible customers have the highest repeat_90d rate?",
+  "normalized_question": "which top 10 product categories with at least 300 eligible customers have the highest repeat_90d rate?",
+  "action": "answer",
+  "status": "ok",
+  "reason": "Top 10 categories filtered to n >= 300 eligible customers.",
+  "sql": "SELECT order_category, eligible_90d_customers, repeat_90d_customers, repeat_90d_rate, avg_order_value, LOW_N FROM agg_category WHERE eligible_90d_customers >= 300 ORDER BY repeat_90d_rate DESC LIMIT 10",
+  "row_count": 10
+}

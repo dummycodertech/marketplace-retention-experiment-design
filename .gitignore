@@ -22,11 +22,19 @@ app/cache/_llm_raw/
 app/cache/_llm_mock/
 app/cache/q_*.json
 
-# Raw data and local database (never commit raw datasets)
+# Raw data and local database (never commit raw datasets or binary DBs)
 data/raw/
 data/*.duckdb
 data/*.duckdb.wal
 data/*.duckdb.tmp
+app/data/*.duckdb
+app/data/*.duckdb.wal
+app/data/*.duckdb.tmp
+
+# Node dependencies and scratch/handoff bundles
+node_modules/
+handoff/
+handoff.zip
 
 # AI response cache (optional local cache)
 ai/.cache/
