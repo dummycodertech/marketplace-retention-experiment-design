@@ -194,6 +194,93 @@ const valMultiplier = valSharePct / buyerSharePct;
 // AI eval derived
 const aiDiffPp = reqNum(claims.ai_eval.cond_b_correct, 'aiB') - reqNum(claims.ai_eval.cond_a_correct, 'aiA');
 
+// Plain-language rounded numbers (for main views; exact figures stay in Technical details)
+const roundTo100 = (n) => Math.round(n / 100) * 100;
+const fmtAboutInt = (n) => `about ${fmtInt(roundTo100(n))}`;
+const rev45Low = reqNum(claims.olist.c12_review_repeat.stars_4_5.ci_display.match(/([\d.]+)%/)?.[1], '4-5 star CI low');
+const rev12High = reqNum(claims.olist.c12_review_repeat.stars_1_2.ci_display.match(/,\s*([\d.]+)%/)?.[1], '1-2 star CI high');
+const reviewIntervalsOverlap = rev12High >= rev45Low;
+
+const sizingRounded = claims.olist.c21_sizing_scenarios.map((s) => ({
+  mde_abs_pp: s.mde_abs_pp,
+  power_pct: s.power_pct,
+  baseline_1dp: `${rate90Pct.toFixed(1)}%`,
+  target_p1_1dp: `${Number(String(s.target_p1_pct).replace('%', '')).toFixed(1)}%`,
+  rel_lift_pct_int: Math.round(Number(String(s.relative_lift_pct).replace(/[+%]/g, ''))),
+  rel_lift_phrase: `about ${Math.round(Number(String(s.relative_lift_pct).replace(/[+%]/g, '')))}% more repeat buyers`,
+  total_n_round: fmtAboutInt(s.total_n),
+  n_per_arm_round: fmtAboutInt(s.n_per_arm),
+  enroll_weeks_int: Math.round(Number(s.enrollment_weeks)),
+  total_weeks_int: Math.round(Number(s.total_calendar_weeks)),
+  followup_weeks_int: Math.round(Number(s.followup_tail_weeks)),
+}));
+
+const plain = {
+  hero_per_1k_int: String(Math.round((repeat90 / eligible90) * 1000)),
+  funnel: {
+    all_orders_round: fmtAboutInt(rawOrders),
+    delivered_round: fmtAboutInt(deliveredOrders),
+    unique_buyers_round: fmtAboutInt(uniqueDelivered),
+    eligible_90d_round: fmtAboutInt(eligible90),
+    repeaters_90d_round: fmtAboutInt(repeat90),
+    drop_undelivered_round: fmtAboutInt(undeliveredDrop),
+    drop_merged_round: fmtAboutInt(mergedRepeatOrders),
+    drop_censored_round: fmtAboutInt(censoredOut),
+    drop_non_return_round: fmtAboutInt(didNotRepeat90),
+  },
+  windows: {
+    '30d_pct_1dp': `${claims.olist.c06_windows[0].rate_pct.toFixed(1)}%`,
+    '60d_pct_1dp': `${claims.olist.c06_windows[1].rate_pct.toFixed(1)}%`,
+    '90d_pct_1dp': `${claims.olist.c06_windows[2].rate_pct.toFixed(1)}%`,
+    '180d_pct_1dp': `${claims.olist.c06_windows[3].rate_pct.toFixed(1)}%`,
+    '90d_purchase_pct_1dp': `${claims.olist.c06_purchase_anchored.rate_pct.toFixed(1)}%`,
+    '30d_per_1k_int': String(Math.round(per1k['30d'].value)),
+    '60d_per_1k_int': String(Math.round(per1k['60d'].value)),
+    '90d_per_1k_int': String(Math.round(per1k['90d'].value)),
+    '180d_per_1k_int': String(Math.round(per1k['180d'].value)),
+    '90d_purchase_per_1k_int': String(Math.round(per1k['90d_purchase'].value)),
+    median_90d_days_int: String(Math.round(Number(claims.olist.c07_timing.repeat_90d_median_days))),
+  },
+  clues: {
+    overall_late_in_100: String(Math.round(claims.olist.c10_late_delivery.late_rate_pct)),
+    delay_early_pct_int: `${Math.round(earlyDelay.share_1_2_star_pct)}%`,
+    delay_late8_pct_int: `${Math.round(late8Delay.share_1_2_star_pct)}%`,
+    delay_ratio_int: `about ${Math.round(delayMultiple)} times`,
+    review_45_pct_1dp: `${rHigh.toFixed(1)}%`,
+    review_12_pct_1dp: `${rLow.toFixed(1)}%`,
+    review_diff_pp_1dp: `${revRepeatDiffPp.toFixed(1)}`,
+    review_ci_overlap: reviewIntervalsOverlap,
+    buyer_share_pct_int: `${Math.round(buyerSharePct)}%`,
+    value_share_pct_1dp: `${valSharePct.toFixed(1)}%`,
+    value_ratio_1dp: `about ${valMultiplier.toFixed(1)} times`,
+  },
+  ab: {
+    ctrl_pct_1dp: `${ctrlRate.toFixed(1)}%`,
+    womens_pct_1dp: `${womensRate.toFixed(1)}%`,
+    mens_pct_1dp: `${mensRate.toFixed(1)}%`,
+    ctrl_pct_2dp: `${ctrlRate.toFixed(2)}%`,
+    womens_pct_2dp: `${womensRate.toFixed(2)}%`,
+    mens_pct_2dp: `${mensRate.toFixed(2)}%`,
+    ctrl_spend_2dp: claims.hillstrom.all_arms[0].mean_spend_display,
+    womens_spend_2dp: claims.hillstrom.all_arms[1].mean_spend_display,
+    mens_spend_2dp: claims.hillstrom.all_arms[2].mean_spend_display,
+    mens_mult: `about ${mensMultiple.toFixed(1)} times`,
+    womens_mult: `about ${womensMultiple.toFixed(1)} times`,
+  },
+  testing: {
+    peeking_pct_int: `${Math.round(peekFpPct)}%`,
+    fixed_pct_int: `${Math.round(fixedFpPct)}%`,
+    peeking_looks: claims.simulations.n_looks,
+    weekly_traffic_round: fmtAboutInt(Number(claims.olist.context_notes.c21_weekly_traffic)),
+    sizing: sizingRounded,
+  },
+  ai: {
+    cond_a_pct_int: `${Math.round(Number(String(claims.ai_eval.cond_a_pct).replace('%', '')))}%`,
+    cond_b_pct_int: `${Math.round(Number(String(claims.ai_eval.cond_b_pct).replace('%', '')))}%`,
+    n_questions: claims.ai_eval.n_questions,
+  },
+};
+
 const derived = {
   generated_from: 'web/src/data/claims.json',
   per_1k_rates: per1k,
@@ -205,6 +292,7 @@ const derived = {
     formula: `round((${repeat90} / ${eligible90}) * 1000)`,
     inputs: ['C04', 'C05'],
   },
+  plain,
   ab_multiples: {
     mens_vs_control: {
       value: Number(mensMultiple.toFixed(1)),

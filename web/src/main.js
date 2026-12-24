@@ -8,11 +8,17 @@ import siteConfig from './config.json';
 import { HeroRibbonCanvas } from './canvas/HeroRibbonCanvas.js';
 import { SceneManager } from './webgl/SceneManager.js';
 import { buildPrecomputedFunnelEnsemble, TRANSITION_SPAN } from './funnel/funnelModel.js';
-import { createFunnelOverlayController, getStageAriaLabel, sentenceCaseStageTitle } from './funnel/funnelView.js';
+import {
+  PLAIN_STAGE_NAMES,
+  createFunnelOverlayController,
+  getStageAriaLabel,
+} from './funnel/funnelView.js';
 import { initGlossaryAndSourcePopovers, initSectionIndexRail } from './components/editorialUi.js';
 import { initPeekingAndPowerExplorer } from './components/peekingSim.js';
 import { initFullLedgerSearch } from './components/methodsLedger.js';
 import { initAskWorkbench } from './components/askWorkbench.js';
+import { initStudyInteractions } from './components/studyInteractions.js';
+import { createDotMatrixPanel } from './components/dotMatrixPanel.js';
 
 gsap.registerPlugin(ScrollTrigger);
 ScrollTrigger.config({ ignoreMobileResize: true });
@@ -288,23 +294,24 @@ function initWebGLAndScrollScenes(heroCanvas) {
       ribbonRect = ndcRectForEl(ribbonPanel);
     }
 
+    // Skip WebGL ribbon behind the clean HTML bar chart in Time windows
     sceneMgr.setSceneParams({
       funnelMix,
       funnelProgress: funnelScrollProgress,
       funnelDomRect,
-      ribbonAlpha,
-      ribbonMorph: ribbonMorphVal,
+      ribbonAlpha: 0,
+      ribbonMorph: 1,
       ribbonRect,
     });
   }
 
   // Chapter 2: 5-Stage Scrubbed Filter Funnel + Aligned Markers + Compact Stage Rail
   if (funnel && funnelPinArea && funnelStage) {
-    const funnelHeading = document.getElementById('funnel-stage-heading');
-    const funnelCap = document.getElementById('funnel-stage-caption');
+    const funnelSay = document.getElementById('funnel-say');
+    const funnelSayMobile = document.getElementById('funnel-say-mobile');
     const funnelRail = document.getElementById('funnel-rail');
     const funnelHeadEl = funnelPinArea.querySelector('.funnel-pin-head');
-    const stageBtns = Array.from(document.querySelectorAll('[data-funnel-stage]'));
+    const stageBtns = Array.from(document.querySelectorAll('#funnel [data-funnel-stage]'));
     const stages = derived.funnel_stages;
     const STAGE_PROGS = [0.0, 0.25, 0.5, 0.75, 1.0];
     const ensemble =
@@ -326,25 +333,23 @@ function initWebGLAndScrollScenes(heroCanvas) {
 
     const syncChromeVars = () => {
       const topPad = window.innerWidth <= 1380 ? 54 : 16;
-      const headH = funnelHeadEl ? Math.ceil(funnelHeadEl.getBoundingClientRect().height) : 64;
-      const capH = funnelCap ? Math.ceil(funnelCap.getBoundingClientRect().height) : 24;
-      const railH = funnelRail ? Math.ceil(funnelRail.getBoundingClientRect().height) : 72;
+      const headH = funnelHeadEl ? Math.ceil(funnelHeadEl.getBoundingClientRect().height) : 84;
+      const railH = funnelRail ? Math.ceil(funnelRail.getBoundingClientRect().height) : 64;
       funnelPinArea.style.setProperty('--funnel-top-pad', `${topPad}px`);
       funnelPinArea.style.setProperty('--funnel-head-h', `${headH}px`);
-      funnelPinArea.style.setProperty('--funnel-cap-h', `${capH}px`);
+      funnelPinArea.style.setProperty('--funnel-cap-h', '0px');
       funnelPinArea.style.setProperty('--funnel-rail-h', `${railH}px`);
     };
 
-    const countProxy = { val: stages[0].count };
     let activeStageIdx = -1;
 
-    const getTransitionCaption = (prog, stIdx) => {
-      const seg = Math.min(3, Math.floor(prog / TRANSITION_SPAN));
-      const localT = clamp01((prog - seg * TRANSITION_SPAN) / TRANSITION_SPAN);
-      if (localT > 0.14 && localT < 0.86) {
-        return stages[seg + 1].caption;
-      }
-      return stages[stIdx].caption;
+    const getStageSayHtml = (idx) => {
+      const s = stages;
+      if (idx === 0) return `<b>${s[0].count_display}</b> orders start the count — every order recorded from 2016 to 2018.`;
+      if (idx === 1) return `<b>${s[1].count_display}</b> delivered orders remain after removing <b>${s[1].drop_display}</b> canceled, unavailable, or undated orders.`;
+      if (idx === 2) return `<b>${s[2].count_display}</b> individual buyers remain after merging <b>${s[2].drop_display}</b> repeat orders into one row per person.`;
+      if (idx === 3) return `<b>${s[3].count_display}</b> buyers remain after leaving out <b>${s[3].drop_display}</b> who bought too recently to judge.`;
+      return `<b>${s[4].count_display}</b> buyers bought again within 90 days — <b>${s[4].drop_display}</b> did not.`;
     };
 
     const applyFunnelStage = (prog, explicitIdx = null) => {
@@ -356,39 +361,19 @@ function initWebGLAndScrollScenes(heroCanvas) {
 
       funnelOverlay.updateProgress(funnelScrollProgress, idx, !useSvgBeads);
 
-      if (funnelCap) {
-        funnelCap.textContent = explicitIdx !== null ? st.caption : getTransitionCaption(funnelScrollProgress, idx);
-      }
-
       if (idx !== activeStageIdx) {
         activeStageIdx = idx;
-        const lowerTitle = sentenceCaseStageTitle(st.short_title);
         funnelStage.setAttribute('aria-label', getStageAriaLabel(st, ensemble.plan));
 
-        if (funnelHeading) {
-          if (REDUCED_MOTION || explicitIdx !== null) {
-            gsap.killTweensOf(countProxy);
-            countProxy.val = st.count;
-            funnelHeading.textContent = `${st.count_display} ${lowerTitle}`;
-          } else {
-            gsap.killTweensOf(countProxy);
-            gsap.to(countProxy, {
-              val: st.count,
-              duration: 0.25,
-              ease: 'power2.out',
-              onUpdate: () => {
-                funnelHeading.textContent = `${Math.round(countProxy.val).toLocaleString('en-US')} ${lowerTitle}`;
-              },
-              onComplete: () => {
-                funnelHeading.textContent = `${st.count_display} ${lowerTitle}`;
-              },
-            });
-          }
-        }
+        const htmlSay = getStageSayHtml(idx);
+        if (funnelSay) funnelSay.innerHTML = htmlSay;
+        if (funnelSayMobile) funnelSayMobile.innerHTML = htmlSay;
 
-        stageBtns.forEach((b, i) => {
-          const on = i === idx;
+        stageBtns.forEach((b) => {
+          const btnIdx = Number(b.getAttribute('data-funnel-stage'));
+          const on = btnIdx === idx;
           b.setAttribute('aria-pressed', on ? 'true' : 'false');
+          b.setAttribute('aria-current', on ? 'true' : 'false');
           b.classList.toggle('is-active', on);
         });
       }
@@ -410,7 +395,7 @@ function initWebGLAndScrollScenes(heroCanvas) {
     };
 
     const mountOrDestroyPin = () => {
-      const unpinned = syncShortViewportState();
+      const unpinned = syncShortViewportState() || window.innerWidth < 700;
       syncChromeVars();
       funnelOverlay.rebuildGeometryDom();
       if (unpinned) {
@@ -449,10 +434,11 @@ function initWebGLAndScrollScenes(heroCanvas) {
       }
     };
 
-    stageBtns.forEach((btn, i) => {
+    stageBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
+        const i = Number(btn.getAttribute('data-funnel-stage')) || 0;
         const p = STAGE_PROGS[i] ?? 1.0;
-        const unpinned = syncShortViewportState();
+        const unpinned = syncShortViewportState() || window.innerWidth < 700;
         if (!unpinned && funnelTrigger) {
           const targetY = funnelTrigger.start + (funnelTrigger.end - funnelTrigger.start) * p;
           if (window.__LENIS__) {
@@ -490,98 +476,14 @@ function initWebGLAndScrollScenes(heroCanvas) {
     });
   }
 
-  // Chapter 3: Repeat windows wave-ribbon -> trajectory
-  const repeatSec = document.getElementById('repeat-windows');
-  if (repeatSec && !REDUCED_MOTION) {
-    const axes = repeatSec.querySelector('.win-axes');
-    const pts = repeatSec.querySelectorAll('.win-point');
-    const fallbackPath = repeatSec.querySelector('.win-fallback-path');
-    if (fallbackPath && document.documentElement.classList.contains('has-webgl')) {
-      gsap.set(fallbackPath, { opacity: 0.14 });
-    }
-    gsap.set([axes, ...pts], { opacity: 0 });
-    const proxy = { m: 0 };
-    const tl = gsap.timeline({
-      scrollTrigger: { trigger: repeatSec, start: 'top 65%', once: true },
-    });
-    tl.to(proxy, {
-      m: 1,
-      duration: 1.0,
-      ease: 'power2.out',
-      onUpdate: () => {
-        ribbonMorphVal = proxy.m;
-        updateSceneLayout();
-      },
-    })
-      .to(axes, { opacity: 1, duration: 0.45 }, '-=0.15')
-      .to(pts, { opacity: 1, duration: 0.4, stagger: 0.14 }, '-=0.2');
-  }
-
-  // Chapter 5: Hillstrom A/B bars + CIs (kept intact)
-  const abPanel = document.getElementById('ab-chart-panel');
-  if (abPanel && !REDUCED_MOTION) {
-    const bars = abPanel.querySelectorAll('.ab-bar');
-    const cis = abPanel.querySelectorAll('.ab-ci');
-    const rates = abPanel.querySelectorAll('.ab-rate');
-    const holms = abPanel.querySelectorAll('.ab-holm');
-    gsap.set(bars, { scaleX: 0, transformOrigin: 'left center' });
-    gsap.set(cis, { scaleX: 0, opacity: 0, transformOrigin: 'left center' });
-    gsap.set(rates, { opacity: 0 });
-    gsap.set(holms, { opacity: 0, y: 5 });
-
-    const tl = gsap.timeline({
-      scrollTrigger: { trigger: abPanel, start: 'top 76%', once: true },
-    });
-    tl.to(bars, { scaleX: 1, duration: 0.42, stagger: 0.08, ease: 'power2.out' })
-      .to(cis, { scaleX: 1, opacity: 1, duration: 0.28, stagger: 0.08 }, '-=0.18')
-      .to(rates, { opacity: 1, duration: 0.2, stagger: 0.06 }, '-=0.1')
-      .to(holms, { opacity: 1, y: 0, duration: 0.25, stagger: 0.06 }, '+=0.08');
-  }
-
-  // Chapter 6: Peeking ladder animation
-  const peekingEl = document.getElementById('peeking');
-  if (peekingEl && !REDUCED_MOTION) {
-    const counterEl = document.getElementById('peeking-counter');
-    const steps = peekingEl.querySelectorAll('.ladder-step');
-    const barFills = peekingEl.querySelectorAll('.ladder-bar-fill');
-    const startVal = claims.simulations.fixed_horizon.fp_rate_pct;
-    const endVal = claims.simulations.peeking.fp_rate_pct;
-    const finalDisplay = claims.simulations.peeking.fp_rate_display;
-    counterEl.textContent = claims.simulations.fixed_horizon.fp_rate_display;
-
-    gsap.set(steps, { opacity: 0 });
-    gsap.set(barFills, { scaleX: 0, transformOrigin: 'left center' });
-
-    const proxy = { v: startVal };
-    const tl = gsap.timeline({
-      scrollTrigger: { trigger: peekingEl, start: 'top 72%', once: true },
-    });
-    tl.to(steps, { opacity: 1, duration: 0.25, stagger: 0.045 })
-      .to(barFills, { scaleX: 1, duration: 0.42, stagger: 0.055, ease: 'power2.out' }, '<')
-      .to(
-        proxy,
-        {
-          v: endVal,
-          duration: 1.15,
-          ease: 'power2.out',
-          onUpdate: () => {
-            counterEl.textContent = `${proxy.v.toFixed(2)}%`;
-          },
-          onComplete: () => {
-            counterEl.textContent = finalDisplay;
-          },
-        },
-        '<',
-      );
-  }
-
   // Chapter 7: Ask the data initialized via askWorkbench.js (lazy DuckDB-WASM + Live /api/llm)
   initAskWorkbench(examplesData);
 
-  // Section headings line-split rise on enter
+  // Section headings line-split rise on enter (guarded for plain headings)
   if (!REDUCED_MOTION) {
     document.querySelectorAll('.section-heading').forEach((h) => {
       const lines = h.querySelectorAll('.split-line');
+      if (!lines.length) return;
       gsap.set(lines, { opacity: 0, y: 24 });
       gsap.to(lines, {
         opacity: 1,
@@ -617,7 +519,9 @@ initMenuDrawer();
 initCustomCursor();
 initGlossaryAndSourcePopovers(claims);
 initSectionIndexRail();
-initPeekingAndPowerExplorer(claims);
+const dotPanel = createDotMatrixPanel(claims, derived);
+initStudyInteractions(claims, derived, dotPanel);
+initPeekingAndPowerExplorer(claims, dotPanel);
 initFullLedgerSearch(claims);
 const heroCanvas = initHeroInstrument();
 initWebGLAndScrollScenes(heroCanvas);

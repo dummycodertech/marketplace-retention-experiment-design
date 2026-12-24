@@ -49,7 +49,7 @@
 ## 5. Key Limitations
 1. **Observational Confounding (Olist):** All Olist regression and SQL comparisons are strictly associational.
 2. **Account Fragmentation & Censoring:** Returning buyers using new accounts or purchasing outside `2016–2018` are unobserved; `10,848` customers were excluded from `repeat_90d` by right-censoring.
-3. **Weak Predictive Signal:** Logistic regression on first-order metadata achieved `5-fold CV AUC = 0.5659`.
+3. **Weak Predictive Signal:** Logistic regression on first-order metadata achieved `5-fold CV AUC = 0.5648`.
 4. **External Validity (Hillstrom):** Hillstrom is a US multi-category retailer from an earlier period and does not test Olist customer behavior.
 5. **AI Benchmark Scope:** `n = 30` questions is small and gold SQL was authored by the system builder (10 queries listed in `ai/eval/GOLD_REVIEW.md` for human verification).
 

@@ -194,7 +194,7 @@
     "C20": {
       "id": "C20",
       "claim": "Logistic regression on `repeat_90d` (HC3 SEs)",
-      "exact_value": "`z_review_score` OR `1.1186` (`[1.0340, 1.2102]`, `p=0.0052`); `is_late` OR `0.8821` (`[0.6567, 1.1849]`, `p=0.4048`); `max VIF=2.11`; `5-fold CV AUC=0.5659`; `n=81,937`, `904` events",
+      "exact_value": "`z_review_score` OR `1.1186` (`[1.0340, 1.2102]`, `p=0.0052`); `is_late` OR `0.8821` (`[0.6567, 1.1849]`, `p=0.4048`); `max VIF=2.11`; `5-fold CV AUC=0.5648`; `n=81,937`, `904` events",
       "source": "04_logit_repeat_is_late.csv, 04_logit_diagnostics.csv",
       "raw_source_md": "[04_logit_repeat_is_late.csv](../results/04_logit_repeat_is_late.csv), [04_logit_diagnostics.csv](../results/04_logit_diagnostics.csv)",
       "script": "src/modeling.py",
@@ -214,12 +214,12 @@
     "C22": {
       "id": "C22",
       "claim": "Hillstrom SRM & covariate balance",
-      "exact_value": "`n=64,000`; SRM $\\chi^2=0.2025$ (`p=0.9037`); max $",
-      "source": "\\text{SMD}",
-      "raw_source_md": "\\text{SMD}",
-      "script": "=0.01636$ (0 > 0.10)",
-      "recomputed": "[06_hillstrom_srm.csv](../results/06_hillstrom_srm.csv), [06_hillstrom_balance_smd.csv](../results/06_hillstrom_balance_smd.csv)",
-      "human_check": "`src/hillstrom_ab.py`"
+      "exact_value": "`n=64,000`; SRM $\\chi^2=0.2025$ (`p=0.9037`); max $|\\text{SMD}|=0.01636$ (`0` > 0.10)",
+      "source": "06_hillstrom_srm.csv, 06_hillstrom_balance_smd.csv",
+      "raw_source_md": "[06_hillstrom_srm.csv](../results/06_hillstrom_srm.csv), [06_hillstrom_balance_smd.csv](../results/06_hillstrom_balance_smd.csv)",
+      "script": "src/hillstrom_ab.py",
+      "recomputed": "no",
+      "human_check": "yes"
     },
     "C23": {
       "id": "C23",
@@ -438,6 +438,77 @@
       "all_repeaters_p75_days": "178.99",
       "all_repeaters_p90_days": "288.62"
     },
+    "c10_late_delivery": {
+      "claim_id": "C10",
+      "source": "results/02_q5_late_delivery.csv",
+      "n": 96470,
+      "n_display": "96,470",
+      "late_count": 7826,
+      "late_count_display": "7,826",
+      "late_rate_pct": 8.1124,
+      "late_rate_display": "8.1124%",
+      "late_gt7_rate_pct": 3.4674,
+      "late_gt7_rate_display": "3.4674%"
+    },
+    "c13_category_extremes": {
+      "claim_id": "C13",
+      "source": "results/02_q8_category_repeat.csv",
+      "min_eligible_n": 300,
+      "items": [
+        {
+          "category": "fashion_bags_accessories",
+          "label": "Fashion Bags Accessories",
+          "rank_group": "highest",
+          "n": 1522,
+          "n_display": "1,522",
+          "repeaters": 29,
+          "repeaters_display": "29",
+          "rate_pct": 1.9054,
+          "rate_display": "1.9054%",
+          "rate_1dp": "1.9%",
+          "per_1k": 19
+        },
+        {
+          "category": "furniture_living_room",
+          "label": "Furniture Living Room",
+          "rank_group": "highest",
+          "n": 317,
+          "n_display": "317",
+          "repeaters": 6,
+          "repeaters_display": "6",
+          "rate_pct": 1.8927,
+          "rate_display": "1.8927%",
+          "rate_1dp": "1.9%",
+          "per_1k": 19
+        },
+        {
+          "category": "computers_accessories",
+          "label": "Computers Accessories",
+          "rank_group": "lowest",
+          "n": 5638,
+          "n_display": "5,638",
+          "repeaters": 39,
+          "repeaters_display": "39",
+          "rate_pct": 0.6917,
+          "rate_display": "0.6917%",
+          "rate_1dp": "0.7%",
+          "per_1k": 7
+        },
+        {
+          "category": "cool_stuff",
+          "label": "Cool Stuff",
+          "rank_group": "lowest",
+          "n": 3269,
+          "n_display": "3,269",
+          "repeaters": 19,
+          "repeaters_display": "19",
+          "rate_pct": 0.5812,
+          "rate_display": "0.5812%",
+          "rate_1dp": "0.6%",
+          "per_1k": 6
+        }
+      ]
+    },
     "c11_delay_buckets": [
       {
         "claim_id": "C11",
@@ -574,6 +645,26 @@
       "one_order_pct_display": "96.9995%",
       "one_order_value_share_display": "94.4902%",
       "low_n": false
+    },
+    "c20_logit": {
+      "claim_id": "C20",
+      "source": "results/04_logit_repeat_is_late.csv, results/04_logit_diagnostics.csv",
+      "n": 81937,
+      "n_display": "81,937",
+      "events": 904,
+      "events_display": "904",
+      "cv_5fold_oof_auc": "0.5648",
+      "max_vif": "2.11",
+      "is_late": {
+        "odds_ratio": "0.8821",
+        "ci_display": "[0.6567, 1.1849]",
+        "p_value": "0.4048"
+      },
+      "z_review_score": {
+        "odds_ratio": "1.1186",
+        "ci_display": "[1.0340, 1.2102]",
+        "p_value": "0.0052"
+      }
     },
     "c21_sizing_scenarios": [
       {
@@ -712,6 +803,7 @@
         "events_display": "122",
         "rate_pct": 0.5726,
         "rate_display": "0.5726%",
+        "rate_2dp": "0.57%",
         "wilson_low_pct": 0.4798,
         "wilson_high_pct": 0.6832,
         "wilson_ci_display": "[0.4798%, 0.6832%]",
@@ -719,6 +811,10 @@
         "diff_ci_display": "Reference arm",
         "rel_lift_display": "0.00%",
         "holm_p_display": "—",
+        "mean_spend": 0.6528,
+        "mean_spend_display": "$0.65",
+        "mean_spend_exact": "$0.6528",
+        "spend_diff_display": "Baseline",
         "incr_spend_per_1k": "—",
         "incr_spend_ci": "—",
         "break_even_per_email": "—",
@@ -726,13 +822,14 @@
       },
       {
         "arm": "Womens E-Mail",
-        "plain_label": "Women's email variant",
+        "plain_label": "Women's-products email",
         "n": 21387,
         "n_display": "21,387",
         "events": 189,
         "events_display": "189",
         "rate_pct": 0.8837,
         "rate_display": "0.8837%",
+        "rate_2dp": "0.88%",
         "wilson_low_pct": 0.7668,
         "wilson_high_pct": 1.0183,
         "wilson_ci_display": "[0.7668%, 1.0183%]",
@@ -742,6 +839,10 @@
         "diff_ci_display": "[+0.1499, +0.4723]",
         "rel_lift_display": "+54.33%",
         "holm_p_display": "1.57e-4",
+        "mean_spend": 1.0772,
+        "mean_spend_display": "$1.08",
+        "mean_spend_exact": "$1.0772",
+        "spend_diff_display": "+$0.42",
         "incr_spend_per_1k": "+$424.41",
         "incr_spend_ci": "[$165.95, $683.87]",
         "break_even_per_email": "$0.4244",
@@ -749,13 +850,14 @@
       },
       {
         "arm": "Mens E-Mail",
-        "plain_label": "Men's email variant",
+        "plain_label": "Men's-products email",
         "n": 21307,
         "n_display": "21,307",
         "events": 267,
         "events_display": "267",
         "rate_pct": 1.2531,
         "rate_display": "1.2531%",
+        "rate_2dp": "1.25%",
         "wilson_low_pct": 1.1123,
         "wilson_high_pct": 1.4115,
         "wilson_ci_display": "[1.1123%, 1.4115%]",
@@ -765,6 +867,10 @@
         "diff_ci_display": "[+0.5000, +0.8610]",
         "rel_lift_display": "+118.84%",
         "holm_p_display": "3.05e-13",
+        "mean_spend": 1.4226,
+        "mean_spend_display": "$1.42",
+        "mean_spend_exact": "$1.4226",
+        "spend_diff_display": "+$0.77",
         "incr_spend_per_1k": "+$769.83",
         "incr_spend_ci": "[$485.93, $1053.86]",
         "break_even_per_email": "$0.7698",

@@ -184,23 +184,30 @@ export function initSectionIndexRail() {
   };
 
   const heroEl = document.getElementById('hero');
-  const updateRailVisibility = () => {
-    if (!heroEl) return;
-    const hr = heroEl.getBoundingClientRect();
-    rail.classList.toggle('is-visible', hr.bottom < window.innerHeight * 0.45);
-  };
-  window.addEventListener('scroll', updateRailVisibility, { passive: true });
-  updateRailVisibility();
+  const getSectionOuterEl = (el) =>
+    el?.parentElement?.classList?.contains('pin-spacer') ? el.parentElement : el?.querySelector?.('.pin-spacer')?.parentElement || el;
 
-  const observer = new IntersectionObserver(
-    (entries) => {
-      const visible = entries.filter((e) => e.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-      if (visible[0]?.target?.id) {
-        setActive(visible[0].target.id);
+  const updateRail = () => {
+    if (heroEl) {
+      const hr = heroEl.getBoundingClientRect();
+      rail.classList.toggle('is-visible', hr.bottom < window.innerHeight * 0.45);
+    }
+    const probeY = window.innerHeight * 0.35;
+    let activeId = targets[0].id;
+    for (const t of targets) {
+      const outer = getSectionOuterEl(t.el);
+      const r = outer.getBoundingClientRect();
+      if (r.top <= probeY) {
+        activeId = t.id;
       }
-    },
-    { rootMargin: '-25% 0px -55% 0px', threshold: [0.05, 0.25, 0.5] },
-  );
+    }
+    if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 40) {
+      activeId = targets[targets.length - 1].id;
+    }
+    setActive(activeId);
+  };
 
-  targets.forEach((t) => observer.observe(t.el));
+  window.addEventListener('scroll', updateRail, { passive: true });
+  window.addEventListener('resize', updateRail);
+  updateRail();
 }

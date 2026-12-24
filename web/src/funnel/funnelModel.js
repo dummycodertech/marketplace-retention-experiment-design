@@ -184,16 +184,17 @@ export function computePlateGeometry(width, height, derived) {
     };
   });
 
-  // Right-side "Can't judge yet" tray alongside Band 3, strictly >= 24px clear of rightColX
+  // Right-side "Bought too recently" tray beside Band 3, strictly clear of Bands 1–3 and >= 24px clear of rightColX
   const band2 = bands[2];
-  const trayGapFromSil = compact ? 8 : 18;
-  const trayLeft = Math.max(bands[1].midRight + 6, band2.midRight + trayGapFromSil);
-  const trayW = Math.max(compact ? 78 : 118, Math.min(compact ? 92 : 148, silRightBound - trayLeft));
+  const minClearRight = Math.max(bands[1].botX2, band2.topX2, band2.midRight) + (compact ? 10 : 22);
+  const availTray = silRightBound - minClearRight;
+  const trayW = Math.max(compact ? 74 : 96, Math.min(compact ? 90 : 148, availTray));
+  const trayX = Math.max(band2.topX2 + (compact ? 6 : 10), Math.min(silRightBound - trayW, minClearRight));
   const trayY = band2.y0;
   const trayH = Math.max(44, band2.h);
 
   const tray = {
-    x: Math.max(band2.midRight + 6, Math.min(silRightBound - trayW, trayLeft)),
+    x: trayX,
     y: trayY,
     w: trayW,
     h: trayH,

@@ -162,7 +162,7 @@ export class HeroRibbonCanvas {
 
     // Highlighted survival strands scale strictly with smoothedRate (min 2, max 5)
     const survivorCount = Math.max(2, Math.round((rate / 0.02) * 5));
-    const centerY = H * 0.48;
+    const centerY = H * 0.76;
     const hasPull = pull > 0.01 && sState.smoothMouseX >= 0;
 
     let markerY = centerY - 24;
@@ -211,11 +211,11 @@ export class HeroRibbonCanvas {
       } else {
         const alpha = Math.max(0.05, (1 - norm) * 0.24);
         if (s % 3 === 0) {
-          ctx.strokeStyle = PALETTE.heroCanvasCobalt;
-          ctx.globalAlpha = alpha * 1.25;
+          ctx.strokeStyle = PALETTE.mRuleMuted;
+          ctx.globalAlpha = alpha * 1.15;
         } else {
           ctx.strokeStyle = PALETTE.heroBone;
-          ctx.globalAlpha = alpha * 0.75;
+          ctx.globalAlpha = alpha * 0.72;
         }
         ctx.lineWidth = 0.85;
       }
@@ -252,8 +252,8 @@ export class HeroRibbonCanvas {
       ctx.fillStyle = PALETTE.heroObsidian;
       ctx.globalAlpha = Math.min(0.88, pull * 0.88);
       ctx.fillRect(boxX, boxY, labelW, 20);
-      ctx.strokeStyle = PALETTE.heroBone;
-      ctx.globalAlpha = Math.min(0.24, pull * 0.24);
+      ctx.strokeStyle = PALETTE.risoSulfur;
+      ctx.globalAlpha = Math.min(0.45, pull * 0.45);
       ctx.strokeRect(boxX + 0.5, boxY + 0.5, labelW - 1, 19);
 
       ctx.fillStyle = PALETTE.heroBone;

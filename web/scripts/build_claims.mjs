@@ -49,21 +49,39 @@ function parseCsv(relPath) {
 function parseLedger(relPath) {
   const raw = readText(relPath);
   const claims = {};
+  const splitMdRow = (line) => {
+    const cells = [];
+    let cur = '';
+    let inMath = false;
+    for (let i = 1; i < line.length - 1; i += 1) {
+      const ch = line[i];
+      if (ch === '$') inMath = !inMath;
+      if (ch === '|' && !inMath) {
+        cells.push(cur.trim());
+        cur = '';
+      } else {
+        cur += ch;
+      }
+    }
+    cells.push(cur.trim());
+    return cells;
+  };
   for (const line of raw.split(/\r?\n/)) {
-    const m = line.match(
-      /^\|\s*\*\*(C\d+)\*\*\s*\|\s*([^|]+)\|\s*([^|]+)\|\s*([^|]+)\|\s*([^|]+)\|\s*([^|]+)\|\s*([^|]+)\|/,
-    );
-    if (!m) continue;
-    const srcMatches = [...m[4].matchAll(/\[([^\]]+)\]/g)].map((x) => x[1]);
-    claims[m[1]] = {
-      id: m[1],
-      claim: m[2].trim(),
-      exact_value: m[3].trim(),
-      source: srcMatches.length ? srcMatches.join(', ') : m[4].trim(),
-      raw_source_md: m[4].trim(),
-      script: m[5].trim().replace(/`/g, ''),
-      recomputed: m[6].trim(),
-      human_check: m[7].trim(),
+    if (!line.startsWith('| **C')) continue;
+    const cols = splitMdRow(line);
+    if (cols.length < 7) continue;
+    const idMatch = cols[0].match(/^\*\*(C\d+)\*\*$/);
+    if (!idMatch) continue;
+    const srcMatches = [...cols[3].matchAll(/\[([^\]]+)\]/g)].map((x) => x[1]);
+    claims[idMatch[1]] = {
+      id: idMatch[1],
+      claim: cols[1],
+      exact_value: cols[2],
+      source: srcMatches.length ? srcMatches.join(', ') : cols[3],
+      raw_source_md: cols[3],
+      script: cols[4].replace(/`/g, ''),
+      recomputed: cols[5],
+      human_check: cols[6],
     };
   }
   return claims;
@@ -109,8 +127,11 @@ const days90 = daysRows.find((r) => r.scope === 'repeat_90d_eligible_repeaters')
 
 const reviewRepeatRows = parseCsv('results/02_q7_review_vs_repeat.csv');
 const categoryRows = parseCsv('results/02_q8_category_repeat.csv');
+const lateRows = parseCsv('results/02_q5_late_delivery.csv');
 const revShareRows = parseCsv('results/02_q12_repeat_revenue_share.csv');
 const delayRows = parseCsv('results/04_delay_bucket_wilson.csv');
+const logitRows = parseCsv('results/04_logit_repeat_is_late.csv');
+const logitDiagRows = parseCsv('results/04_logit_diagnostics.csv');
 const sizingRows = parseCsv('results/05_olist_power_sizing.csv');
 const srmRows = parseCsv('results/06_hillstrom_srm.csv');
 const smdRows = parseCsv('results/06_hillstrom_balance_smd.csv');
@@ -180,13 +201,31 @@ if (!band45 || !band12 || !band3) {
 const band45Ci = wilsonCiPct(Number(band45.repeaters), Number(band45.n));
 const band12Ci = wilsonCiPct(Number(band12.repeaters), Number(band12.n));
 
+const logitLateRow = logitRows.find((r) => r.model === 'Logit_repeat90d_is_late' && r.term === 'is_late');
+const logitRevRow = logitRows.find((r) => r.model === 'Logit_repeat90d_is_late' && r.term === 'z_review_score');
+const logitDiagRow = logitDiagRows.find((r) => r.model === 'Logit_repeat90d_is_late');
+if (!logitLateRow || !logitRevRow || !logitDiagRow) {
+  throw new Error('Missing expected rows in results/04_logit_repeat_is_late.csv or 04_logit_diagnostics.csv');
+}
+
 const primarySizing = sizingRows.find((r) => Number(r.power) === 0.8 && Number(r.mde_abs_pp) === 0.5);
 const aiA = aiRows.find((r) => r.condition === 'A_schema_only');
 const aiB = aiRows.find((r) => r.condition === 'B_schema_plus_metrics');
 const coolStuff = categoryRows.find((r) => r.order_category === 'cool_stuff');
-if (!primarySizing || !aiA || !aiB || !coolStuff) {
-  throw new Error('Missing sizing, category, or AI eval CSV rows');
+const lateOverall = lateRows.find((r) => r.breakdown_type === 'overall' && r.group_value === 'ALL');
+if (!primarySizing || !aiA || !aiB || !coolStuff || !lateOverall) {
+  throw new Error('Missing sizing, category, late delivery, or AI eval CSV rows');
 }
+
+const catEligible = categoryRows
+  .filter((r) => Number(r.n) >= 300 && String(r.LOW_N).toLowerCase() !== 'true' && r.order_category !== 'unknown')
+  .sort((a, b) => Number(b.repeat_90d_rate_pct) - Number(a.repeat_90d_rate_pct));
+const catPicked = [catEligible[0], catEligible[1], catEligible[catEligible.length - 2], catEligible[catEligible.length - 1]];
+const prettyCatName = (s) =>
+  String(s || '')
+    .split('_')
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(' ');
 
 const nPerArm = Number(simPeek.n_per_arm);
 const nLooks = Number(simPeek.n_looks);
@@ -318,6 +357,36 @@ const claims = {
       all_repeaters_p75_days: Number(daysAll.p75_days).toFixed(2),
       all_repeaters_p90_days: Number(daysAll.p90_days).toFixed(2),
     },
+    c10_late_delivery: {
+      claim_id: 'C10',
+      source: 'results/02_q5_late_delivery.csv',
+      n: Number(lateOverall.n),
+      n_display: fmtInt(lateOverall.n),
+      late_count: Number(lateOverall.late_count),
+      late_count_display: fmtInt(lateOverall.late_count),
+      late_rate_pct: Number(lateOverall.late_rate_pct),
+      late_rate_display: fmtPct4(lateOverall.late_rate_pct),
+      late_gt7_rate_pct: Number(lateOverall.late_gt7_rate_pct),
+      late_gt7_rate_display: fmtPct4(lateOverall.late_gt7_rate_pct),
+    },
+    c13_category_extremes: {
+      claim_id: 'C13',
+      source: 'results/02_q8_category_repeat.csv',
+      min_eligible_n: 300,
+      items: catPicked.map((row, idx) => ({
+        category: row.order_category,
+        label: prettyCatName(row.order_category),
+        rank_group: idx < 2 ? 'highest' : 'lowest',
+        n: Number(row.n),
+        n_display: fmtInt(row.n),
+        repeaters: Number(row.repeaters),
+        repeaters_display: fmtInt(row.repeaters),
+        rate_pct: Number(row.repeat_90d_rate_pct),
+        rate_display: fmtPct4(row.repeat_90d_rate_pct),
+        rate_1dp: `${Number(row.repeat_90d_rate_pct).toFixed(1)}%`,
+        per_1k: Math.round((Number(row.repeaters) / Number(row.n)) * 1000),
+      })),
+    },
     c11_delay_buckets: delayRows.map((row) => ({
       claim_id: 'C11',
       source: 'results/04_delay_bucket_wilson.csv',
@@ -389,6 +458,26 @@ const claims = {
       one_order_value_share_display: fmtPct4(rev1Order.share_of_order_value_pct),
       low_n: String(rev2Plus.LOW_N).toLowerCase() === 'true',
     },
+    c20_logit: {
+      claim_id: 'C20',
+      source: 'results/04_logit_repeat_is_late.csv, results/04_logit_diagnostics.csv',
+      n: Number(logitDiagRow.n),
+      n_display: fmtInt(logitDiagRow.n),
+      events: Number(logitDiagRow.events),
+      events_display: fmtInt(logitDiagRow.events),
+      cv_5fold_oof_auc: Number(logitDiagRow.cv_5fold_oof_auc).toFixed(4),
+      max_vif: Number(logitDiagRow.max_vif).toFixed(2),
+      is_late: {
+        odds_ratio: Number(logitLateRow.odds_ratio).toFixed(4),
+        ci_display: `[${Number(logitLateRow.or_ci_95_low).toFixed(4)}, ${Number(logitLateRow.or_ci_95_high).toFixed(4)}]`,
+        p_value: Number(logitLateRow.p_value).toFixed(4),
+      },
+      z_review_score: {
+        odds_ratio: Number(logitRevRow.odds_ratio).toFixed(4),
+        ci_display: `[${Number(logitRevRow.or_ci_95_low).toFixed(4)}, ${Number(logitRevRow.or_ci_95_high).toFixed(4)}]`,
+        p_value: Number(logitRevRow.p_value).toFixed(4),
+      },
+    },
     c21_sizing_scenarios: sizingRows.map((row) => ({
       claim_id: 'C21',
       source: 'results/05_olist_power_sizing.csv',
@@ -434,6 +523,7 @@ const claims = {
         events_display: fmtInt(hillMens.control_events),
         rate_pct: Number(hillMens.control_rate_pct),
         rate_display: fmtPct4(hillMens.control_rate_pct),
+        rate_2dp: fmtPct2(hillMens.control_rate_pct),
         wilson_low_pct: ctrlWilson.low_pct,
         wilson_high_pct: ctrlWilson.high_pct,
         wilson_ci_display: `[${ctrlWilson.low_pct.toFixed(4)}%, ${ctrlWilson.high_pct.toFixed(4)}%]`,
@@ -441,6 +531,10 @@ const claims = {
         diff_ci_display: 'Reference arm',
         rel_lift_display: '0.00%',
         holm_p_display: '—',
+        mean_spend: Number(spendMens.control_mean_spend),
+        mean_spend_display: `$${Number(spendMens.control_mean_spend).toFixed(2)}`,
+        mean_spend_exact: `$${Number(spendMens.control_mean_spend).toFixed(4)}`,
+        spend_diff_display: 'Baseline',
         incr_spend_per_1k: '—',
         incr_spend_ci: '—',
         break_even_per_email: '—',
@@ -448,13 +542,14 @@ const claims = {
       },
       {
         arm: 'Womens E-Mail',
-        plain_label: "Women's email variant",
+        plain_label: "Women's-products email",
         n: Number(hillWomens.arm_n),
         n_display: fmtInt(hillWomens.arm_n),
         events: Number(hillWomens.arm_events),
         events_display: fmtInt(hillWomens.arm_events),
         rate_pct: Number(hillWomens.arm_rate_pct),
         rate_display: fmtPct4(hillWomens.arm_rate_pct),
+        rate_2dp: fmtPct2(hillWomens.arm_rate_pct),
         wilson_low_pct: womensWilson.low_pct,
         wilson_high_pct: womensWilson.high_pct,
         wilson_ci_display: `[${womensWilson.low_pct.toFixed(4)}%, ${womensWilson.high_pct.toFixed(4)}%]`,
@@ -464,6 +559,10 @@ const claims = {
         diff_ci_display: `[+${Number(hillWomens.ci_95_low_pp).toFixed(4)}, +${Number(hillWomens.ci_95_high_pp).toFixed(4)}]`,
         rel_lift_display: `+${Number(hillWomens.relative_lift_pct).toFixed(2)}%`,
         holm_p_display: Number(hillWomens.holm_p_value).toExponential(2),
+        mean_spend: Number(spendWomens.arm_mean_spend),
+        mean_spend_display: `$${Number(spendWomens.arm_mean_spend).toFixed(2)}`,
+        mean_spend_exact: `$${Number(spendWomens.arm_mean_spend).toFixed(4)}`,
+        spend_diff_display: `+$${Number(spendWomens.diff_mean_spend).toFixed(2)}`,
         incr_spend_per_1k: `+$${Number(spendWomens.incr_revenue_per_1000).toFixed(2)}`,
         incr_spend_ci: `[$${Number(spendWomens.incr_rev_per_1000_ci_low).toFixed(2)}, $${Number(spendWomens.incr_rev_per_1000_ci_high).toFixed(2)}]`,
         break_even_per_email: `$${Number(spendWomens.break_even_cost_per_email).toFixed(4)}`,
@@ -471,13 +570,14 @@ const claims = {
       },
       {
         arm: 'Mens E-Mail',
-        plain_label: "Men's email variant",
+        plain_label: "Men's-products email",
         n: Number(hillMens.arm_n),
         n_display: fmtInt(hillMens.arm_n),
         events: Number(hillMens.arm_events),
         events_display: fmtInt(hillMens.arm_events),
         rate_pct: Number(hillMens.arm_rate_pct),
         rate_display: fmtPct4(hillMens.arm_rate_pct),
+        rate_2dp: fmtPct2(hillMens.arm_rate_pct),
         wilson_low_pct: mensWilson.low_pct,
         wilson_high_pct: mensWilson.high_pct,
         wilson_ci_display: `[${mensWilson.low_pct.toFixed(4)}%, ${mensWilson.high_pct.toFixed(4)}%]`,
@@ -487,6 +587,10 @@ const claims = {
         diff_ci_display: `[+${Number(hillMens.ci_95_low_pp).toFixed(4)}, +${Number(hillMens.ci_95_high_pp).toFixed(4)}]`,
         rel_lift_display: `+${Number(hillMens.relative_lift_pct).toFixed(2)}%`,
         holm_p_display: Number(hillMens.holm_p_value).toExponential(2),
+        mean_spend: Number(spendMens.arm_mean_spend),
+        mean_spend_display: `$${Number(spendMens.arm_mean_spend).toFixed(2)}`,
+        mean_spend_exact: `$${Number(spendMens.arm_mean_spend).toFixed(4)}`,
+        spend_diff_display: `+$${Number(spendMens.diff_mean_spend).toFixed(2)}`,
         incr_spend_per_1k: `+$${Number(spendMens.incr_revenue_per_1000).toFixed(2)}`,
         incr_spend_ci: `[$${Number(spendMens.incr_rev_per_1000_ci_low).toFixed(2)}, $${Number(spendMens.incr_rev_per_1000_ci_high).toFixed(2)}]`,
         break_even_per_email: `$${Number(spendMens.break_even_cost_per_email).toFixed(4)}`,

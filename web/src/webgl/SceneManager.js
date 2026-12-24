@@ -349,14 +349,14 @@ export class SceneManager {
 
   _funnelPaletteUniforms() {
     return {
-      uInk: { value: hexToOklabVec3(PALETTE.mInk) },
-      uPrussian: { value: hexToOklabVec3(PALETTE.mPrussian) },
-      uRule: { value: hexToOklabVec3(PALETTE.mRule) },
-      uRuleMuted: { value: hexToOklabVec3(PALETTE.mRuleMuted) },
-      uVermilion: { value: hexToOklabVec3(PALETTE.mVermilion) },
-      uHighlight: { value: hexToOklabVec3(PALETTE.mHighlight) },
+      uInk: { value: hexToOklabVec3(PALETTE.heroObsidian) },
+      uPrussian: { value: hexToOklabVec3(PALETTE.mRuleMuted) },
+      uRule: { value: hexToOklabVec3(PALETTE.rulePress) },
+      uRuleMuted: { value: hexToOklabVec3(PALETTE.inkChalkMuted) },
+      uVermilion: { value: hexToOklabVec3(PALETTE.risoHotRed) },
+      uHighlight: { value: hexToOklabVec3(PALETTE.heroBone) },
       uMuted: { value: hexToOklabVec3(PALETTE.mMuted) },
-      uOchre: { value: hexToOklabVec3(PALETTE.mOchre) },
+      uOchre: { value: hexToOklabVec3(PALETTE.mRuleMuted) },
     };
   }
 

@@ -19,6 +19,22 @@ function svgEl(tag, attrs = {}) {
   return el;
 }
 
+export const PLAIN_STAGE_NAMES = [
+  'All orders',
+  'Delivered orders',
+  'Individual buyers',
+  'Had 90 days to buy again',
+  'Bought again',
+];
+
+export const PLAIN_ROUNDED_KEYS = [
+  'all_orders_round',
+  'delivered_round',
+  'unique_buyers_round',
+  'eligible_90d_round',
+  'repeaters_90d_round',
+];
+
 export function sentenceCaseStageTitle(shortTitle) {
   const s = String(shortTitle || '').trim();
   if (!s) return '';
@@ -26,18 +42,20 @@ export function sentenceCaseStageTitle(shortTitle) {
 }
 
 export function getFunnelChangeLabel(stage) {
-  if (stage.stage === 1) return 'Baseline';
-  if (stage.stage === 2) return `${stage.drop_display} not delivered`;
-  if (stage.stage === 3) return `${stage.drop_display} merged`;
-  if (stage.stage === 4) return `${stage.drop_display} censored`;
-  return `${stage.drop_display} didn't return`;
+  if (stage.stage === 1) return 'Starting total';
+  if (stage.stage === 2) return 'Removed undelivered';
+  if (stage.stage === 3) return 'Merged repeat orders';
+  if (stage.stage === 4) return 'Too recent left out';
+  return 'Bought again within 90 days';
 }
 
 export function getStageAriaLabel(stage, plan) {
+  const idx = Math.max(0, Math.min(4, stage.stage - 1));
+  const name = PLAIN_STAGE_NAMES[idx] || stage.short_title;
   if (stage.stage === 5) {
-    return `Stage 5 of 5: ${stage.count_display} ${sentenceCaseStageTitle(stage.short_title)}. ${plan.counts.returner} highlighted beads out of ${plan.targetTotal}, representing ${stage.count_display} buyers (${stage.caption})`;
+    return `Step 5 of 5: ${name}, ${stage.count_display} buyers (${plan.counts.returner} highlighted beads out of ${plan.targetTotal}).`;
   }
-  return `Stage ${stage.stage} of 5: ${stage.count_display} ${sentenceCaseStageTitle(stage.short_title)}. ${stage.caption}`;
+  return `Step ${stage.stage} of 5: ${name}, ${stage.count_display}.`;
 }
 
 export function createFunnelOverlayController({ stageEl, claims, derived, ensemble, useSvgBeadFallback = false }) {
@@ -86,30 +104,16 @@ export function createFunnelOverlayController({ stageEl, claims, derived, ensemb
       leftLeaders.length = 0;
       rightLeaders.length = 0;
 
-      // Top metadata row ("not to scale" + single scale note)
+      // Top metadata row ("Shapes not to scale")
       const notToScale = svgEl('text', {
         x: L.compact ? 8 : L.silLeftBound,
         y: 16,
-        fill: PALETTE.mMuted,
+        fill: PALETTE.inkChalkMuted,
         'font-size': 12,
         'font-family': 'var(--font-sans)',
       });
-      notToScale.textContent = 'not to scale';
+      notToScale.textContent = 'Shapes not to scale';
       svg.appendChild(notToScale);
-
-      const scaleEl = svgEl('text', {
-        x: L.compact ? w - 8 : L.silRightBound,
-        y: 16,
-        'text-anchor': 'end',
-        fill: PALETTE.mMuted,
-        'font-size': 12,
-        'font-family': 'var(--font-sans)',
-        class: 'funnel-scale-svg-txt',
-      });
-      scaleEl.textContent = L.compact
-        ? `1 bead ~ ${ensemble.plan.unitsPerBead} (rounded)`
-        : `1 bead is about ${ensemble.plan.unitsPerBead} orders/buyers; counts rounded`;
-      svg.appendChild(scaleEl);
 
       // Defs for soft hatch on Stage 3 ghost fallback
       const defs = svgEl('defs');
@@ -141,16 +145,15 @@ export function createFunnelOverlayController({ stageEl, claims, derived, ensemb
         const b = L.bands[i];
         const poly = svgEl('polygon', {
           points: `${b.topX1.toFixed(1)},${b.y0.toFixed(1)} ${b.topX2.toFixed(1)},${b.y0.toFixed(1)} ${b.botX2.toFixed(1)},${b.y1.toFixed(1)} ${b.botX1.toFixed(1)},${b.y1.toFixed(1)}`,
-          fill: i === 0 ? PALETTE.mSurface : PALETTE.mHighlight,
-          'fill-opacity': i === 0 ? '0.92' : '0.30',
-          stroke: PALETTE.mRuleMuted,
-          'stroke-width': '1',
-          'stroke-dasharray': '3 3',
+          fill: i === 0 ? PALETTE.stockPressCard : PALETTE.stockPress,
+          'fill-opacity': '0.96',
+          stroke: i === 0 ? PALETTE.risoSulfur : PALETTE.rulePress,
+          'stroke-width': i === 0 ? '1.5' : '1.2',
         });
         svg.appendChild(poly);
         bandEls.push(poly);
 
-        // Dotted lattice for unreached bands at representative density
+        // Dotted lattice for unreached bands at clearly visible density
         const lg = svgEl('g', { class: 'funnel-lattice-g', 'data-band': i });
         for (const pt of ensemble.lattices[i] || []) {
           const p = bandLocalToPlate(b, pt.u, pt.v, 2);
@@ -158,9 +161,9 @@ export function createFunnelOverlayController({ stageEl, claims, derived, ensemb
             svgEl('circle', {
               cx: p.x.toFixed(1),
               cy: p.y.toFixed(1),
-              r: i === 4 ? '2.0' : '1.45',
-              fill: i === 4 ? PALETTE.mVermilion : PALETTE.mRuleMuted,
-              'fill-opacity': i === 4 ? '0.45' : '0.52',
+              r: i === 4 ? '2.8' : '2.1',
+              fill: i === 4 ? PALETTE.risoHotRed : PALETTE.mRuleMuted,
+              'fill-opacity': i === 4 ? '0.85' : '0.52',
             }),
           );
         }
@@ -189,17 +192,21 @@ export function createFunnelOverlayController({ stageEl, claims, derived, ensemb
         svg.appendChild(gg);
         ghostGroups.push(gg);
 
-        // Passed-band small muted removal reason inside left-top of passed band or clear edge (<= 12px)
+        // Passed-band small muted removal reason inside top band corner, clear of ghost dots
         const rLabels = L.compact
-          ? ['undelivered', 'merged', 'censored', 'no return', '']
-          : ['not delivered', 'merged', 'right-censored', "didn't return", ''];
+          ? ['undelivered', 'merged', 'too recent', '1 order only', '']
+          : ['undelivered removed', 'repeat orders merged', 'too recent to judge', 'did not buy again', ''];
         const rt = svgEl('text', {
           x: (L.compact ? L.silCx : b.topX1 + 10).toFixed(1),
-          y: (b.y0 + Math.min(18, Math.max(15, b.h * 0.36))).toFixed(1),
+          y: (b.y0 + Math.min(13, Math.max(11, b.h * 0.24))).toFixed(1),
           'text-anchor': L.compact ? 'middle' : 'start',
-          fill: PALETTE.mMuted,
+          fill: PALETTE.inkChalkMuted,
           'font-size': '12',
           'font-family': 'var(--font-sans)',
+          'paint-order': 'stroke',
+          stroke: PALETTE.stockPress,
+          'stroke-width': '4',
+          'stroke-linejoin': 'round',
           opacity: '0',
         });
         rt.textContent = rLabels[i];
@@ -229,7 +236,7 @@ export function createFunnelOverlayController({ stageEl, claims, derived, ensemb
             y1: b.yMid.toFixed(1),
             x2: (b.midLeft - 4).toFixed(1),
             y2: b.yMid.toFixed(1),
-            stroke: PALETTE.mRule,
+            stroke: PALETTE.rulePress,
             'stroke-width': '1',
           });
           svg.appendChild(ll);
@@ -242,7 +249,7 @@ export function createFunnelOverlayController({ stageEl, claims, derived, ensemb
           y1: b.yMid.toFixed(1),
           x2: (L.rightColX - 6).toFixed(1),
           y2: b.yMid.toFixed(1),
-          stroke: PALETTE.mRule,
+          stroke: PALETTE.rulePress,
           'stroke-width': '1',
         });
         svg.appendChild(rl);
@@ -257,24 +264,24 @@ export function createFunnelOverlayController({ stageEl, claims, derived, ensemb
         width: L.tray.w.toFixed(1),
         height: L.tray.h.toFixed(1),
         rx: '2',
-        fill: PALETTE.mGround,
+        fill: PALETTE.stockPressCard,
         'fill-opacity': '0.92',
-        stroke: PALETTE.mRuleMuted,
+        stroke: PALETTE.inkChalkMuted,
         'stroke-width': '1',
         'stroke-dasharray': '3 3',
         opacity: '0',
       });
       trayLabel = svgEl('text', {
-        x: (L.compact ? L.tray.x + L.tray.w * 0.5 : L.tray.x + 6).toFixed(1),
+        x: (L.tray.w < 130 ? L.tray.x + L.tray.w * 0.5 : L.tray.x + 8).toFixed(1),
         y: (L.tray.y + 15).toFixed(1),
-        'text-anchor': L.compact ? 'middle' : 'start',
-        fill: PALETTE.mMuted,
+        'text-anchor': L.tray.w < 130 ? 'middle' : 'start',
+        fill: PALETTE.heroBone,
         'font-size': '12',
         'font-weight': '600',
         'font-family': 'var(--font-sans)',
         opacity: '0',
       });
-      trayLabel.textContent = L.compact ? "Can't judge" : "Can't judge yet";
+      trayLabel.textContent = L.tray.w < 130 ? 'Too recent' : 'Bought too recently';
       trayGroup.append(trayRect, trayLabel);
       svg.appendChild(trayGroup);
 
@@ -294,8 +301,8 @@ export function createFunnelOverlayController({ stageEl, claims, derived, ensemb
           width: zTagW,
           height: '22',
           rx: '2',
-          fill: PALETTE.mGround,
-          stroke: PALETTE.mVermilion,
+          fill: PALETTE.stockPressCard,
+          stroke: PALETTE.risoHotRed,
           'stroke-width': '1',
         }),
       );
@@ -304,7 +311,7 @@ export function createFunnelOverlayController({ stageEl, claims, derived, ensemb
         y: b4.yMid.toFixed(1),
         'text-anchor': 'middle',
         'dominant-baseline': 'central',
-        fill: PALETTE.mVermilionTxt,
+        fill: PALETTE.risoHotRed,
         'font-size': '12',
         'font-weight': '600',
         'font-family': 'var(--font-sans)',
@@ -321,15 +328,15 @@ export function createFunnelOverlayController({ stageEl, claims, derived, ensemb
         width: 120,
         height: 22,
         rx: '2',
-        fill: PALETTE.mGround,
-        stroke: PALETTE.mOchre,
+        fill: PALETTE.stockPressCard,
+        stroke: PALETTE.risoSulfur,
         'stroke-width': '1',
       });
       transitionTagText = svgEl('text', {
         x: 0,
         y: 0,
         'dominant-baseline': 'central',
-        fill: PALETTE.mInk,
+        fill: PALETTE.risoSulfur,
         'font-size': '12',
         'font-weight': '600',
         'font-family': 'var(--font-sans)',
@@ -364,12 +371,9 @@ export function createFunnelOverlayController({ stageEl, claims, derived, ensemb
     if (!svgBeadLayer) return;
     const evalState = evaluateFunnelAtProgress(ensemble, L, prog);
     const toneColor = (tone) => {
-      if (tone === 'vermilion') return PALETTE.mVermilion;
-      if (tone === 'cobalt') return PALETTE.mPrussian;
-      if (tone === 'stone') return PALETTE.mRuleMuted;
-      if (tone === 'ghost_ochre') return PALETTE.mOchre;
-      if (tone === 'ghost_prussian' || tone === 'cool_recede') return PALETTE.mPrussian;
-      return PALETTE.mMuted;
+      if (tone === 'vermilion') return PALETTE.risoHotRed;
+      if (tone === 'ghost_ochre' || tone === 'ghost_prussian' || tone === 'cool_recede') return PALETTE.mMuted;
+      return PALETTE.mRuleMuted;
     };
     const frag = document.createDocumentFragment();
     for (const bd of evalState.beads) {
@@ -408,12 +412,13 @@ export function createFunnelOverlayController({ stageEl, claims, derived, ensemb
       }
     }
 
-    // Active trapezoid tint, lattice visibility, ghost layer visibility, leaders, and side column classes
+    // Active trapezoid tint — inactive bands stay clearly readable in dark shade A vs B
     bandEls.forEach((poly, i) => {
       const isAct = i === activeIdx;
-      poly.setAttribute('fill', isAct ? PALETTE.mSurface : PALETTE.mHighlight);
-      poly.setAttribute('fill-opacity', isAct ? '0.96' : '0.28');
-      poly.setAttribute('stroke', isAct ? PALETTE.mMuted : PALETTE.mRuleMuted);
+      poly.setAttribute('fill', isAct ? PALETTE.stockPressCard : PALETTE.stockPress);
+      poly.setAttribute('fill-opacity', '0.96');
+      poly.setAttribute('stroke', isAct ? PALETTE.risoSulfur : PALETTE.rulePress);
+      poly.setAttribute('stroke-width', isAct ? '1.5' : '1.2');
     });
 
     const maxReachedStage = Math.min(4, Math.floor(prog * 4 + 0.16));
@@ -442,7 +447,7 @@ export function createFunnelOverlayController({ stageEl, claims, derived, ensemb
       });
     }
     indexTexts.forEach((ix, i) => {
-      ix.setAttribute('fill', i === activeIdx ? PALETTE.mVermilionTxt : PALETTE.mMuted);
+      ix.setAttribute('fill', i === activeIdx ? PALETTE.risoSulfur : PALETTE.inkChalkMuted);
     });
 
     // "Can't judge yet" tray appears during 3 -> 4 transition and stays through Stage 5
@@ -460,10 +465,10 @@ export function createFunnelOverlayController({ stageEl, claims, derived, ensemb
     // Gutter transition removal note ONLY during that transition window
     if (transitionTag && transitionTagBg && transitionTagText) {
       const specs = [
-        { lo: 0.03, hi: 0.24, band: 0, text: `${derived.funnel_stages[1].drop_display} not delivered`, stroke: PALETTE.mOchre, color: PALETTE.mOxide },
-        { lo: 0.27, hi: 0.49, band: 1, text: `${derived.funnel_stages[2].drop_display} merged`, stroke: PALETTE.mPrussian, color: PALETTE.mPrussian },
-        { lo: 0.52, hi: 0.74, band: 2, text: `${derived.funnel_stages[3].drop_display} censored`, stroke: PALETTE.mRuleMuted, color: PALETTE.mInk },
-        { lo: 0.77, hi: 0.99, band: 3, text: `${derived.funnel_stages[4].drop_display} didn't return`, stroke: PALETTE.mPrussian, color: PALETTE.mPrussian },
+        { lo: 0.03, hi: 0.24, band: 0, text: 'undelivered removed', stroke: PALETTE.risoSulfur, color: PALETTE.risoSulfur },
+        { lo: 0.27, hi: 0.49, band: 1, text: 'orders merged', stroke: PALETTE.risoSulfur, color: PALETTE.risoSulfur },
+        { lo: 0.52, hi: 0.74, band: 2, text: 'too recent to judge', stroke: PALETTE.inkChalkMuted, color: PALETTE.heroBone },
+        { lo: 0.77, hi: 0.99, band: 3, text: 'did not buy again', stroke: PALETTE.risoSulfur, color: PALETTE.risoSulfur },
       ];
       const match = specs.find((sp) => prog >= sp.lo && prog <= sp.hi);
       if (match && !L.compact) {

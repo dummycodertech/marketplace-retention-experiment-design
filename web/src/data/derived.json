@@ -172,6 +172,150 @@
       "C05"
     ]
   },
+  "plain": {
+    "hero_per_1k_int": "11",
+    "funnel": {
+      "all_orders_round": "about 99,400",
+      "delivered_round": "about 96,500",
+      "unique_buyers_round": "about 93,400",
+      "eligible_90d_round": "about 82,500",
+      "repeaters_90d_round": "about 900",
+      "drop_undelivered_round": "about 3,000",
+      "drop_merged_round": "about 3,100",
+      "drop_censored_round": "about 10,800",
+      "drop_non_return_round": "about 81,600"
+    },
+    "windows": {
+      "30d_pct_1dp": "0.5%",
+      "60d_pct_1dp": "0.9%",
+      "90d_pct_1dp": "1.1%",
+      "180d_pct_1dp": "1.7%",
+      "90d_purchase_pct_1dp": "1.9%",
+      "30d_per_1k_int": "5",
+      "60d_per_1k_int": "9",
+      "90d_per_1k_int": "11",
+      "180d_per_1k_int": "17",
+      "90d_purchase_per_1k_int": "19",
+      "median_90d_days_int": "30"
+    },
+    "clues": {
+      "overall_late_in_100": "8",
+      "delay_early_pct_int": "9%",
+      "delay_late8_pct_int": "79%",
+      "delay_ratio_int": "about 9 times",
+      "review_45_pct_1dp": "1.2%",
+      "review_12_pct_1dp": "0.8%",
+      "review_diff_pp_1dp": "0.3",
+      "review_ci_overlap": false,
+      "buyer_share_pct_int": "3%",
+      "value_share_pct_1dp": "5.5%",
+      "value_ratio_1dp": "about 1.8 times"
+    },
+    "ab": {
+      "ctrl_pct_1dp": "0.6%",
+      "womens_pct_1dp": "0.9%",
+      "mens_pct_1dp": "1.3%",
+      "ctrl_pct_2dp": "0.57%",
+      "womens_pct_2dp": "0.88%",
+      "mens_pct_2dp": "1.25%",
+      "ctrl_spend_2dp": "$0.65",
+      "womens_spend_2dp": "$1.08",
+      "mens_spend_2dp": "$1.42",
+      "mens_mult": "about 2.2 times",
+      "womens_mult": "about 1.5 times"
+    },
+    "testing": {
+      "peeking_pct_int": "20%",
+      "fixed_pct_int": "5%",
+      "peeking_looks": 10,
+      "weekly_traffic_round": "about 1,500",
+      "sizing": [
+        {
+          "mde_abs_pp": 0.5,
+          "power_pct": 80,
+          "baseline_1dp": "1.1%",
+          "target_p1_1dp": "1.6%",
+          "rel_lift_pct_int": 45,
+          "rel_lift_phrase": "about 45% more repeat buyers",
+          "total_n_round": "about 16,600",
+          "n_per_arm_round": "about 8,300",
+          "enroll_weeks_int": 11,
+          "total_weeks_int": 24,
+          "followup_weeks_int": 13
+        },
+        {
+          "mde_abs_pp": 0.5,
+          "power_pct": 90,
+          "baseline_1dp": "1.1%",
+          "target_p1_1dp": "1.6%",
+          "rel_lift_pct_int": 45,
+          "rel_lift_phrase": "about 45% more repeat buyers",
+          "total_n_round": "about 22,200",
+          "n_per_arm_round": "about 11,100",
+          "enroll_weeks_int": 15,
+          "total_weeks_int": 28,
+          "followup_weeks_int": 13
+        },
+        {
+          "mde_abs_pp": 1,
+          "power_pct": 80,
+          "baseline_1dp": "1.1%",
+          "target_p1_1dp": "2.1%",
+          "rel_lift_pct_int": 91,
+          "rel_lift_phrase": "about 91% more repeat buyers",
+          "total_n_round": "about 4,800",
+          "n_per_arm_round": "about 2,400",
+          "enroll_weeks_int": 3,
+          "total_weeks_int": 16,
+          "followup_weeks_int": 13
+        },
+        {
+          "mde_abs_pp": 1,
+          "power_pct": 90,
+          "baseline_1dp": "1.1%",
+          "target_p1_1dp": "2.1%",
+          "rel_lift_pct_int": 91,
+          "rel_lift_phrase": "about 91% more repeat buyers",
+          "total_n_round": "about 6,500",
+          "n_per_arm_round": "about 3,200",
+          "enroll_weeks_int": 4,
+          "total_weeks_int": 17,
+          "followup_weeks_int": 13
+        },
+        {
+          "mde_abs_pp": 2,
+          "power_pct": 80,
+          "baseline_1dp": "1.1%",
+          "target_p1_1dp": "3.1%",
+          "rel_lift_pct_int": 182,
+          "rel_lift_phrase": "about 182% more repeat buyers",
+          "total_n_round": "about 1,500",
+          "n_per_arm_round": "about 800",
+          "enroll_weeks_int": 1,
+          "total_weeks_int": 14,
+          "followup_weeks_int": 13
+        },
+        {
+          "mde_abs_pp": 2,
+          "power_pct": 90,
+          "baseline_1dp": "1.1%",
+          "target_p1_1dp": "3.1%",
+          "rel_lift_pct_int": 182,
+          "rel_lift_phrase": "about 182% more repeat buyers",
+          "total_n_round": "about 2,000",
+          "n_per_arm_round": "about 1,000",
+          "enroll_weeks_int": 1,
+          "total_weeks_int": 14,
+          "followup_weeks_int": 13
+        }
+      ]
+    },
+    "ai": {
+      "cond_a_pct_int": "37%",
+      "cond_b_pct_int": "50%",
+      "n_questions": 30
+    }
+  },
   "ab_multiples": {
     "mens_vs_control": {
       "value": 2.2,
