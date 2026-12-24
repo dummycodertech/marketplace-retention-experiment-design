@@ -187,13 +187,10 @@ export class HeroRibbonCanvas {
         let y = centerY + decayDrop + (wave1 + wave2) * (0.35 + u * 0.65);
 
         if (hasPull) {
-          const dx = x - sState.smoothMouseX;
-          const dy = y - sState.smoothMouseY;
-          const dist = Math.hypot(dx, dy);
-          if (dist < 180) {
-            const force = Math.pow(1 - dist / 180, 2);
-            y += (dy < 0 ? -1 : 1) * force * 26 * pull;
-          }
+          // Smooth lens: zero at the cursor, fading out in every direction, so strands bend without kinks or crossing.
+          const dx = (x - sState.smoothMouseX) / 90;
+          const dy = (y - sState.smoothMouseY) / 70;
+          y += dy * Math.exp(0.5 - (dx * dx + dy * dy) / 2) * 22 * pull;
         }
 
         if (i === 0) ctx.moveTo(x, y);
